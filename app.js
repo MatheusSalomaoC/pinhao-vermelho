@@ -67,8 +67,8 @@ app.innerHTML='<div class="hero">'+D+'<h1>Pinhão-Vermelho</h1><blockquote class
 +buscaHTML()+'<div id="portas"><div class="sep">'+D+'</div><div class="grid">'
 +'<a class="door" href="#formacao">'+D+'<div><b>Formação</b><span>Textos curtos de formação marxista, em 8 colunas. '+nTexts()+' no ar, mais a cada semana.</span></div></a>'
 +'<a class="door" href="#noticias">'+D+'<div><b>Notícias</b><span>O que está acontecendo, explicado do ponto de vista de quem trabalha.</span></div></a>'
-+'<a class="door" href="#apoie">'+D+'<div><b>Apoie o site</b><span>Contribua por Pix e ajude a produzir mais conteúdo.</span></div></a></div></div>';
-ligarBusca("portas")}
++'<a class="door" href="#apoie">'+D+'<div><b>Apoie o site</b><span>Contribua por Pix e ajude a produzir mais conteúdo.</span></div></a></div><div id="instalar" class="instalar" hidden></div></div>';
+ligarBusca("portas");mostraInstalar()}
 function paginaBusca(){app.innerHTML='<h1>Buscar</h1><p class="mut">Procure por palavra-chave em todos os textos e notícias.</p>'+buscaHTML();ligarBusca();document.getElementById("q").focus()}
 
 function formacao(){var h='<h1>Formação</h1><p class="mut">Escolha uma coluna e comece por onde fizer sentido.</p><div class="grid">';
@@ -134,6 +134,23 @@ mostraTema();aplicaFonte(fonteAtual());
 
 /* ---------- glossário ---------- */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".gl");if(b){var g=GL[+b.getAttribute("data-k")];tip.innerHTML="<b>"+esc(g[0])+":</b> "+esc(g[1]);tip.style.display="block"}else tip.style.display="none"});
+
+/* ---------- instalar como aplicativo (PWA) ---------- */
+var promptInstalar=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();promptInstalar=e;mostraInstalar()});
+window.addEventListener("appinstalled",function(){promptInstalar=null;lsSet("instalar_off",true);mostraInstalar()});
+function jaInstalado(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
+function ehIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
+function mostraInstalar(){var el=document.getElementById("instalar");if(!el)return;
+if(jaInstalado()||lsGet("instalar_off",false)){el.hidden=true;return}
+var h='<b>Instale o Pinhão-Vermelho no celular</b>';
+if(promptInstalar)h+='<span>Abre direto da tela inicial e funciona mesmo sem internet.</span><button class="btn" id="inst" type="button">Instalar</button><button class="btn alt" id="inst-x" type="button">Agora não</button>';
+else if(ehIOS())h+='<span>No iPhone: toque no botão Compartilhar do Safari e escolha “Adicionar à Tela de Início”.</span><button class="btn alt" id="inst-x" type="button">Entendi</button>';
+else{el.hidden=true;return}
+el.innerHTML=h;el.hidden=false;
+var i=document.getElementById("inst");if(i)i.onclick=function(){promptInstalar.prompt();promptInstalar.userChoice.then(function(){promptInstalar=null;mostraInstalar()})};
+document.getElementById("inst-x").onclick=function(){lsSet("instalar_off",true);el.hidden=true}}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 
 /* ---------- início ---------- */
 lidos=lsGet("lidos2",[]);

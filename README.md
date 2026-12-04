@@ -20,6 +20,7 @@ content/
     c1-t1.json      texto 1 da coluna 1 (e assim por diante)
 assets/
   capas/            imagens de capa dos textos e notícias (1200 x 630 px)
+  icons/            ícones do aplicativo (192, 512, maskable e apple-touch)
   fonts/            fonte dos títulos (Pirata One, licença OFL incluída)
   pix-qr.png        QR code do Pix
   og-padrao.png     imagem de prévia usada quando um texto não tem capa
@@ -77,6 +78,10 @@ python3 -m http.server 8000
 ```
 
 e abra `http://localhost:8000`.
+
+## Aplicativo instalável (PWA)
+
+O site pode ser instalado na tela inicial do celular e abre sem internet depois da primeira visita. O `sw.js` busca sempre a versão mais nova quando há conexão e usa a cópia guardada quando não há. Se um dia for preciso forçar a limpeza das cópias antigas nos aparelhos, troque o número de `VERSAO` no começo do `sw.js`. Ao mudar o endereço do site (por exemplo, para um domínio próprio), confira `start_url` e `scope` no `manifest.webmanifest`: eles usam caminhos relativos e normalmente não precisam de ajuste.
 
 ## Publicação
 
