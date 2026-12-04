@@ -1,1 +1,26 @@
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' rx='10' fill='#f5c400'/><path d='M13 35C9 20 19 7 40 3C31 12 31 25 27 35Z' fill='#b3122b' stroke='#fff' stroke-width='2.5' stroke-linejoin='round'/><rect x='9' y='34' width='22' height='4' rx='2' fill='#5a1f82'/><rect x='17' y='38' width='6' height='7' rx='2' fill='#8f1024'/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs>
+<g id="adaga-forma">
+<path d="M15.5 32C9.5 21 15 8.5 38.5 3C34.3 6.2 33.6 8 35.6 7.6L33.6 10.2L33.2 13L31.6 15.4L31.3 18.2L29.7 20.6L29.4 23.4L27.8 25.8L27.5 28.6L26 31Z"/>
+<path d="M8 30.6C10 35.2 16 36.2 20.5 36.2C25 36.2 30.4 35 33 29.8L32 33.6C29.2 37.2 24.6 38.4 20.5 38.4C15.4 38.4 10.6 36.8 8 30.6Z"/>
+<rect x="18" y="36" width="5" height="5.6" rx="1"/>
+<circle cx="20.5" cy="42.6" r="3.2"/>
+</g>
+</defs>
+<g id="adaga" transform="translate(.7 .6) scale(.97)">
+<use href="#adaga-forma" fill="#fff" stroke="#fff" stroke-width="4.6" stroke-linejoin="round"/>
+<path d="M15.5 32C9.5 21 15 8.5 38.5 3C34.3 6.2 33.6 8 35.6 7.6L33.6 10.2L33.2 13L31.6 15.4L31.3 18.2L29.7 20.6L29.4 23.4L27.8 25.8L27.5 28.6L26 31Z" fill="#b3122b"/>
+<path d="M15.5 32C9.5 21 15 8.5 38.5 3C28 8.5 23.5 19 21.5 32Z" fill="#7d0b1e" opacity=".6"/>
+<g stroke="#4f0513" stroke-width=".85" fill="none" stroke-linecap="round">
+<path d="M16.5 29C13 21 17 12 31 6.5"/><path d="M20.5 30C18 23 21 15.5 31.5 10.5"/><path d="M24.2 30C22.8 25 25 19 30.2 15.5"/>
+<path d="M14.5 24L18.4 25.4M15.5 18.2L20 20.4M20 12.4L23.8 15.4M18.7 27L22.2 28M22.2 21.4L26 23.4M25.6 15.4L28.2 18.6"/>
+</g>
+<g fill="#ff9aa8" opacity=".6"><circle cx="17.6" cy="22" r=".65"/><circle cx="22" cy="16.4" r=".65"/><circle cx="26" cy="22.2" r=".6"/><circle cx="20.2" cy="27" r=".6"/></g>
+<path d="M8 30.6C10 35.2 16 36.2 20.5 36.2C25 36.2 30.4 35 33 29.8L32 33.6C29.2 37.2 24.6 38.4 20.5 38.4C15.4 38.4 10.6 36.8 8 30.6Z" fill="#5a1f82"/>
+<path d="M9.6 32C12 35 16.4 35.4 20.5 35.4" stroke="#b58be0" stroke-width=".7" fill="none" stroke-linecap="round"/>
+<rect x="18" y="36" width="5" height="5.6" rx="1" fill="#8f1024"/>
+<path d="M18 37.6L23 36.6M18 39.4L23 38.4M18 41.2L23 40.2" stroke="#f5c400" stroke-width=".9" stroke-linecap="round"/>
+<circle cx="20.5" cy="42.6" r="3.2" fill="#f1e8cf" stroke="#3a0a16" stroke-width=".7"/>
+<circle cx="19.2" cy="42.2" r=".85" fill="#3a0a16"/><circle cx="21.8" cy="42.2" r=".85" fill="#3a0a16"/>
+<path d="M20.5 43.2L20.1 44.2H20.9Z" fill="#3a0a16"/>
+</g>
+<rect width="48" height="48" rx="10" fill="#f5c400"/><use href="#adaga"/></svg>
