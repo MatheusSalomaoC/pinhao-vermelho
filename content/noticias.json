@@ -1,0 +1,16 @@
+[
+  {
+    "data": "2026-12-03",
+    "titulo": "Modelo de notícia: título curto e direto",
+    "resumo": "Duas ou três linhas dizendo o que aconteceu e por que isso importa para quem trabalha.",
+    "fonte": "",
+    "exemplo": true
+  },
+  {
+    "data": "2026-12-02",
+    "titulo": "Modelo com link para a fonte",
+    "resumo": "Quando houver matéria original, o link da fonte aparece logo abaixo do resumo.",
+    "fonte": "https://exemplo.org",
+    "exemplo": true
+  }
+]
