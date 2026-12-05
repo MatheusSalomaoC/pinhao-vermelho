@@ -167,7 +167,7 @@ Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pas
 2. Remover as notícias de exemplo (depois da primeira leva de notícias reais).
 3. Reescrever "Quem somos" e "Como financiamos".
 4. Revisão jurídica da Privacidade e dos Termos (não há advogado).
-5. Link do grupo de WhatsApp (pautas só por e-mail ou pelo grupo) e links do Facebook e do TikTok em `content/config.json` (`redes`).
+5. Confirmar que os links do Facebook e do TikTok (`redes` em `content/config.json`, montados com @pinhaovermelho) abrem o perfil certo.
 6. Editor de textos no estilo Blogspot (por ora tudo passa pelo Claude).
 7. Proteção contra robôs nos formulários (CAPTCHA).
 8. Trilha "Comece aqui" quando houver formações.

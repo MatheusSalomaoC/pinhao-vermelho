@@ -28,7 +28,7 @@ var i=GL.findIndex(function(g){return g[0].toLowerCase()===k});return '<button c
 function zapNum(){var n=String(CFG.whatsapp||"").replace(/\D/g,"");return n.length>=10&&n.length<=15?n:""}
 function redesLista(){var r=(CFG&&CFG.redes)||{},o=[["instagram","Instagram"],["tiktok","TikTok"],["youtube","YouTube"],["facebook","Facebook"]],l=[];
 o.forEach(function(x){var u=String(r[x[0]]||"");if(u.indexOf("https://")===0)l.push([x[0],x[1],u])});
-var z=zapCanal();if(z)l.push(["whatsapp","WhatsApp",z]);return l}
+var z=zapCanal();if(z)l.push(["whatsapp","Canal no WhatsApp",z]);var g=String(CFG.grupo_whatsapp||"");if(g.indexOf("https://chat.whatsapp.com/")===0)l.push(["whatsapp-grupo","Grupo no WhatsApp",g]);return l}
 function redesLinks(){return redesLista().map(function(x){return '<a class="rede" data-rede="'+x[0]+'" target="_blank" rel="noopener" href="'+esc(x[2])+'">'+esc(x[1])+'</a>'}).join("")}
 function redesBloco(t){var l=redesLinks();return l?'<div class="redes"><b>'+esc(t||"Siga o Pinhão-Vermelho nas redes")+'</b><p>Notícias, vídeos curtos e avisos. Siga, compartilhe e chame mais gente.</p><div class="redes-l">'+l+'</div></div>':''}
 function redesLinha(t){var l=redesLinks();return l?'<p class="redes-ln ui">'+esc(t||"Siga nas redes:")+' '+l+'</p>':''}
