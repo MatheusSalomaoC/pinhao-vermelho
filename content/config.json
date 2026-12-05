@@ -20,5 +20,11 @@
     "url": "https://qnjzochkjedvtptndkms.supabase.co",
     "chave": "sb_publishable_BaGu4Jo73sHL3KqFfsmcbQ_ozjzdjYK"
   },
-  "formacao_em_breve": true
+  "formacao_em_breve": true,
+  "redes": {
+    "instagram": "https://www.instagram.com/pinhaovermelho/",
+    "youtube": "https://www.youtube.com/@pinhaovermelho",
+    "tiktok": "",
+    "facebook": ""
+  }
 }

@@ -264,3 +264,21 @@ p.ui a:not(.btn),.back{color:var(--acc)}
 .tab{width:100%;border-collapse:collapse;font-size:.95rem}.tab td,.tab th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}.tab td.n,.tab th.n{text-align:right}
 .seq{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .tema.off .novo.em{position:static;transform:none;align-self:flex-start;margin:0 0 2px;font-size:.7rem;padding:2px 8px}
+
+/* redes */
+.redes{margin:22px 0;background:var(--card);border:2px solid var(--pur);border-radius:6px;padding:10px 16px 14px}
+.redes b{font:400 1.6rem/1.15 var(--fd);color:var(--pur)}
+.redes-l,.redes-ln{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.redes-ln{margin:8px 0;color:var(--mut);font-size:.95rem}
+.rede{display:inline-block;background:var(--pur);color:#fff;border-radius:999px;padding:6px 14px;text-decoration:none;font:700 .95rem/1.2 'Franklin Gothic Medium','Arial Narrow',Arial,sans-serif}
+:root[data-theme="escuro"] .rede{color:#1b0a25}:root[data-theme="pb"] .rede{background:#000;color:#fff}
+footer .redes-ln{margin-top:10px}
+.embreve .redes-ln{justify-content:center;margin-top:16px}
+@media print{.redes,.redes-ln,.coment{display:none}}
+/* comentários */
+.coment{margin:26px 0}
+.cm{border-top:1px solid var(--line);padding:8px 0}.cm.resp{margin-left:22px;border-left:3px solid var(--line);padding-left:12px}
+.cm p{margin:.3em 0}.cm-cab .tag{margin-left:6px}
+.lk{background:none;border:0;color:var(--acc);text-decoration:underline;padding:4px 8px 4px 0;font:inherit;font-size:.9rem}
+.news .coment{margin:10px 0 0}
+footer a.rede{color:#fff}:root[data-theme="escuro"] footer a.rede{color:#1b0a25}

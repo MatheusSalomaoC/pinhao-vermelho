@@ -167,8 +167,14 @@ Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pas
 2. Remover as notícias de exemplo (depois da primeira leva de notícias reais).
 3. Reescrever "Quem somos" e "Como financiamos".
 4. Revisão jurídica da Privacidade e dos Termos (não há advogado).
-5. Número de WhatsApp para pautas e grupo de WhatsApp.
+5. Link do grupo de WhatsApp (pautas só por e-mail ou pelo grupo) e links do Facebook e do TikTok em `content/config.json` (`redes`).
 6. Editor de textos no estilo Blogspot (por ora tudo passa pelo Claude).
 7. Proteção contra robôs nos formulários (CAPTCHA).
 8. Trilha "Comece aqui" quando houver formações.
 9. Selo de revisão e mapa de calor: descartados por ora.
+
+## Comentários, sugestões e redes (dezembro de 2026)
+
+- **Comentários** ao fim de cada texto e reportagem e (recolhidos) em cada notícia. Ler é livre; comentar, responder (um nível), mandar sugestão e responder a pergunta-relâmpago exigem conta. Sugestões não aparecem no site, só no painel da equipe. Tabela `comentarios` e funções `listar_comentarios`, `comentar`, `apagar_comentario`, `ocultar_comentario`, `comentarios_recentes`, `definir_apelido`. Limite de 10 envios por hora por conta. A equipe oculta ou apaga em `#equipe`. O nome mostrado é o apelido definido em Conta (padrão "Leitor xxxx", nunca o e-mail).
+- **Pautas** agora exigem conta (tabela `pautas.user_id`, limite de 5 por hora); para quem não quer conta, o e-mail pinhaovermelho@gmail.com.
+- **Redes sociais**: `redes` em `content/config.json` (links vazios não aparecem). Aparecem no rodapé, início, textos, reportagens, notícias, Em breve, Quem somos, Apoie e telas de agradecimento. Cliques são contados no painel como "Clicou na rede".
