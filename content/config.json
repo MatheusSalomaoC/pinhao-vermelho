@@ -15,5 +15,9 @@
     10,
     20,
     50
-  ]
+  ],
+  "supabase": {
+    "url": "https://qnjzochkjedvtptndkms.supabase.co",
+    "chave": "sb_publishable_BaGu4Jo73sHL3KqFfsmcbQ_ozjzdjYK"
+  }
 }

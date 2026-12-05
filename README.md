@@ -137,3 +137,10 @@ Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pas
 - Trocar as notícias, a reportagem e os textos de exemplo por conteúdo real.
 
 - Depois do banco: avisos por e-mail, canal e grupo de WhatsApp (precisa de serviço de envio de e-mail e de consentimento LGPD).
+
+
+## Contas (Supabase)
+
+- `conta.js`: entrar, criar conta (código de convite opcional), recuperar senha, progresso sincronizado, textos trancados lidos do banco e painel da equipe (`#equipe`). Fala com o Supabase pela API REST, só com a chave pública (`content/config.json`, campo `supabase`).
+- O banco é criado por `01_banco_pinhao_vermelho.sql` (guardado fora do repositório, no Supabase SQL Editor).
+- Textos trancados: o JSON público só tem título e gancho (`"trancado": true`); o corpo fica na tabela `conteudo_trancado`.

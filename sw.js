@@ -3,10 +3,10 @@
      ver sempre a versão mais nova) e usa a cópia guardada se a conexão falhar.
    - Imagens e fontes: usa a cópia guardada e atualiza em segundo plano.
    Para forçar a limpeza das cópias antigas, troque o número de VERSAO. */
-var VERSAO = "v5";
+var VERSAO = "v6";
 var CACHE = "pinhao-" + VERSAO;
 var BASICOS = [
-  "./", "index.html", "style.css", "mapa.js", "app.js", "favicon.svg", "manifest.webmanifest",
+  "./", "index.html", "style.css", "mapa.js", "app.js", "conta.js", "favicon.svg", "manifest.webmanifest",
   "assets/fonts/PirataOne-Regular.ttf", "assets/pix-qr.png",
   "assets/icons/icon-192.png", "assets/icons/icon-512.png",
   "content/colunas.json", "content/pautas.json", "content/glossario.json",

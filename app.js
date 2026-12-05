@@ -152,21 +152,22 @@ function col(sl){var c=CBY[sl];if(!c)return formacao();var h='<a class="back" hr
 if(PAUTAS[sl]){h+='<h2>Em preparação</h2>';PAUTAS[sl].forEach(function(p){h+='<div class="plan">'+D+'<span>'+esc(p)+'</span></div>'})}
 if(!TEXTS[sl]&&!PAUTAS[sl])h+='<div class="plan">'+D+'<span>Os textos deste tema entram em breve.</span></div>';
 app.innerHTML=h}
-function txt(id){var t=TBY[id];if(!t)return formacao();pararVoz();sairFoco();var done=lidos.indexOf(id)>-1;
+function txt(id,corpo){var t=TBY[id];if(!t)return formacao();pararVoz();sairFoco();var done=lidos.indexOf(id)>-1;
 document.title=t.t+" | Pinhão-Vermelho";
 var msg=encodeURIComponent(t.t+" "+shareUrl(id));
 var h='<a class="back" href="#coluna-'+esc(t.col)+'">'+esc(CBY[t.col].t)+'</a>'+(isNovo(t.d,NOVO_DIAS.formacao)?'<div>'+novo(t.d,true,NOVO_DIAS.formacao)+'</div>':'')+'<h1>'+esc(t.t)+'</h1>';
-if(t.lock){app.innerHTML=h+capaImg(t.c,"capa",t.t)+'<p class="hook">'+gl(esc(t.g))+'</p><div class="gate"><p class="ui"><b>Este conteúdo é para quem tem conta.</b></p><p>O login ainda está em preparação. Em breve você poderá entrar e ler o texto completo.</p><button class="btn alt" type="button" disabled>Entrar (em breve)</button></div>';return}
+if(t.lock&&!corpo)return contaTrancado(id,h+capaImg(t.c,"capa",t.t)+'<p class="hook">'+gl(esc(t.g))+'</p>');
+if(corpo)t=Object.assign({},t,{b:corpo.base||"",a:corpo.aprofundar,q:corpo.pergunta});
 lsSet("ultimo",id);
 h+='<div class="ferr ui"><button type="button" id="b-voz">Ouvir</button><button type="button" id="b-foco">Leitura focada</button><button type="button" id="b-imp">Imprimir ou salvar PDF</button></div>'+capaImg(t.c,"capa",t.t)+'<p class="hook">'+gl(esc(t.g))+'</p>';
 h+=paras(t.b);if(t.a)h+='<div class="box"><p><span class="lbl ui">Para ir além</span></p>'+paras(t.a)+'</div>';
 if(t.q){h+='<h2>Pergunta-relâmpago</h2><div class="q"><p>'+esc(t.q.p)+'</p>';t.q.o.forEach(function(o,k){h+='<button type="button" data-q="'+k+'">'+esc(o)+'</button>'});h+='</div>'}
 h+='<div class="sep">'+D+'</div><p><button class="btn'+(done?' on':'')+'" id="lido" type="button">'+(done?'Marcado como lido':'Marcar como lido')+'</button><a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text='+msg+'">Compartilhar no WhatsApp</a><button class="btn alt" id="b-cop" type="button">Copiar com link</button><button class="btn alt" id="b-cartao" type="button">Cartão para compartilhar</button><span id="b-msg" class="mut ui" role="status"></span></p><div id="cartao-prev"></div>';
 if(done)h+=apoioFim();
-var irm=TEXTS[t.col],pos=irm.indexOf(t);if(irm[pos+1])h+='<p><a class="btn alt" href="#texto-'+esc(irm[pos+1].id)+'">Próximo texto</a></p>';
+var irm=TEXTS[t.col],pos=irm.indexOf(TBY[id]);if(irm[pos+1])h+='<p><a class="btn alt" href="#texto-'+esc(irm[pos+1].id)+'">Próximo texto</a></p>';
 h+='<p class="so-print">Pinhão-Vermelho. '+esc(shareUrl(id))+'</p>';
 app.innerHTML=h;
-document.getElementById("lido").onclick=function(){var k=lidos.indexOf(id);if(k>-1)lidos.splice(k,1);else lidos.push(id);lsSet("lidos2",lidos);txt(id)};
+document.getElementById("lido").onclick=function(){var k=lidos.indexOf(id);if(k>-1)lidos.splice(k,1);else lidos.push(id);lsSet("lidos2",lidos);contaLido(id,lidos.indexOf(id)>-1);txt(id,corpo)};
 document.getElementById("b-voz").onclick=function(){alternarVoz(id,this)};
 document.getElementById("b-foco").onclick=entrarFoco;
 document.getElementById("b-imp").onclick=function(){window.print()};
@@ -265,6 +266,7 @@ else if(h.indexOf("reportagem-")===0){reportagem(h.slice(11));s="reportagens"}
 else if(h==="apoie"){apoie();s="apoie"}
 else if(h==="busca"){paginaBusca();s="busca"}
 else if(h==="comece"){comece();s="formacao"}
+else if(h==="entrar"||h==="criar-conta"||h==="esqueci"||h==="nova-senha"||h==="conta"||h==="equipe"){contaRota(h);s="conta"}
 else if(h==="quem-somos"||h==="como-financiamos"){pagina(h)}
 else home();
 document.querySelectorAll("#nav a").forEach(function(a){if(a.getAttribute("data-s")===s)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
@@ -305,4 +307,4 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
 /* ---------- início ---------- */
 lidos=lsGet("lidos2",[]);
 window.addEventListener("hashchange",route);
-carregar().then(route,function(){app.innerHTML='<h1>Não foi possível carregar o conteúdo</h1><p>Abra o site pelo endereço publicado. Abrir o arquivo index.html direto do computador não funciona.</p>'});
+carregar().then(function(){contaIniciar();route()},function(){app.innerHTML='<h1>Não foi possível carregar o conteúdo</h1><p>Abra o site pelo endereço publicado. Abrir o arquivo index.html direto do computador não funciona.</p>'});

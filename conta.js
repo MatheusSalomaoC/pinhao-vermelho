@@ -1,0 +1,189 @@
+/* Pinhão-Vermelho: contas, progresso sincronizado, conteúdo trancado e painel da equipe.
+   Fala com o Supabase direto pela API REST (sem biblioteca externa).
+   Só usa a chave pública; quem protege os dados são as regras (RLS) do banco. */
+var SESS=lsGet("sessao",null),PERFIL=null,TRANC={},AVISO_CONTA="";
+
+function sbCfg(){var s=CFG&&CFG.supabase;return s&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(s.url||"")&&s.chave?s:null}
+function agora(){return Math.floor(Date.now()/1e3)}
+function jwtDados(t){try{var p=String(t).split(".")[1].replace(/-/g,"+").replace(/_/g,"/");while(p.length%4)p+="=";return JSON.parse(decodeURIComponent(escape(atob(p))))}catch(e){return {}}}
+function eu(){return SESS?jwtDados(SESS.access_token):{}}
+function guardaSessao(j){
+if(!j||!j.access_token){SESS=null;PERFIL=null;TRANC={};try{localStorage.removeItem("sessao")}catch(e){}return}
+SESS={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||agora()+(+j.expires_in||3600)};lsSet("sessao",SESS)}
+
+/* Volta do link do e-mail (confirmação ou recuperar senha): o Supabase manda os dados no endereço depois do # */
+(function(){var h=location.hash.slice(1);if(h.indexOf("access_token=")<0&&h.indexOf("error_description=")<0)return;
+var p=new URLSearchParams(h),destino="#conta";
+if(p.get("access_token")){guardaSessao({access_token:p.get("access_token"),refresh_token:p.get("refresh_token"),expires_in:p.get("expires_in"),expires_at:+p.get("expires_at")||0});
+if(p.get("type")==="recovery")destino="#nova-senha";else AVISO_CONTA="E-mail confirmado. Bem-vindo(a)!"}
+else{AVISO_CONTA="O link não funcionou ou já venceu. Entre com e-mail e senha ou peça um novo.";destino="#entrar"}
+try{history.replaceState(null,"",location.pathname+location.search+destino)}catch(e){location.hash=destino}})();
+
+function renovar(){var c=sbCfg();if(!SESS||!c)return Promise.resolve(null);
+return fetch(c.url+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:c.chave,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:SESS.refresh_token})})
+.then(function(r){return r.json().then(function(j){if(!r.ok||!j.access_token){guardaSessao(null);return null}guardaSessao(j);return SESS.access_token})},function(){return SESS?SESS.access_token:null})}
+function tokenAtual(){if(!SESS)return Promise.resolve(null);return SESS.expires_at-agora()>60?Promise.resolve(SESS.access_token):renovar()}
+
+function sb(path,o,anonimo){o=o||{};var c=sbCfg();if(!c)return Promise.reject(new Error("As contas ainda não estão disponíveis."));
+return (anonimo?Promise.resolve(null):tokenAtual()).then(function(tk){
+var h={apikey:c.chave,"Content-Type":"application/json"};if(tk)h.Authorization="Bearer "+tk;if(o.prefer)h.Prefer=o.prefer;
+return fetch(c.url+path,{method:o.method||"GET",headers:h,body:o.body==null?undefined:JSON.stringify(o.body)}).then(function(r){
+return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+if(!r.ok){var e=new Error(msgErro(j,r.status));e.codigo=(j&&(j.error_code||j.code))||"";e.status=r.status;throw e}
+return j})},function(){throw new Error("Sem conexão. Tente de novo.")})})}
+function msgErro(j,st){var m=j&&(j.msg||j.message||j.error_description||j.error)||"";var k=j&&(j.error_code||"");
+if(k==="invalid_credentials"||/invalid login/i.test(m))return "E-mail ou senha incorretos.";
+if(k==="email_not_confirmed"||/not confirmed/i.test(m))return "Confirme seu e-mail antes de entrar. Procure a mensagem na caixa de entrada e no spam.";
+if(k==="weak_password"||/at least \d+ char/i.test(m))return "Senha fraca. Use pelo menos 8 caracteres.";
+if(k==="over_email_send_rate_limit"||st===429)return "Muitas tentativas. Espere alguns minutos e tente de novo.";
+if(k==="user_already_exists")return "Este e-mail já tem conta. Use Entrar.";
+if(k==="signup_disabled")return "Novos cadastros estão desativados no momento.";
+if(/Código de convite/.test(m))return m;
+return m||("Erro "+st)}
+
+/* ---------- perfil e sincronização ---------- */
+function acesso(){return !!(PERFIL&&(PERFIL.liberado||PERFIL.papel==="colaborador"||PERFIL.papel==="admin"))}
+function ehEquipe(){return !!(PERFIL&&(PERFIL.papel==="colaborador"||PERFIL.papel==="admin"))}
+function ehAdmin(){return !!(PERFIL&&PERFIL.papel==="admin")}
+function carregarPerfil(){if(!SESS)return Promise.resolve(null);
+return sb("/rest/v1/perfis?select=papel,liberado,aceita_avisos&id=eq."+encodeURIComponent(eu().sub||"")).then(function(r){PERFIL=r&&r[0]?r[0]:{papel:"leitor",liberado:false,aceita_avisos:false};return PERFIL},function(e){if(e.status===401){guardaSessao(null)}PERFIL=null;throw e})}
+function sincronizar(){if(!SESS)return Promise.resolve();
+return sb("/rest/v1/progresso?select=item,lido").then(function(rows){
+var srv={},nv=[],enviar=[];(rows||[]).forEach(function(r){if(r.item.indexOf("texto:")===0)srv[r.item.slice(6)]=r.lido});
+Object.keys(srv).forEach(function(k){if(srv[k]&&TBY[k]&&nv.indexOf(k)<0)nv.push(k)});
+lidos.forEach(function(k){if(!(k in srv)){if(nv.indexOf(k)<0)nv.push(k);enviar.push(k)}});
+var mudou=nv.length!==lidos.length||nv.some(function(k){return lidos.indexOf(k)<0});
+lidos.length=0;nv.forEach(function(k){lidos.push(k)});lsSet("lidos2",lidos);
+var p=enviar.length?sb("/rest/v1/progresso",{method:"POST",prefer:"resolution=merge-duplicates,return=minimal",body:enviar.map(function(k){return{user_id:eu().sub,item:"texto:"+k,lido:true}})}):Promise.resolve();
+return p.then(function(){var h=location.hash.slice(1);if(mudou&&(h===""||h==="inicio"||h==="formacao"||h.indexOf("coluna-")===0))route()})}).catch(function(){})}
+function contaLido(id,lido){if(!SESS)return;sb("/rest/v1/progresso",{method:"POST",prefer:"resolution=merge-duplicates,return=minimal",body:[{user_id:eu().sub,item:"texto:"+id,lido:!!lido,atualizado_em:new Date().toISOString()}]}).catch(function(){})}
+
+function atualizaNav(){var a=document.getElementById("nav-conta");if(!a)return;
+if(!sbCfg()){a.hidden=true;return}a.hidden=false;a.textContent=SESS?"Conta":"Entrar";a.setAttribute("href",SESS?"#conta":"#entrar")}
+function contaIniciar(){atualizaNav();
+if(SESS)carregarPerfil().then(function(){return sincronizar()}).then(function(){var h=location.hash.slice(1);if(h==="conta"||h==="equipe")route()}).catch(function(){})}
+
+/* ---------- conteúdo trancado ---------- */
+function gateHTML(cab,corpo){return cab+'<div class="gate">'+corpo+'</div>'}
+function contaTrancado(id,cab){
+if(!sbCfg()){app.innerHTML=gateHTML(cab,'<p class="ui"><b>Este conteúdo é para quem tem conta.</b></p><p>O login ainda está em preparação.</p>');return}
+if(!SESS){sessionStorage.setItem("voltar","#texto-"+id);app.innerHTML=gateHTML(cab,'<p class="ui"><b>Este conteúdo é para quem tem acesso liberado.</b></p><p>Entre na sua conta. Se ainda não tem, crie uma e use o código de convite que recebeu.</p><a class="btn" href="#entrar">Entrar ou criar conta</a>');return}
+if(!PERFIL){app.innerHTML=cab+'<p class="mut ui" role="status">Verificando o seu acesso…</p>';
+carregarPerfil().then(function(){txt(id)},function(e){app.innerHTML=cab+'<p class="ui">Não deu para verificar o acesso agora. '+esc(e.message)+'</p><p><button class="btn" type="button" id="t-de-novo">Tentar de novo</button></p>';var b=document.getElementById("t-de-novo");if(b)b.onclick=function(){txt(id)}});return}
+if(acesso()){
+if(TRANC[id])return txt(id,TRANC[id]);
+app.innerHTML=cab+'<p class="mut ui" role="status">Abrindo o texto…</p>';
+sb("/rest/v1/conteudo_trancado?select=corpo&id=eq."+encodeURIComponent(id)).then(function(r){
+if(r&&r[0]&&r[0].corpo){TRANC[id]=r[0].corpo;txt(id,TRANC[id])}
+else app.innerHTML=cab+'<p class="ui">O texto completo ainda não foi publicado para leitores com acesso. Volte em breve.</p>'},function(e){app.innerHTML=cab+'<p class="ui">Não foi possível abrir o texto. '+esc(e.message)+'</p>'});return}
+app.innerHTML=gateHTML(cab,'<p class="ui"><b>Sua conta ainda não tem acesso a este conteúdo.</b></p><p>Se você recebeu um código de convite da equipe, digite abaixo.</p>'+formCodigo("t"));
+ligaCodigo("t",function(){txt(id)})}
+
+function formCodigo(p){return '<form id="'+p+'-cod" class="form" novalidate><label class="ui" for="'+p+'-c">Código de convite</label><input id="'+p+'-c" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"><button class="btn" type="submit">Usar código</button><p id="'+p+'-m" class="ui" role="status"></p></form>'}
+function ligaCodigo(p,depois){var f=document.getElementById(p+"-cod");if(!f)return;f.onsubmit=function(e){e.preventDefault();var v=document.getElementById(p+"-c").value.trim(),m=document.getElementById(p+"-m"),b=f.querySelector("button");
+if(!v){m.textContent="Digite o código.";return}b.disabled=true;m.textContent="Verificando…";
+sb("/rest/v1/rpc/usar_convite",{method:"POST",body:{p_codigo:v}}).then(function(){return renovar()}).then(function(){return carregarPerfil()}).then(function(){depois()},function(er){b.disabled=false;m.textContent=er.message})}}
+
+/* ---------- telas ---------- */
+function campo(id,rot,tipo,extra){return '<label class="ui" for="'+id+'">'+rot+'</label><input id="'+id+'" type="'+tipo+'" '+(extra||"")+'>'}
+function paginaEntrar(modo){
+if(!sbCfg()){app.innerHTML='<h1>Conta</h1><p>As contas ainda não estão disponíveis.</p>';return}
+if(SESS){location.hash="#conta";return}
+modo=modo==="criar"?"criar":"entrar";document.title=(modo==="criar"?"Criar conta":"Entrar")+" | Pinhão-Vermelho";
+var h='<h1>'+(modo==="criar"?"Criar conta":"Entrar")+'</h1>';
+if(AVISO_CONTA){h+='<p class="aviso ui" role="status">'+esc(AVISO_CONTA)+'</p>';AVISO_CONTA=""}
+h+='<p class="mut">'+(modo==="criar"?'Com uma conta, o seu progresso de leitura acompanha você em qualquer aparelho. Os textos trancados só abrem para quem recebeu um código de convite da equipe.':'Entre para ver o seu progresso em qualquer aparelho e ler os textos liberados para você.')+'</p>';
+h+='<form id="f-conta" class="form" novalidate>'+campo("c-email","E-mail","email",'autocomplete="email" inputmode="email" required')
++campo("c-senha","Senha"+(modo==="criar"?" (mínimo de 8 caracteres)":""),"password",'autocomplete="'+(modo==="criar"?"new-password":"current-password")+'" minlength="8" required');
+if(modo==="criar")h+=campo("c-cod","Código de convite (opcional)","text",'autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"')+'<p class="mut ui peq">Sem código, a conta é criada normalmente e você pode usar um código depois, na tela Conta.</p>';
+h+='<button class="btn" type="submit" id="c-ok">'+(modo==="criar"?"Criar conta":"Entrar")+'</button><p id="c-msg" class="ui" role="status"></p></form>';
+if(modo==="entrar")h+='<p class="ui"><a href="#esqueci">Esqueci minha senha</a></p><p class="ui">Ainda não tem conta? <a href="#criar-conta">Criar conta</a></p>';
+else h+='<p class="ui">Já tem conta? <a href="#entrar">Entrar</a></p><p class="mut ui peq">Ao criar a conta, guardamos o seu e-mail para o login e o progresso. Você escolhe depois se quer receber avisos por e-mail. Nunca vendemos nem repassamos os dados.</p>';
+app.innerHTML=h;
+document.getElementById("f-conta").onsubmit=function(e){e.preventDefault();var em=document.getElementById("c-email").value.trim(),se=document.getElementById("c-senha").value,m=document.getElementById("c-msg"),b=document.getElementById("c-ok");
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.textContent="Digite um e-mail válido.";return}
+if(se.length<8){m.textContent="A senha precisa ter pelo menos 8 caracteres.";return}
+b.disabled=true;m.textContent=modo==="criar"?"Criando a conta…":"Entrando…";
+if(modo==="criar"){var cod=document.getElementById("c-cod").value.trim();
+sb("/auth/v1/signup?redirect_to="+encodeURIComponent(CFG.url_base||location.origin+"/"),{method:"POST",body:{email:em,password:se,data:cod?{convite:cod}:{}}},true).then(function(){
+app.innerHTML='<h1>Quase lá</h1><p>Enviamos uma mensagem para <b>'+esc(em)+'</b>. Abra o e-mail e clique no link para confirmar a conta. Se não achar, olhe o spam.</p>'+(cod?'<p class="mut">O código de convite que você digitou será aplicado à conta. Se ele for inválido ou já tiver sido usado, você poderá digitar outro depois, na tela Conta.</p>':'')+'<p><a class="btn" href="#entrar">Ir para Entrar</a></p>'},function(er){b.disabled=false;m.textContent=er.message})}
+else sb("/auth/v1/token?grant_type=password",{method:"POST",body:{email:em,password:se}},true).then(function(j){guardaSessao(j);atualizaNav();return carregarPerfil().then(sincronizar)}).then(function(){var v=sessionStorage.getItem("voltar");sessionStorage.removeItem("voltar");location.hash=v||"#conta"},function(er){b.disabled=false;m.textContent=er.message})};
+document.getElementById("c-email").focus()}
+
+function paginaEsqueci(){if(!sbCfg()||SESS){location.hash="#conta";return}
+app.innerHTML='<h1>Esqueci minha senha</h1><p class="mut">Digite o e-mail da conta. Enviaremos um link para você escolher uma senha nova.</p><form id="f-esq" class="form" novalidate>'+campo("e-email","E-mail","email",'autocomplete="email" inputmode="email" required')+'<button class="btn" type="submit" id="e-ok">Enviar link</button><p id="e-msg" class="ui" role="status"></p></form><p class="ui"><a href="#entrar">Voltar</a></p>';
+document.getElementById("f-esq").onsubmit=function(e){e.preventDefault();var em=document.getElementById("e-email").value.trim(),m=document.getElementById("e-msg"),b=document.getElementById("e-ok");
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.textContent="Digite um e-mail válido.";return}b.disabled=true;m.textContent="Enviando…";
+sb("/auth/v1/recover?redirect_to="+encodeURIComponent(CFG.url_base||location.origin+"/"),{method:"POST",body:{email:em}},true).then(function(){m.textContent="Se este e-mail tem conta, o link está a caminho. Olhe também o spam."},function(er){b.disabled=false;m.textContent=er.message})};
+document.getElementById("e-email").focus()}
+
+function paginaNovaSenha(){if(!SESS){location.hash="#entrar";return}
+app.innerHTML='<h1>Nova senha</h1><form id="f-ns" class="form" novalidate>'+campo("n-senha","Nova senha (mínimo de 8 caracteres)","password",'autocomplete="new-password" minlength="8" required')+'<button class="btn" type="submit" id="n-ok">Salvar senha</button><p id="n-msg" class="ui" role="status"></p></form>';
+document.getElementById("f-ns").onsubmit=function(e){e.preventDefault();var s=document.getElementById("n-senha").value,m=document.getElementById("n-msg"),b=document.getElementById("n-ok");
+if(s.length<8){m.textContent="A senha precisa ter pelo menos 8 caracteres.";return}b.disabled=true;m.textContent="Salvando…";
+sb("/auth/v1/user",{method:"PUT",body:{password:s}}).then(function(){AVISO_CONTA="Senha alterada.";location.hash="#conta"},function(er){b.disabled=false;m.textContent=er.message})};
+document.getElementById("n-senha").focus()}
+
+var PAPEIS={leitor:"Leitor",colaborador:"Colaborador",admin:"Administrador"};
+function paginaConta(){if(!sbCfg()){app.innerHTML='<h1>Conta</h1><p>As contas ainda não estão disponíveis.</p>';return}
+if(!SESS){location.hash="#entrar";return}document.title="Conta | Pinhão-Vermelho";
+if(!PERFIL){app.innerHTML='<h1>Conta</h1><p class="mut ui" role="status">Carregando…</p>';carregarPerfil().then(paginaConta,function(e){if(!SESS){location.hash="#entrar";return}app.innerHTML='<h1>Conta</h1><p class="ui">Não foi possível carregar agora. '+esc(e.message)+'</p>'});return}
+var d=eu(),h='<h1>Conta</h1>';
+if(AVISO_CONTA){h+='<p class="aviso ui" role="status">'+esc(AVISO_CONTA)+'</p>';AVISO_CONTA=""}
+h+='<div class="box"><p class="ui"><b>'+esc(d.email||"")+'</b></p><p class="ui mut">Papel: '+esc(PAPEIS[PERFIL.papel]||PERFIL.papel)+'</p><p class="ui">Textos trancados: <b>'+(acesso()?"liberados para você":"ainda não liberados")+'</b></p></div>';
+if(!acesso()){var pend=d.user_metadata&&d.user_metadata.convite;
+h+='<h2>Tenho um código de convite</h2>'+(pend?'<p class="aviso ui">O código digitado no cadastro não valeu (inválido, vencido ou já usado). Digite outro abaixo.</p>':'<p class="mut">Se a equipe te passou um código, digite aqui para liberar os textos trancados.</p>')+formCodigo("k")}
+h+='<h2>Avisos por e-mail</h2><p><label class="ui chk"><input type="checkbox" id="k-avisos"'+(PERFIL.aceita_avisos?' checked':'')+'> Quero receber avisos do Pinhão-Vermelho por e-mail (novos textos, convites, campanhas). Posso desligar quando quiser.</label></p><p id="k-am" class="ui mut" role="status"></p>';
+if(ehEquipe())h+='<h2>Equipe</h2><p><a class="btn" href="#equipe">Painel da equipe</a></p>';
+h+='<h2>Senha e saída</h2><p><a class="btn alt" href="#nova-senha">Trocar senha</a><button class="btn alt" type="button" id="k-sair">Sair</button></p>';
+app.innerHTML=h;
+ligaCodigo("k",function(){AVISO_CONTA="Código aceito. Seus textos trancados foram liberados.";paginaConta()});
+document.getElementById("k-avisos").onchange=function(){var v=this.checked,m=document.getElementById("k-am");m.textContent="Salvando…";sb("/rest/v1/rpc/definir_meus_avisos",{method:"POST",body:{p_aceita:v}}).then(function(){PERFIL.aceita_avisos=v;m.textContent=v?"Pronto. Você vai receber os avisos.":"Pronto. Você não vai receber avisos."},function(e){m.textContent=e.message})};
+document.getElementById("k-sair").onclick=function(){sb("/auth/v1/logout",{method:"POST"}).catch(function(){}).then(function(){guardaSessao(null);atualizaNav();location.hash="#entrar"})}}
+
+/* ---------- painel da equipe ---------- */
+function dataCurta(s){var d=new Date(s);return isNaN(d)?"":d.toLocaleDateString("pt-BR")}
+function statusConvite(c){if(c.usado_em)return "usado em "+dataCurta(c.usado_em);if(c.expira_em&&new Date(c.expira_em)<new Date())return "vencido";return "disponível"}
+function paginaEquipe(){if(!sbCfg()||!SESS){location.hash="#entrar";return}document.title="Equipe | Pinhão-Vermelho";
+if(!PERFIL){app.innerHTML='<h1>Equipe</h1><p class="mut ui" role="status">Carregando…</p>';carregarPerfil().then(paginaEquipe,function(e){app.innerHTML='<h1>Equipe</h1><p class="ui">'+esc(e.message)+'</p>'});return}
+if(!ehEquipe()){app.innerHTML='<h1>Equipe</h1><p>Esta área é só para a equipe.</p>';return}
+var h='<a class="back" href="#conta">Conta</a><h1>Painel da equipe</h1><h2>Gerar código de convite</h2><p class="mut">Cada código vale para uma pessoa só. Quem usar ganha acesso aos textos trancados.</p><form id="f-conv" class="form" novalidate>'
++campo("v-quem","Para quem é (só uma anotação sua)","text",'maxlength="120"')
++'<label class="ui" for="v-dias">Validade</label><select id="v-dias"><option value="">Sem validade</option><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option></select>'
++(ehAdmin()?'<label class="ui" for="v-papel">Papel que o código concede</label><select id="v-papel"><option value="leitor">Leitor (acesso aos textos trancados)</option><option value="colaborador">Colaborador (também gera convites)</option><option value="admin">Administrador</option></select>':'')
++'<button class="btn" type="submit" id="v-ok">Gerar código</button><p id="v-msg" class="ui" role="status"></p></form><div id="v-res"></div>'
++'<h2>Convites recentes</h2><div id="lista-conv" class="ui mut">Carregando…</div>';
+if(ehAdmin())h+='<h2>Contas</h2><div id="lista-contas" class="ui mut">Carregando…</div>';
+app.innerHTML=h;
+document.getElementById("f-conv").onsubmit=function(e){e.preventDefault();var m=document.getElementById("v-msg"),b=document.getElementById("v-ok"),d=document.getElementById("v-dias").value,pp=document.getElementById("v-papel");
+b.disabled=true;m.textContent="Gerando…";
+sb("/rest/v1/rpc/criar_convite",{method:"POST",body:{p_para_quem:document.getElementById("v-quem").value.trim()||null,p_validade_dias:d?+d:null,p_papel:pp?pp.value:"leitor"}}).then(function(cod){b.disabled=false;m.textContent="";
+document.getElementById("v-res").innerHTML='<div class="box"><p class="ui">Código gerado:</p><p class="codigo">'+esc(cod)+'</p><p><button class="btn" type="button" id="v-cop">Copiar</button><span id="v-cm" class="mut ui"></span></p></div>';
+document.getElementById("v-cop").onclick=function(){copiar(cod,"v-cm","Copiado.")};document.getElementById("v-quem").value="";listaConvites()},function(er){b.disabled=false;m.textContent=er.message})};
+listaConvites();if(ehAdmin())listaContas()}
+function listaConvites(){var el=document.getElementById("lista-conv");if(!el)return;
+sb("/rest/v1/convites?select=codigo,para_quem,papel_concedido,criado_em,expira_em,usado_em&order=criado_em.desc&limit=30").then(function(r){
+if(!r||!r.length){el.textContent="Nenhum convite ainda.";return}
+el.className="ui";el.innerHTML=r.map(function(c){return '<div class="lin"><b class="cd">'+esc(c.codigo)+'</b><span>'+esc(c.para_quem||"(sem anotação)")+' · '+esc(PAPEIS[c.papel_concedido]||c.papel_concedido)+' · '+esc(statusConvite(c))+'</span></div>'}).join("")},function(e){el.textContent=e.message})}
+var CONTAS=[];
+function listaContas(){var el=document.getElementById("lista-contas");if(!el)return;
+sb("/rest/v1/rpc/listar_contas",{method:"POST",body:{}}).then(function(r){CONTAS=r||[];desenhaContas()},function(e){el.textContent=e.message})}
+function desenhaContas(){var el=document.getElementById("lista-contas");if(!el)return;var meu=eu().sub,q=(document.getElementById("busca-contas")||{}).value||"";
+var lib=CONTAS.filter(function(c){return c.liberado||c.papel!=="leitor"}).length,av=CONTAS.filter(function(c){return c.aceita_avisos});
+var h='<p>'+CONTAS.length+' contas · '+lib+' com acesso · '+av.length+' aceitam avisos</p><p><button class="btn alt" type="button" id="c-mails">Copiar e-mails de quem aceita avisos</button><span id="c-mm" class="mut"></span></p><input id="busca-contas" class="filtro" type="search" placeholder="Filtrar por e-mail" value="'+esc(q)+'" autocomplete="off">';
+CONTAS.filter(function(c){return norm(c.email).indexOf(norm(q))>-1}).forEach(function(c){var eMeu=c.id===meu;
+h+='<div class="conta-it"><p><b>'+esc(c.email)+'</b>'+(eMeu?' (você)':'')+'</p><p class="mut">'+esc(PAPEIS[c.papel]||c.papel)+' · '+(c.liberado||c.papel!=="leitor"?'com acesso':'sem acesso')+' · '+(c.aceita_avisos?'aceita avisos':'não recebe avisos')+' · criada em '+esc(dataCurta(c.criado_em))+(c.convite_para?' · convite: '+esc(c.convite_para):'')+'</p>';
+if(!eMeu)h+='<p><button class="btn alt" type="button" data-a="lib" data-id="'+esc(c.id)+'">'+(c.liberado?'Tirar acesso':'Liberar acesso')+'</button><select data-a="pap" data-id="'+esc(c.id)+'" aria-label="Papel de '+esc(c.email)+'"><option value="leitor"'+(c.papel==="leitor"?" selected":"")+'>Leitor</option><option value="colaborador"'+(c.papel==="colaborador"?" selected":"")+'>Colaborador</option><option value="admin"'+(c.papel==="admin"?" selected":"")+'>Administrador</option></select><button class="btn alt perigo" type="button" data-a="exc" data-id="'+esc(c.id)+'">Excluir conta</button><span class="mut" data-m="'+esc(c.id)+'"></span></p>';
+h+='</div>'});
+el.className="ui";el.innerHTML=h;
+var bq=document.getElementById("busca-contas");bq.oninput=function(){var p=bq.selectionStart;desenhaContas();var n=document.getElementById("busca-contas");n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
+document.getElementById("c-mails").onclick=function(){var l=av.map(function(c){return c.email}).join(", ");if(!l){document.getElementById("c-mm").textContent=" Ninguém aceitou avisos ainda.";return}copiar(l,"c-mm","E-mails copiados.")};
+el.querySelectorAll("[data-a]").forEach(function(x){var id=x.getAttribute("data-id"),a=x.getAttribute("data-a"),c=CONTAS.filter(function(k){return k.id===id})[0],m=el.querySelector('[data-m="'+id+'"]');
+function falha(e){if(m)m.textContent=" "+e.message}
+if(a==="lib")x.onclick=function(){sb("/rest/v1/rpc/definir_liberado",{method:"POST",body:{p_user:id,p_liberado:!c.liberado}}).then(listaContas,falha)};
+if(a==="pap")x.onchange=function(){sb("/rest/v1/rpc/definir_papel",{method:"POST",body:{p_user:id,p_papel:x.value}}).then(listaContas,falha)};
+if(a==="exc")x.onclick=function(){if(x.getAttribute("data-ok")!=="1"){x.setAttribute("data-ok","1");x.textContent="Confirmar: excluir de vez";return}
+sb("/rest/v1/rpc/excluir_conta",{method:"POST",body:{p_user:id}}).then(listaContas,falha)}})}
+
+/* ---------- rotas ---------- */
+function contaRota(h){if(h==="entrar")paginaEntrar("entrar");else if(h==="criar-conta")paginaEntrar("criar");else if(h==="esqueci")paginaEsqueci();else if(h==="nova-senha")paginaNovaSenha();else if(h==="equipe")paginaEquipe();else paginaConta()}

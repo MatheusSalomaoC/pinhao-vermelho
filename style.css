@@ -219,3 +219,22 @@ body{background:#fff;color:#000;font-size:12pt}
 h1,h2,h3{color:#000}
 .box,.hook{break-inside:avoid}
 }
+
+/* ---------- contas ---------- */
+nav a[hidden]{display:none}
+.form{max-width:420px;margin:14px 0}
+.form label{display:block;margin:12px 0 4px;font-weight:700}
+.form input,.form select,.filtro,select[data-a]{display:block;width:100%;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+.form input:focus,.filtro:focus{border-color:var(--pur)}
+.form .btn{margin-top:14px}
+.peq{font-size:.85em}
+.aviso{background:var(--soft);border-left:4px solid var(--acc);padding:10px 12px;border-radius:4px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.chk input{width:auto;margin-top:.3em}
+.codigo{font:700 1.4rem/1.2 monospace;letter-spacing:.08em;word-break:break-all;margin:.3em 0}
+.lin{padding:8px 0;border-bottom:1px solid var(--line)}.lin .cd{display:block;font-family:monospace;letter-spacing:.05em;word-break:break-all}
+.conta-it{padding:10px 0;border-bottom:1px solid var(--line)}.conta-it p{margin:.3em 0}
+.conta-it select{display:inline-block;width:auto;margin:6px 8px 6px 0}
+.btn.perigo{border-color:var(--acc);color:var(--acc)}
+.filtro{margin:10px 0;max-width:420px}
+p.ui a:not(.btn),.back{color:var(--acc)}
