@@ -119,9 +119,8 @@ Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pas
 
 ## Recursos de leitura e apoio (dezembro de 2026)
 
-- **Tempo de leitura** em textos e reportagens (calculado sozinho, 200 palavras por minuto).
-- **Trilha "Comece aqui"**: `content/trilha.json` lista, em ordem, os ids dos textos (nome do arquivo sem `.json`). Hoje usa os 5 textos de exemplo de Luta de Classes; troque quando houver textos reais.
-- **Continue de onde parou**: cartão na página inicial, guardado só no aparelho do leitor.
+- **Trilha "Comece aqui"**: `content/trilha.json` lista, em ordem, os ids dos textos (nome do arquivo sem `.json`). Hoje está desligada (lista vazia). Quando houver formações reais, coloque os ids em `textos` e ela volta sozinha.
+- **Continue de onde parou**: cartão na página inicial para formações (texto aberto e não marcado como lido) e reportagens (guarda até onde a pessoa rolou). Não vale para notícias. Fica só no aparelho do leitor.
 - **Ferramentas no texto**: Ouvir (voz do aparelho), Leitura focada, Imprimir ou salvar PDF, Copiar com link, Cartão para compartilhar (imagem quadrada com a frase do gancho).
 - **Apoio no fim do texto**: aparece depois de marcar como lido (e no fim das reportagens).
 - **Quem somos** e **Como financiamos**: textos em `content/paginas.json` (revisar antes de divulgar).
@@ -136,3 +135,5 @@ Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pas
 - Apoio mensal recorrente e notificações do aplicativo (dependem de serviço externo).
 - Enquete por notícia, medição de visitas sem rastrear pessoas, sequência de leitura (gamificação) e selo de revisão: avaliar depois.
 - Trocar as notícias, a reportagem e os textos de exemplo por conteúdo real.
+
+- Depois do banco: avisos por e-mail, canal e grupo de WhatsApp (precisa de serviço de envio de e-mail e de consentimento LGPD).

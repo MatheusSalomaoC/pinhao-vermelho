@@ -1,11 +1,5 @@
 {
   "titulo": "Comece aqui",
   "descricao": "Cinco textos curtos, em ordem, para quem nunca leu marxismo.",
-  "textos": [
-    "luta-de-classes-1",
-    "luta-de-classes-2",
-    "luta-de-classes-3",
-    "luta-de-classes-4",
-    "luta-de-classes-5"
-  ]
+  "textos": []
 }
