@@ -1,4 +1,5 @@
 /* Pinhão-Vermelho: lê os arquivos de content/ e monta as telas. */
+var TRILHA=null,PAG={};
 var COLS=[],CBY={},FORM={},TEXTS={},TBY={},PAUTAS={},GL=[],NOT=[],REP=[],RBY={},MAPA=null,CFG={pix:"",titular:""};
 var NOVO_DIAS={noticia:2,formacao:30,reportagem:7};
 var D='<svg class="dg" viewBox="0 0 48 48" aria-hidden="true"><use href="#adaga"/></svg>';
@@ -24,12 +25,57 @@ var ts=GL.map(function(g){return g[0]}).sort(function(a,b){return b.length-a.len
 var re=new RegExp("("+ts.map(reEsc).join("|")+")","gi"),visto={};
 return html.replace(re,function(m){var k=m.toLowerCase();if(visto[k])return m;visto[k]=1;
 var i=GL.findIndex(function(g){return g[0].toLowerCase()===k});return '<button class="gl" type="button" data-k="'+i+'">'+m+'</button>'})}
+function minLeitura(){var n=0;for(var i=0;i<arguments.length;i++)n+=String(arguments[i]||"").split(/\s+/).filter(Boolean).length;return Math.max(1,Math.round(n/200))}
+function zapNum(){var n=String(CFG.whatsapp||"").replace(/\D/g,"");return n.length>=10&&n.length<=15?n:""}
+function zapCanal(){var u=String(CFG.canal_whatsapp||"");return u.indexOf("https://")===0?u:""}
+function fmtBR(n){return Number(n).toLocaleString("pt-BR")}
+function copiar(texto,msgId,ok){var m=document.getElementById(msgId);function fim(t){if(m)m.textContent=" "+t}try{navigator.clipboard.writeText(texto).then(function(){fim(ok)},function(){fim("Não deu para copiar.")})}catch(e){fim("Não deu para copiar.")}}
+function pararVoz(){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+function sairFoco(){document.body.classList.remove("foco");var b=document.getElementById("foco-sai");if(b)b.remove()}
+function entrarFoco(){document.body.classList.add("foco");window.scrollTo(0,0);if(document.getElementById("foco-sai"))return;var b=document.createElement("button");b.id="foco-sai";b.type="button";b.className="btn";b.textContent="Sair da leitura focada";b.onclick=sairFoco;document.body.appendChild(b)}
+function alternarVoz(id,btn){var ss=window.speechSynthesis;
+if(!ss||!window.SpeechSynthesisUtterance){btn.textContent="Seu aparelho não lê em voz alta";btn.disabled=true;return}
+if(ss.speaking||ss.pending){pararVoz();btn.textContent="Ouvir";return}
+var t=TBY[id],partes=[t.t,t.g].concat(String(t.b||"").split(/\n\s*\n/),t.a?String(t.a).split(/\n\s*\n/):[]).map(function(p){return p.replace(/^## /,"").trim()}).filter(Boolean);
+partes.forEach(function(p,k){var u=new SpeechSynthesisUtterance(p);u.lang="pt-BR";if(k===partes.length-1)u.onend=function(){btn.textContent="Ouvir"};u.onerror=function(){btn.textContent="Ouvir"};ss.speak(u)});
+btn.textContent="Parar de ouvir"}
+function quebra(x,s,max){var pal=s.split(/\s+/),ls=[],l="";pal.forEach(function(p){var tt=l?l+" "+p:p;if(x.measureText(tt).width>max&&l){ls.push(l);l=p}else l=tt});if(l)ls.push(l);return ls}
+function cartaoCitacao(id){var t=TBY[id],msg=document.getElementById("b-msg");
+function aviso(s){if(msg)msg.textContent=" "+s}
+aviso("Gerando o cartão…");
+try{
+var xs=new XMLSerializer(),defs=document.querySelector("body > svg defs"),g=document.getElementById("adaga");
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'+xs.serializeToString(defs)+xs.serializeToString(g)+'</svg>';
+var img=new Image(),carregou=new Promise(function(ok,no){img.onload=ok;img.onerror=no;img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
+var fonte=document.fonts&&document.fonts.load?document.fonts.load('64px "Pirata One"'):Promise.resolve();
+Promise.all([fonte,carregou]).then(function(){
+var W=1080,c=document.createElement("canvas");c.width=W;c.height=W;var x=c.getContext("2d");
+x.fillStyle="#f5c400";x.fillRect(0,0,W,W);x.strokeStyle="#5a1f82";x.lineWidth=20;x.strokeRect(10,10,W-20,W-20);
+x.drawImage(img,W/2-95,60,190,190);
+var frase="“"+String(t.g).trim()+"”",tam=76,ls;
+for(;tam>=34;tam-=2){x.font="italic "+tam+"px Georgia, 'Times New Roman', serif";ls=quebra(x,frase,W-200);if(ls.length*tam*1.32<=520)break}
+x.fillStyle="#2b0a14";x.textAlign="center";x.textBaseline="alphabetic";
+var h=ls.length*tam*1.32,y=290+(520-h)/2+tam;
+ls.forEach(function(l,k){x.fillText(l,W/2,y+k*tam*1.32)});
+x.font="30px Georgia, serif";x.fillStyle="#5a1f82";
+var tl=quebra(x,t.t,W-200).slice(0,2);tl.forEach(function(l,k){x.fillText(l,W/2,850+k*38)});
+x.font='72px "Pirata One", Georgia, serif';x.fillStyle="#8f1024";x.fillText("Pinhão-Vermelho",W/2,970);
+x.font="26px Georgia, serif";x.fillStyle="#2b0a14";x.fillText(new URL(document.baseURI).host,W/2,1020);
+c.toBlob(function(b){var url=URL.createObjectURL(b),box=document.getElementById("cartao-prev");if(!box)return;
+box.innerHTML='<img class="cartao-img" alt="Cartão com a frase do texto" src="'+url+'"><p><button class="btn" type="button" id="cartao-env">Compartilhar ou baixar</button></p>';
+aviso("");
+document.getElementById("cartao-env").onclick=function(){var f=new File([b],"cartao-pinhao-vermelho.png",{type:"image/png"});
+if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:t.t}).catch(function(){})}
+else{var a=document.createElement("a");a.href=url;a.download="cartao-pinhao-vermelho.png";document.body.appendChild(a);a.click();a.remove()}}},"image/png")
+}).catch(function(){aviso("Não foi possível gerar o cartão neste aparelho.")})
+}catch(e){aviso("Não foi possível gerar o cartão neste aparelho.")}}
+function apoioFim(){return '<div class="apoio-fim"><b>O Pinhão-Vermelho vive de quem lê.</b><p>Se este texto foi útil, ajude a produzir os próximos. Qualquer valor ajuda.</p><a class="btn" href="#apoie">Apoie por Pix</a></div>'}
 function shareUrl(id){return new URL("p/"+id+".html",document.baseURI).href}
 
 /* ---------- carregar conteúdo ---------- */
 function carregar(){
-return Promise.all([J("content/colunas.json"),J("content/pautas.json"),J("content/glossario.json"),J("content/noticias.json"),J("content/config.json"),J("content/textos/indice.json"),J("content/reportagens/indice.json").catch(function(){return[]}),J("content/mapa-es.json").catch(function(){return null}),J("content/formacao.json").catch(function(){return{}})]).then(function(r){
-FORM=r[8]||{};
+return Promise.all([J("content/colunas.json"),J("content/pautas.json"),J("content/glossario.json"),J("content/noticias.json"),J("content/config.json"),J("content/textos/indice.json"),J("content/reportagens/indice.json").catch(function(){return[]}),J("content/mapa-es.json").catch(function(){return null}),J("content/formacao.json").catch(function(){return{}}),J("content/trilha.json").catch(function(){return null}),J("content/paginas.json").catch(function(){return{}})]).then(function(r){
+FORM=r[8]||{};TRILHA=r[9]&&r[9].textos?r[9]:null;PAG=r[10]||{};
 MAPA=r[7];
 COLS=r[0].map(function(c){var o={s:c.slug,t:c.titulo,d:c.descricao};CBY[c.slug]=o;return o});PAUTAS=r[1];GL=r[2];CFG=r[4];
 NOT=r[3].map(function(n,i){return{i:i,d:n.data,t:n.titulo,r:n.resumo,f:n.fonte,ex:n.exemplo,c:n.capa,cid:n.cidade?slugify(n.cidade):""}});
@@ -43,7 +89,7 @@ function slugify(s){return norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"
 /* ---------- telas ---------- */
 function nTexts(){return Object.keys(TBY).length}
 function itemTexto(t){
-return '<a class="item" href="#texto-'+esc(t.id)+'">'+capaImg(t.c,"thumb","")+'<span class="tx">'+esc(t.t)+'</span>'+novo(t.d,false,NOVO_DIAS.formacao)+(t.lock?'<span class="ok">Exige conta</span>':lidos.indexOf(t.id)>-1?'<span class="ok">'+D+' Lido</span>':'')+'</a>'}
+return '<a class="item" href="#texto-'+esc(t.id)+'">'+capaImg(t.c,"thumb","")+'<span class="tx">'+esc(t.t)+(t.lock?'':'<small>'+minLeitura(t.g,t.b,t.a)+' min de leitura</small>')+'</span>'+novo(t.d,false,NOVO_DIAS.formacao)+(t.lock?'<span class="ok">Exige conta</span>':lidos.indexOf(t.id)>-1?'<span class="ok">'+D+' Lido</span>':'')+'</a>'}
 
 var SVGBUSCA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
 function buscaHTML(){return '<div class="busca">'+SVGBUSCA+'<input id="q" type="search" autocomplete="off" placeholder="Buscar notícias, textos e reportagens" aria-label="Buscar notícias, textos e reportagens" aria-controls="res"></div><div id="res" aria-live="polite"></div>'}
@@ -68,13 +114,25 @@ var h='<p class="nres">'+r.length+(r.length===1?' resultado':' resultados')+'</p
 r.forEach(function(x){h+='<a class="item" href="'+x.href+'">'+capaImg(x.c,"thumb","")+'<span class="tx">'+esc(x.t)+'<small>'+esc(x.tipo)+'</small></span>'+novo(x.d,false,x.dias)+'</a>'});
 out.innerHTML=h})}
 
+function homeExtras(){var h="",ult=lsGet("ultimo",null);
+if(ult&&TBY[ult]&&lidos.indexOf(ult)<0)h+='<a class="door cont" href="#texto-'+esc(ult)+'">'+D+'<div><b>Continue de onde parou</b><span>'+esc(TBY[ult].t)+'</span></div></a>';
+if(TRILHA){var ids=TRILHA.textos.filter(function(i){return TBY[i]});if(ids.length){var r=ids.filter(function(i){return lidos.indexOf(i)>-1}).length;
+h+='<a class="door tri" href="#comece">'+D+'<div><b>'+esc(TRILHA.titulo||"Comece aqui")+'</b><span>'+esc(TRILHA.descricao||"")+' '+r+' de '+ids.length+' lidos.</span></div></a>'}}
+return h}
+function comece(){if(!TRILHA)return home();var ids=TRILHA.textos.filter(function(i){return TBY[i]});
+var h='<a class="back" href="#inicio">Início</a><h1>'+esc(TRILHA.titulo||"Comece aqui")+'</h1><p>'+esc(TRILHA.descricao||"")+'</p>';
+ids.forEach(function(id,k){h+='<div class="passo"><span class="n" aria-hidden="true">'+(k+1)+'</span>'+itemTexto(TBY[id])+'</div>'});
+if(!ids.length)h+='<div class="plan">'+D+'<span>A trilha está em preparação.</span></div>';
+app.innerHTML=h}
+function pagina(slug){var p=PAG[slug];if(!p)return home();document.title=p.titulo+" | Pinhão-Vermelho";
+app.innerHTML='<h1>'+esc(p.titulo)+'</h1>'+paras(p.corpo)+'<div class="sep">'+D+'</div><p><a class="btn" href="#apoie">Apoie o site</a></p>'}
 function home(){
 app.innerHTML='<div class="hero">'+D+'<h1>Pinhão-Vermelho</h1><blockquote class="lema">“A emancipação dos trabalhadores será obra dos próprios trabalhadores.”<cite>Marx</cite></blockquote></div>'
-+buscaHTML()+'<div id="portas"><div class="sep">'+D+'</div><div class="grid">'
++buscaHTML()+'<div id="portas"><div class="sep">'+D+'</div><div class="grid">'+homeExtras()
 +'<a class="door" href="#noticias">'+D+'<div><b>Notícias</b><span>O que acontece no Espírito Santo, cidade por cidade, do ponto de vista de quem trabalha.</span></div></a>'
 +'<a class="door" href="#formacao">'+D+'<div><b>Formação</b><span>Textos curtos de formação marxista, em '+COLS.length+' colunas. '+nTexts()+' no ar, mais a cada semana.</span></div></a>'
 +'<a class="door" href="#reportagens">'+D+'<div><b>Reportagens</b><span>Matérias aprofundadas sobre o estado: quem decide, quem paga a conta e quem resiste.</span></div></a>'
-+'<a class="door" href="#apoie">'+D+'<div><b>Apoie o site</b><span>Contribua por Pix e ajude a produzir mais conteúdo.</span></div></a></div><div id="instalar" class="instalar" hidden></div></div>';
++'<a class="door" href="#apoie">'+D+'<div><b>Apoie o site</b><span>Contribua por Pix e ajude a produzir mais conteúdo.</span></div></a>'+(zapCanal()?'<a class="door" target="_blank" rel="noopener" href="'+esc(zapCanal())+'">'+D+'<div><b>Receba no WhatsApp</b><span>Acompanhe os textos novos pelo canal do Pinhão-Vermelho.</span></div></a>':'')+'</div><div id="instalar" class="instalar" hidden></div></div>';
 ligarBusca("portas");mostraInstalar()}
 function paginaBusca(){app.innerHTML='<h1>Buscar</h1><p class="mut">Procure por palavra-chave em notícias, textos e reportagens.</p>'+buscaHTML();ligarBusca();document.getElementById("q").focus()}
 
@@ -91,17 +149,26 @@ function col(sl){var c=CBY[sl];if(!c)return formacao();var h='<a class="back" hr
 if(PAUTAS[sl]){h+='<h2>Em preparação</h2>';PAUTAS[sl].forEach(function(p){h+='<div class="plan">'+D+'<span>'+esc(p)+'</span></div>'})}
 if(!TEXTS[sl]&&!PAUTAS[sl])h+='<div class="plan">'+D+'<span>Os textos deste tema entram em breve.</span></div>';
 app.innerHTML=h}
-function txt(id){var t=TBY[id];if(!t)return formacao();var done=lidos.indexOf(id)>-1;
+function txt(id){var t=TBY[id];if(!t)return formacao();pararVoz();sairFoco();var done=lidos.indexOf(id)>-1;
 document.title=t.t+" | Pinhão-Vermelho";
 var msg=encodeURIComponent(t.t+" "+shareUrl(id));
-var h='<a class="back" href="#coluna-'+esc(t.col)+'">'+esc(CBY[t.col].t)+'</a>'+(isNovo(t.d,NOVO_DIAS.formacao)?'<div>'+novo(t.d,true,NOVO_DIAS.formacao)+'</div>':'')+'<h1>'+esc(t.t)+'</h1>'+capaImg(t.c,"capa",t.t)+'<p class="hook">'+gl(esc(t.g))+'</p>';
-if(t.lock){app.innerHTML=h+'<div class="gate"><p class="ui"><b>Este conteúdo é para quem tem conta.</b></p><p>O login ainda está em preparação. Em breve você poderá entrar e ler o texto completo.</p><button class="btn alt" type="button" disabled>Entrar (em breve)</button></div>';return}
+var h='<a class="back" href="#coluna-'+esc(t.col)+'">'+esc(CBY[t.col].t)+'</a>'+(isNovo(t.d,NOVO_DIAS.formacao)?'<div>'+novo(t.d,true,NOVO_DIAS.formacao)+'</div>':'')+'<h1>'+esc(t.t)+'</h1>';
+if(t.lock){app.innerHTML=h+capaImg(t.c,"capa",t.t)+'<p class="hook">'+gl(esc(t.g))+'</p><div class="gate"><p class="ui"><b>Este conteúdo é para quem tem conta.</b></p><p>O login ainda está em preparação. Em breve você poderá entrar e ler o texto completo.</p><button class="btn alt" type="button" disabled>Entrar (em breve)</button></div>';return}
+lsSet("ultimo",id);
+h+='<p class="meta mut ui">'+minLeitura(t.g,t.b,t.a)+' min de leitura</p><div class="ferr ui"><button type="button" id="b-voz">Ouvir</button><button type="button" id="b-foco">Leitura focada</button><button type="button" id="b-imp">Imprimir ou salvar PDF</button></div>'+capaImg(t.c,"capa",t.t)+'<p class="hook">'+gl(esc(t.g))+'</p>';
 h+=paras(t.b);if(t.a)h+='<div class="box"><p><span class="lbl ui">Para ir além</span></p>'+paras(t.a)+'</div>';
 if(t.q){h+='<h2>Pergunta-relâmpago</h2><div class="q"><p>'+esc(t.q.p)+'</p>';t.q.o.forEach(function(o,k){h+='<button type="button" data-q="'+k+'">'+esc(o)+'</button>'});h+='</div>'}
-h+='<div class="sep">'+D+'</div><p><button class="btn'+(done?' on':'')+'" id="lido" type="button">'+(done?'Marcado como lido':'Marcar como lido')+'</button><a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text='+msg+'">Compartilhar no WhatsApp</a></p>';
+h+='<div class="sep">'+D+'</div><p><button class="btn'+(done?' on':'')+'" id="lido" type="button">'+(done?'Marcado como lido':'Marcar como lido')+'</button><a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text='+msg+'">Compartilhar no WhatsApp</a><button class="btn alt" id="b-cop" type="button">Copiar com link</button><button class="btn alt" id="b-cartao" type="button">Cartão para compartilhar</button><span id="b-msg" class="mut ui" role="status"></span></p><div id="cartao-prev"></div>';
+if(done)h+=apoioFim();
 var irm=TEXTS[t.col],pos=irm.indexOf(t);if(irm[pos+1])h+='<p><a class="btn alt" href="#texto-'+esc(irm[pos+1].id)+'">Próximo texto</a></p>';
+h+='<p class="so-print">Pinhão-Vermelho. '+esc(shareUrl(id))+'</p>';
 app.innerHTML=h;
 document.getElementById("lido").onclick=function(){var k=lidos.indexOf(id);if(k>-1)lidos.splice(k,1);else lidos.push(id);lsSet("lidos2",lidos);txt(id)};
+document.getElementById("b-voz").onclick=function(){alternarVoz(id,this)};
+document.getElementById("b-foco").onclick=entrarFoco;
+document.getElementById("b-imp").onclick=function(){window.print()};
+document.getElementById("b-cop").onclick=function(){copiar("“"+String(t.g).trim()+"” "+t.t+"\n"+shareUrl(id),"b-msg","Frase e link copiados.")};
+document.getElementById("b-cartao").onclick=function(){cartaoCitacao(id)};
 var c=app.querySelectorAll("[data-q]");c.forEach(function(b){b.onclick=function(){var k=+b.getAttribute("data-q");c.forEach(function(x){x.disabled=true});b.className=k===t.q.c?"right":"wrong";c[t.q.c].className="right"}})}
 
 /* ---------- notícias com mapa ---------- */
@@ -111,6 +178,9 @@ function cartaoNoticia(x){var c=cidadeValida(x);
 return '<article class="news" id="n'+x.i+'">'+(isNovo(x.d,NOVO_DIAS.noticia)?'<div>'+novo(x.d,true,NOVO_DIAS.noticia)+'</div>':'')+capaImg(x.c,"capa",x.t)
 +'<small>'+fdata(x.d)+' '+(c?'<button class="local" type="button" data-cid="'+esc(c)+'">'+esc(nomeCidade(c))+'</button>':'<span class="local est">Estadual</span>')+(x.ex?'<span class="tag">Exemplo</span>':'')+'</small>'
 +'<h3>'+esc(x.t)+'</h3>'+paras(x.r)+(x.f&&String(x.f).indexOf("https://")===0?'<p><a href="'+esc(x.f)+'" target="_blank" rel="noopener">Ler a matéria original</a></p>':'')+'</article>'}
+function mande(sl){var el=document.getElementById("mande");if(!el)return;var n=zapNum();if(!n){el.innerHTML="";return}
+var onde=sl?nomeCidade(sl):"o Espírito Santo";
+el.innerHTML='<div class="mande">'+D+'<div><b>Viu algo na sua cidade?</b><span>Mande uma informação, denúncia ou foto por WhatsApp'+(sl?' sobre '+esc(onde):'')+'. Não publicamos o seu nome sem a sua autorização.</span><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+n+'?text='+encodeURIComponent("Olá! Tenho uma informação de "+onde+": ")+'">Enviar pelo WhatsApp</a></div></div>'}
 function noticias(slug,alvo){
 var cont={},ord=NOT.slice().sort(function(a,b){return String(b.d).localeCompare(String(a.d))});
 ord.forEach(function(n){var c=cidadeValida(n);if(c)cont[c]=(cont[c]||0)+1});
@@ -121,6 +191,7 @@ var op='<option value="">Todo o estado ('+NOT.length+')</option>';
 MAPA.cidades.forEach(function(c){op+='<option value="'+c.slug+'">'+esc(c.nome)+(cont[c.slug]?' ('+cont[c.slug]+')':'')+'</option>'});
 h+='<div id="mapa"></div><div class="mapa-barra"><label for="cid-sel" class="ui">Cidade</label><select id="cid-sel">'+op+'</select></div>'
 +'<div class="legenda ui"><span><i class="sw tem"></i>Tem notícia</span><span><i class="sw sel"></i>Cidade escolhida</span><span class="mut">Dois dedos ou + e − para aproximar</span></div>'}
+h+='<div id="mande"></div>';
 h+='<div id="nt-lista"></div>';
 app.innerHTML=h;
 var lista=document.getElementById("nt-lista"),selEl=document.getElementById("cid-sel"),mapa=null;
@@ -138,7 +209,7 @@ if(mapa){if(sl)mapa.selecionar(sl,moverMapa);else mapa.mostrarTudo()}
 if(selEl)selEl.value=sl||"";
 try{history.replaceState(null,"",sl?"#noticias-"+sl:"#noticias")}catch(e){}
 document.title=(sl?"Notícias de "+nomeCidade(sl):"Notícias")+" | Pinhão-Vermelho";
-mostra(sl,rolar)}
+mostra(sl,rolar);mande(sl)}
 if(MAPA){mapa=criarMapa(document.getElementById("mapa"),MAPA,{contagem:cont,aoEscolher:function(sl){escolhe(sl,false)}});
 selEl.onchange=function(){escolhe(selEl.value,true)}}
 lista.addEventListener("click",function(e){var b=e.target.closest(".local[data-cid]");if(b){escolhe(b.getAttribute("data-cid"),true);document.getElementById("mapa").scrollIntoView({block:"start"})}});
@@ -152,22 +223,31 @@ if(!REP.length)h+='<div class="plan">'+D+'<span>A primeira reportagem está em p
 REP.forEach(function(x){h+='<a class="rep" href="#reportagem-'+esc(x.id)+'">'+capaImg(x.c,"capa","")+'<div class="rep-tx">'+(isNovo(x.d,NOVO_DIAS.reportagem)?'<div>'+novo(x.d,true,NOVO_DIAS.reportagem)+'</div>':'')
 +'<small>'+metaRep(x)+(x.ex?'<span class="tag">Exemplo</span>':'')+'</small><h3>'+esc(x.t)+'</h3>'+(x.lf?'<p>'+esc(x.lf)+'</p>':'')+'<span class="leia">Ler a reportagem</span></div></a>'});
 app.innerHTML=h}
-function reportagem(id){var x=RBY[id];if(!x)return reportagens();document.title=x.t+" | Pinhão-Vermelho";
+function reportagem(id){var x=RBY[id];if(!x)return reportagens();pararVoz();sairFoco();document.title=x.t+" | Pinhão-Vermelho";
 var msg=encodeURIComponent(x.t+" "+shareUrl(id));
+var hs=String(x.b||"").split(/\n\s*\n/).map(function(p){return p.trim()}).filter(function(p){return p.indexOf("## ")===0}).map(function(p){return p.slice(3)});
+var toc=hs.length>=3?'<details class="sumario ui"><summary>Neste texto</summary><ol>'+hs.map(function(t,k){return '<li><button type="button" data-h="'+k+'">'+esc(t)+'</button></li>'}).join("")+'</ol></details>':'';
 var h='<a class="back" href="#reportagens">Reportagens</a>'+(isNovo(x.d,NOVO_DIAS.reportagem)?'<div>'+novo(x.d,true,NOVO_DIAS.reportagem)+'</div>':'')+'<h1>'+esc(x.t)+'</h1>'+(x.lf?'<p class="linha-fina">'+esc(x.lf)+'</p>':'')
-+'<p class="meta mut">'+metaRep(x)+(x.ex?'<span class="tag">Exemplo</span>':'')+'</p>'+capaImg(x.c,"capa",x.t)+'<div class="corpo">'+paras(x.b)+'</div>'
-+'<div class="sep">'+D+'</div><p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+msg+'">Compartilhar no WhatsApp</a><a class="btn alt" href="#reportagens">Outras reportagens</a></p>';
-app.innerHTML=h}
-
-function apoie(){var h='<h1>Apoie o site</h1><p>O Pinhão-Vermelho é um projeto coletivo e colaborativo, sem financiamento público ou privado. Por isso, dependemos da contribuição de quem lê para seguir produzindo e manter o site no ar.</p><div class="sep">'+D+'</div><h2>Pix</h2><div class="pix">';
-if(CFG.pix){h+='<img class="qr" src="assets/pix-qr.png" alt="QR code do Pix. Aponte a câmera do aplicativo do seu banco." width="220" height="220"><p class="ui" style="text-align:center"><b>Ou use a chave Pix'+(CFG.titular?' ('+esc(CFG.titular)+')':'')+'</b></p><code id="pixk">'+esc(CFG.pix)+'</code><button class="btn" id="cp" type="button">Copiar chave</button><span id="cpm" class="mut" role="status"></span>'}
-else h+='<p class="mut">A chave Pix ainda não foi cadastrada.</p>';
-h+='</div><h2>Outras formas de apoiar</h2><ul class="mk"><li>'+D+'<span>Apoio mensal recorrente (em breve)</span></li><li>'+D+'<span>Materiais e publicações do movimento (em breve)</span></li><li>'+D+'<span>Compartilhar os textos com colegas de trabalho: não custa nada e ajuda muito</span></li></ul>';
++'<p class="meta mut">'+metaRep(x)+', '+minLeitura(x.b)+' min de leitura'+(x.ex?'<span class="tag">Exemplo</span>':'')+'</p><div class="ferr ui"><button type="button" id="b-foco">Leitura focada</button><button type="button" id="b-imp">Imprimir ou salvar PDF</button></div>'+capaImg(x.c,"capa",x.t)+toc+'<div class="corpo">'+paras(x.b)+'</div>'
++'<div class="sep">'+D+'</div><p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+msg+'">Compartilhar no WhatsApp</a><a class="btn alt" href="#reportagens">Outras reportagens</a></p>'+apoioFim()+'<p class="so-print">Pinhão-Vermelho. '+esc(shareUrl(id))+'</p>';
 app.innerHTML=h;
+document.getElementById("b-foco").onclick=entrarFoco;document.getElementById("b-imp").onclick=function(){window.print()};
+app.querySelectorAll("[data-h]").forEach(function(b){b.onclick=function(){var el=app.querySelectorAll(".corpo h2")[+b.getAttribute("data-h")];if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}})}
+
+function metaBarra(){var m=CFG.meta;if(!m||!m.ativa||!(+m.objetivo>0))return "";var a=+m.arrecadado||0,o=+m.objetivo,p=Math.max(0,Math.min(100,Math.round(a/o*100)));
+return '<div class="meta-barra"><p class="ui"><b>'+esc(m.titulo||"Meta do mês")+'</b></p><div class="bar big" role="img" aria-label="'+p+' por cento da meta"><i style="width:'+p+'%"></i></div><p class="ui">R$ '+fmtBR(a)+' de R$ '+fmtBR(o)+' ('+p+'%)'+(m.para?'. '+esc(m.para):'')+'</p></div>'}
+function valoresHTML(){var v=(CFG.valores||[]).filter(function(n){return +n>0});if(!v.length)return "";
+return '<p class="ui"><b>Quanto contribuir?</b> Qualquer valor ajuda.</p><div class="valores">'+v.map(function(n){return '<button class="btn alt" type="button" data-v="'+(+n)+'">R$ '+(+n)+'</button>'}).join("")+'</div><p id="valor-msg" class="mut ui" role="status"></p>'}
+function apoie(){var h='<h1>Apoie o site</h1><p>O Pinhão-Vermelho é um projeto coletivo e colaborativo, sem financiamento público ou privado. Por isso, dependemos da contribuição de quem lê para seguir produzindo e manter o site no ar.</p>'+metaBarra()+'<div class="sep">'+D+'</div><h2>Pix</h2><div class="pix">';
+if(CFG.pix){h+='<img class="qr" src="assets/pix-qr.png" alt="QR code do Pix. Aponte a câmera do aplicativo do seu banco." width="220" height="220"><p class="ui" style="text-align:center"><b>Ou use a chave Pix'+(CFG.titular?' ('+esc(CFG.titular)+')':'')+'</b></p><code id="pixk">'+esc(CFG.pix)+'</code><button class="btn" id="cp" type="button">Copiar chave</button><span id="cpm" class="mut" role="status"></span>'+valoresHTML()}
+else h+='<p class="mut">A chave Pix ainda não foi cadastrada.</p>';
+h+='</div><h2>Outras formas de apoiar</h2><ul class="mk"><li>'+D+'<span>Apoio mensal recorrente (em breve)</span></li><li>'+D+'<span>Materiais e publicações do movimento (em breve)</span></li><li>'+D+'<span>Compartilhar os textos com colegas de trabalho: não custa nada e ajuda muito</span></li></ul><p><a href="#como-financiamos">Como financiamos o projeto</a></p>';
+app.innerHTML=h;
+app.querySelectorAll("[data-v]").forEach(function(b){b.onclick=function(){var m=document.getElementById("valor-msg");if(m)m.textContent="No aplicativo do seu banco, escolha Pix, cole a chave acima e digite R$ "+b.getAttribute("data-v")+"."}});
 var b=document.getElementById("cp");if(b)b.onclick=function(){var m=document.getElementById("cpm");try{navigator.clipboard.writeText(CFG.pix).then(function(){m.textContent=" Chave copiada."},function(){m.textContent=" Não deu para copiar. Toque na chave para selecionar."})}catch(e){m.textContent=" Não deu para copiar. Toque na chave para selecionar."}}}
 
 /* ---------- rotas ---------- */
-function route(){var h=location.hash.slice(1)||"inicio",s="";tip.style.display="none";document.title="Pinhão-Vermelho";
+function route(){var h=location.hash.slice(1)||"inicio",s="";tip.style.display="none";pararVoz();sairFoco();document.title="Pinhão-Vermelho";
 if(h==="formacao"){formacao();s="formacao"}
 else if(h.indexOf("coluna-")===0){col(h.slice(7));s="formacao"}
 else if(h.indexOf("texto-")===0){txt(h.slice(6));s="formacao"}
@@ -178,6 +258,8 @@ else if(h==="reportagens"){reportagens();s="reportagens"}
 else if(h.indexOf("reportagem-")===0){reportagem(h.slice(11));s="reportagens"}
 else if(h==="apoie"){apoie();s="apoie"}
 else if(h==="busca"){paginaBusca();s="busca"}
+else if(h==="comece"){comece();s="formacao"}
+else if(h==="quem-somos"||h==="como-financiamos"){pagina(h)}
 else home();
 document.querySelectorAll("#nav a").forEach(function(a){if(a.getAttribute("data-s")===s)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 if(!(h.indexOf("noticia-")===0))window.scrollTo(0,0)}

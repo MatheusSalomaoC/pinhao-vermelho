@@ -1,5 +1,19 @@
 {
   "pix": "pinhaovermelho@gmail.com",
   "titular": "Matheus Salomão Camilo",
-  "url_base": "https://matheussalomaoc.github.io/pinhao-vermelho/"
+  "url_base": "https://matheussalomaoc.github.io/pinhao-vermelho/",
+  "whatsapp": "",
+  "canal_whatsapp": "",
+  "meta": {
+    "ativa": false,
+    "titulo": "Meta do mês",
+    "arrecadado": 0,
+    "objetivo": 0,
+    "para": ""
+  },
+  "valores": [
+    10,
+    20,
+    50
+  ]
 }

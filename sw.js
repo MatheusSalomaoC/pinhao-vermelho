@@ -3,7 +3,7 @@
      ver sempre a versão mais nova) e usa a cópia guardada se a conexão falhar.
    - Imagens e fontes: usa a cópia guardada e atualiza em segundo plano.
    Para forçar a limpeza das cópias antigas, troque o número de VERSAO. */
-var VERSAO = "v3";
+var VERSAO = "v4";
 var CACHE = "pinhao-" + VERSAO;
 var BASICOS = [
   "./", "index.html", "style.css", "mapa.js", "app.js", "favicon.svg", "manifest.webmanifest",
@@ -11,7 +11,8 @@ var BASICOS = [
   "assets/icons/icon-192.png", "assets/icons/icon-512.png",
   "content/colunas.json", "content/pautas.json", "content/glossario.json",
   "content/noticias.json", "content/config.json", "content/textos/indice.json",
-  "content/mapa-es.json", "content/formacao.json", "content/reportagens/indice.json"
+  "content/mapa-es.json", "content/formacao.json", "content/reportagens/indice.json",
+  "content/trilha.json", "content/paginas.json"
 ];
 
 function json(url) { return fetch(url, { cache: "no-cache" }).then(function (r) { return r.json(); }); }

@@ -116,3 +116,23 @@ O site pode ser instalado na tela inicial do celular e abre sem internet depois 
 ## Publicação
 
 Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pasta raiz. A cada alteração enviada, o site é atualizado em cerca de um minuto.
+
+## Recursos de leitura e apoio (dezembro de 2026)
+
+- **Tempo de leitura** em textos e reportagens (calculado sozinho, 200 palavras por minuto).
+- **Trilha "Comece aqui"**: `content/trilha.json` lista, em ordem, os ids dos textos (nome do arquivo sem `.json`). Hoje usa os 5 textos de exemplo de Luta de Classes; troque quando houver textos reais.
+- **Continue de onde parou**: cartão na página inicial, guardado só no aparelho do leitor.
+- **Ferramentas no texto**: Ouvir (voz do aparelho), Leitura focada, Imprimir ou salvar PDF, Copiar com link, Cartão para compartilhar (imagem quadrada com a frase do gancho).
+- **Apoio no fim do texto**: aparece depois de marcar como lido (e no fim das reportagens).
+- **Quem somos** e **Como financiamos**: textos em `content/paginas.json` (revisar antes de divulgar).
+- **Barra de meta** e **valores sugeridos** na página Apoie: em `content/config.json`, campo `meta` (`ativa`, `titulo`, `arrecadado`, `objetivo`, `para`) e `valores`. A barra só aparece com `"ativa": true`.
+- **WhatsApp**: em `content/config.json`, `whatsapp` (número com DDI e DDD, ex.: `5527999999999`) liga o botão "Mande uma informação da sua cidade" no mapa; `canal_whatsapp` (link `https://whatsapp.com/channel/...`) liga o convite na página inicial. Vazios, os botões não aparecem.
+- **Sumário** automático em reportagens com 3 ou mais intertítulos (`## `).
+
+## Pendências para depois do DNS, do banco de dados e da automação
+
+- QR code por texto (precisa do endereço final).
+- Mapa de calor nas notícias (útil quando houver notícias reais todo dia).
+- Apoio mensal recorrente e notificações do aplicativo (dependem de serviço externo).
+- Enquete por notícia, medição de visitas sem rastrear pessoas, sequência de leitura (gamificação) e selo de revisão: avaliar depois.
+- Trocar as notícias, a reportagem e os textos de exemplo por conteúdo real.
