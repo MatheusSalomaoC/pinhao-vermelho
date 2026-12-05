@@ -69,6 +69,7 @@ else{var a=document.createElement("a");a.href=url;a.download="cartao-pinhao-verm
 }).catch(function(){aviso("Não foi possível gerar o cartão neste aparelho.")})
 }catch(e){aviso("Não foi possível gerar o cartão neste aparelho.")}}
 function apoioFim(){return '<div class="apoio-fim"><b>O Pinhão-Vermelho vive de quem lê.</b><p>Se este texto foi útil, ajude a produzir os próximos. Qualquer valor ajuda.</p><a class="btn" href="#apoie">Apoie por Pix</a></div>'}
+function qrImg(id){return '<img class="so-print qr" src="assets/qr/'+esc(id)+'.png" alt="QR code para abrir este texto no site" onerror="this.remove()">'}
 function shareUrl(id){return new URL("p/"+id+".html",document.baseURI).href}
 
 /* ---------- carregar conteúdo ---------- */
@@ -134,7 +135,7 @@ app.innerHTML='<div class="hero">'+D+'<h1>Pinhão-Vermelho</h1><blockquote class
 +'<a class="door" href="#noticias">'+D+'<div><b>Notícias</b><span>O que acontece no Espírito Santo, cidade por cidade, do ponto de vista de quem trabalha.</span></div></a>'
 +'<a class="door" href="#formacao">'+D+'<div><b>Formação</b><span>Textos curtos de formação marxista, em '+COLS.length+' colunas. '+nTexts()+' no ar, mais a cada semana.</span></div></a>'
 +'<a class="door" href="#reportagens">'+D+'<div><b>Reportagens</b><span>Matérias aprofundadas sobre o estado: quem decide, quem paga a conta e quem resiste.</span></div></a>'
-+'<a class="door" href="#apoie">'+D+'<div><b>Apoie o site</b><span>Contribua por Pix e ajude a produzir mais conteúdo.</span></div></a>'+(zapCanal()?'<a class="door" target="_blank" rel="noopener" href="'+esc(zapCanal())+'">'+D+'<div><b>Receba no WhatsApp</b><span>Acompanhe os textos novos pelo canal do Pinhão-Vermelho.</span></div></a>':'')+'</div><div id="instalar" class="instalar" hidden></div></div>';
++'<a class="door" href="#apoie">'+D+'<div><b>Apoie o site</b><span>Contribua por Pix e ajude a produzir mais conteúdo.</span></div></a>'+(sbCfg()?'<a class="door" href="#avisos">'+D+'<div><b>Receba avisos</b><span>Textos novos e reportagens no seu e-mail. Você escolhe e pode sair quando quiser.</span></div></a><a class="door" href="#pauta">'+D+'<div><b>Envie uma pauta</b><span>Viu algo na sua cidade que precisa ser apurado? Conte para a gente.</span></div></a>':'')+(zapCanal()?'<a class="door" target="_blank" rel="noopener" href="'+esc(zapCanal())+'">'+D+'<div><b>Receba no WhatsApp</b><span>Acompanhe os textos novos pelo canal do Pinhão-Vermelho.</span></div></a>':'')+'</div><div id="instalar" class="instalar" hidden></div></div>';
 ligarBusca("portas");mostraInstalar();
 app.querySelectorAll("[data-ret]").forEach(function(a){a.addEventListener("click",function(){try{sessionStorage.setItem("retomar",a.getAttribute("data-ret"))}catch(e){}})})}
 function paginaBusca(){app.innerHTML='<h1>Buscar</h1><p class="mut">Procure por palavra-chave em notícias, textos e reportagens.</p>'+buscaHTML();ligarBusca();document.getElementById("q").focus()}
@@ -165,7 +166,7 @@ if(t.q){h+='<h2>Pergunta-relâmpago</h2><div class="q"><p>'+esc(t.q.p)+'</p>';t.
 h+='<div class="sep">'+D+'</div><p><button class="btn'+(done?' on':'')+'" id="lido" type="button">'+(done?'Marcado como lido':'Marcar como lido')+'</button><a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text='+msg+'">Compartilhar no WhatsApp</a><button class="btn alt" id="b-cop" type="button">Copiar com link</button><button class="btn alt" id="b-cartao" type="button">Cartão para compartilhar</button><span id="b-msg" class="mut ui" role="status"></span></p><div id="cartao-prev"></div>';
 if(done)h+=apoioFim();
 var irm=TEXTS[t.col],pos=irm.indexOf(TBY[id]);if(irm[pos+1])h+='<p><a class="btn alt" href="#texto-'+esc(irm[pos+1].id)+'">Próximo texto</a></p>';
-h+='<p class="so-print">Pinhão-Vermelho. '+esc(shareUrl(id))+'</p>';
+h+='<p class="so-print">Pinhão-Vermelho. '+esc(shareUrl(id))+'</p>'+qrImg(id);
 app.innerHTML=h;
 document.getElementById("lido").onclick=function(){var k=lidos.indexOf(id);if(k>-1)lidos.splice(k,1);else lidos.push(id);lsSet("lidos2",lidos);contaLido(id,lidos.indexOf(id)>-1);txt(id,corpo)};
 document.getElementById("b-voz").onclick=function(){alternarVoz(id,this)};
@@ -233,7 +234,7 @@ var hs=String(x.b||"").split(/\n\s*\n/).map(function(p){return p.trim()}).filter
 var toc=hs.length>=3?'<details class="sumario ui"><summary>Neste texto</summary><ol>'+hs.map(function(t,k){return '<li><button type="button" data-h="'+k+'">'+esc(t)+'</button></li>'}).join("")+'</ol></details>':'';
 var h='<a class="back" href="#reportagens">Reportagens</a>'+(isNovo(x.d,NOVO_DIAS.reportagem)?'<div>'+novo(x.d,true,NOVO_DIAS.reportagem)+'</div>':'')+'<h1>'+esc(x.t)+'</h1>'+(x.lf?'<p class="linha-fina">'+esc(x.lf)+'</p>':'')
 +'<p class="meta mut">'+metaRep(x)+(x.ex?'<span class="tag">Exemplo</span>':'')+'</p><div class="ferr ui"><button type="button" id="b-foco">Leitura focada</button><button type="button" id="b-imp">Imprimir ou salvar PDF</button></div>'+capaImg(x.c,"capa",x.t)+toc+'<div class="corpo">'+paras(x.b)+'</div>'
-+'<div class="sep">'+D+'</div><p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+msg+'">Compartilhar no WhatsApp</a><a class="btn alt" href="#reportagens">Outras reportagens</a></p>'+apoioFim()+'<p class="so-print">Pinhão-Vermelho. '+esc(shareUrl(id))+'</p>';
++'<div class="sep">'+D+'</div><p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+msg+'">Compartilhar no WhatsApp</a><a class="btn alt" href="#reportagens">Outras reportagens</a></p>'+apoioFim()+'<p class="so-print">Pinhão-Vermelho. '+esc(shareUrl(id))+'</p>'+qrImg(id);
 app.innerHTML=h;
 var ur=lsGet("ult_rep",null),ret=false;try{ret=sessionStorage.getItem("retomar")===id;sessionStorage.removeItem("retomar")}catch(e){}
 var f0=ret&&ur&&ur.id===id?ur.f:0;lsSet("ult_rep",{id:id,f:f0});repAtual=id;
@@ -266,7 +267,8 @@ else if(h.indexOf("reportagem-")===0){reportagem(h.slice(11));s="reportagens"}
 else if(h==="apoie"){apoie();s="apoie"}
 else if(h==="busca"){paginaBusca();s="busca"}
 else if(h==="comece"){comece();s="formacao"}
-else if(h==="entrar"||h==="criar-conta"||h==="esqueci"||h==="nova-senha"||h==="conta"||h==="equipe"){contaRota(h);s="conta"}
+else if(h==="privacidade"||h==="termos"){pagina(h)}
+else if(typeof CONTA_ROTAS!=="undefined"&&CONTA_ROTAS.indexOf(h)>-1){contaRota(h);s=(h==="avisos"||h==="pauta"||h==="sair-da-lista")?"":"conta"}
 else if(h==="quem-somos"||h==="como-financiamos"){pagina(h)}
 else home();
 document.querySelectorAll("#nav a").forEach(function(a){if(a.getAttribute("data-s")===s)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});

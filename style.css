@@ -238,3 +238,13 @@ nav a[hidden]{display:none}
 .btn.perigo{border-color:var(--acc);color:var(--acc)}
 .filtro{margin:10px 0;max-width:420px}
 p.ui a:not(.btn),.back{color:var(--acc)}
+
+.form label.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:10px 0}
+.form .chk input{display:inline-block;width:auto;margin-top:.3em}
+.form textarea,select[data-pid]{display:block;width:100%;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+.form textarea{min-height:9em;resize:vertical}
+.form textarea:focus{border-color:var(--pur)}
+.conta-it select[data-pid]{display:inline-block;width:auto;margin:4px 8px 4px 0}
+.oculto{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.contador{text-align:right;margin:2px 0}
+.qr{width:110px;height:110px;margin-top:8pt}

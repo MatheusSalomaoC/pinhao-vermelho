@@ -85,6 +85,8 @@ if(!v){m.textContent="Digite o código.";return}b.disabled=true;m.textContent="V
 sb("/rest/v1/rpc/usar_convite",{method:"POST",body:{p_codigo:v}}).then(function(){return renovar()}).then(function(){return carregarPerfil()}).then(function(){depois()},function(er){b.disabled=false;m.textContent=er.message})}}
 
 /* ---------- telas ---------- */
+function ckVer(id){return '<label class="ui chk"><input type="checkbox" id="'+id+'"> Mostrar senha</label>'}
+function verSenha(idCheck,ids){var c=document.getElementById(idCheck);if(!c)return;c.onchange=function(){ids.forEach(function(i){var e=document.getElementById(i);if(e)e.type=c.checked?"text":"password"})}}
 function campo(id,rot,tipo,extra){return '<label class="ui" for="'+id+'">'+rot+'</label><input id="'+id+'" type="'+tipo+'" '+(extra||"")+'>'}
 function paginaEntrar(modo){
 if(!sbCfg()){app.innerHTML='<h1>Conta</h1><p>As contas ainda não estão disponíveis.</p>';return}
@@ -95,14 +97,16 @@ if(AVISO_CONTA){h+='<p class="aviso ui" role="status">'+esc(AVISO_CONTA)+'</p>';
 h+='<p class="mut">'+(modo==="criar"?'Com uma conta, o seu progresso de leitura acompanha você em qualquer aparelho. Os textos trancados só abrem para quem recebeu um código de convite da equipe.':'Entre para ver o seu progresso em qualquer aparelho e ler os textos liberados para você.')+'</p>';
 h+='<form id="f-conta" class="form" novalidate>'+campo("c-email","E-mail","email",'autocomplete="email" inputmode="email" required')
 +campo("c-senha","Senha"+(modo==="criar"?" (mínimo de 8 caracteres)":""),"password",'autocomplete="'+(modo==="criar"?"new-password":"current-password")+'" minlength="8" required');
+if(modo==="criar")h+=campo("c-senha2","Repita a senha","password",'autocomplete="new-password" minlength="8" required');h+=ckVer("c-ver");
 if(modo==="criar")h+=campo("c-cod","Código de convite (opcional)","text",'autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"')+'<p class="mut ui peq">Sem código, a conta é criada normalmente e você pode usar um código depois, na tela Conta.</p>';
 h+='<button class="btn" type="submit" id="c-ok">'+(modo==="criar"?"Criar conta":"Entrar")+'</button><p id="c-msg" class="ui" role="status"></p></form>';
 if(modo==="entrar")h+='<p class="ui"><a href="#esqueci">Esqueci minha senha</a></p><p class="ui">Ainda não tem conta? <a href="#criar-conta">Criar conta</a></p>';
-else h+='<p class="ui">Já tem conta? <a href="#entrar">Entrar</a></p><p class="mut ui peq">Ao criar a conta, guardamos o seu e-mail para o login e o progresso. Você escolhe depois se quer receber avisos por e-mail. Nunca vendemos nem repassamos os dados.</p>';
-app.innerHTML=h;
+else h+='<p class="ui">Já tem conta? <a href="#entrar">Entrar</a></p><p class="mut ui peq">Ao criar a conta, você concorda com os <a href="#termos">Termos de uso</a> e a <a href="#privacidade">Política de privacidade</a>. Guardamos o seu e-mail para o login e o progresso, e você escolhe depois se quer receber avisos. Não vendemos os seus dados.</p>';
+app.innerHTML=h;verSenha("c-ver",["c-senha","c-senha2"]);
 document.getElementById("f-conta").onsubmit=function(e){e.preventDefault();var em=document.getElementById("c-email").value.trim(),se=document.getElementById("c-senha").value,m=document.getElementById("c-msg"),b=document.getElementById("c-ok");
 if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.textContent="Digite um e-mail válido.";return}
 if(se.length<8){m.textContent="A senha precisa ter pelo menos 8 caracteres.";return}
+if(modo==="criar"&&document.getElementById("c-senha2").value!==se){m.textContent="As duas senhas não são iguais.";return}
 b.disabled=true;m.textContent=modo==="criar"?"Criando a conta…":"Entrando…";
 if(modo==="criar"){var cod=document.getElementById("c-cod").value.trim();
 sb("/auth/v1/signup?redirect_to="+encodeURIComponent(CFG.url_base||location.origin+"/"),{method:"POST",body:{email:em,password:se,data:cod?{convite:cod}:{}}},true).then(function(){
@@ -118,11 +122,12 @@ sb("/auth/v1/recover?redirect_to="+encodeURIComponent(CFG.url_base||location.ori
 document.getElementById("e-email").focus()}
 
 function paginaNovaSenha(){if(!SESS){location.hash="#entrar";return}
-app.innerHTML='<h1>Nova senha</h1><form id="f-ns" class="form" novalidate>'+campo("n-senha","Nova senha (mínimo de 8 caracteres)","password",'autocomplete="new-password" minlength="8" required')+'<button class="btn" type="submit" id="n-ok">Salvar senha</button><p id="n-msg" class="ui" role="status"></p></form>';
+app.innerHTML='<h1>Nova senha</h1><form id="f-ns" class="form" novalidate>'+campo("n-senha","Nova senha (mínimo de 8 caracteres)","password",'autocomplete="new-password" minlength="8" required')+campo("n-senha2","Repita a nova senha","password",'autocomplete="new-password" minlength="8" required')+ckVer("n-ver")+'<button class="btn" type="submit" id="n-ok">Salvar senha</button><p id="n-msg" class="ui" role="status"></p></form>';
 document.getElementById("f-ns").onsubmit=function(e){e.preventDefault();var s=document.getElementById("n-senha").value,m=document.getElementById("n-msg"),b=document.getElementById("n-ok");
-if(s.length<8){m.textContent="A senha precisa ter pelo menos 8 caracteres.";return}b.disabled=true;m.textContent="Salvando…";
+if(s.length<8){m.textContent="A senha precisa ter pelo menos 8 caracteres.";return}
+if(document.getElementById("n-senha2").value!==s){m.textContent="As duas senhas não são iguais.";return}b.disabled=true;m.textContent="Salvando…";
 sb("/auth/v1/user",{method:"PUT",body:{password:s}}).then(function(){AVISO_CONTA="Senha alterada.";location.hash="#conta"},function(er){b.disabled=false;m.textContent=er.message})};
-document.getElementById("n-senha").focus()}
+verSenha("n-ver",["n-senha","n-senha2"]);document.getElementById("n-senha").focus()}
 
 var PAPEIS={leitor:"Leitor",colaborador:"Colaborador",admin:"Administrador"};
 function paginaConta(){if(!sbCfg()){app.innerHTML='<h1>Conta</h1><p>As contas ainda não estão disponíveis.</p>';return}
@@ -152,7 +157,7 @@ var h='<a class="back" href="#conta">Conta</a><h1>Painel da equipe</h1><h2>Gerar
 +'<label class="ui" for="v-dias">Validade</label><select id="v-dias"><option value="">Sem validade</option><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option></select>'
 +(ehAdmin()?'<label class="ui" for="v-papel">Papel que o código concede</label><select id="v-papel"><option value="leitor">Leitor (acesso aos textos trancados)</option><option value="colaborador">Colaborador (também gera convites)</option><option value="admin">Administrador</option></select>':'')
 +'<button class="btn" type="submit" id="v-ok">Gerar código</button><p id="v-msg" class="ui" role="status"></p></form><div id="v-res"></div>'
-+'<h2>Convites recentes</h2><div id="lista-conv" class="ui mut">Carregando…</div>';
++'<h2>Convites recentes</h2><div id="lista-conv" class="ui mut">Carregando…</div><h2>Pautas recebidas</h2><div id="lista-pautas" class="ui mut">Carregando…</div><h2>Lista de avisos</h2><div id="lista-avisos" class="ui mut">Carregando…</div>';
 if(ehAdmin())h+='<h2>Contas</h2><div id="lista-contas" class="ui mut">Carregando…</div>';
 app.innerHTML=h;
 document.getElementById("f-conv").onsubmit=function(e){e.preventDefault();var m=document.getElementById("v-msg"),b=document.getElementById("v-ok"),d=document.getElementById("v-dias").value,pp=document.getElementById("v-papel");
@@ -160,7 +165,7 @@ b.disabled=true;m.textContent="Gerando…";
 sb("/rest/v1/rpc/criar_convite",{method:"POST",body:{p_para_quem:document.getElementById("v-quem").value.trim()||null,p_validade_dias:d?+d:null,p_papel:pp?pp.value:"leitor"}}).then(function(cod){b.disabled=false;m.textContent="";
 document.getElementById("v-res").innerHTML='<div class="box"><p class="ui">Código gerado:</p><p class="codigo">'+esc(cod)+'</p><p><button class="btn" type="button" id="v-cop">Copiar</button><span id="v-cm" class="mut ui"></span></p></div>';
 document.getElementById("v-cop").onclick=function(){copiar(cod,"v-cm","Copiado.")};document.getElementById("v-quem").value="";listaConvites()},function(er){b.disabled=false;m.textContent=er.message})};
-listaConvites();if(ehAdmin())listaContas()}
+listaConvites();listaPautas();listaAvisos();if(ehAdmin())listaContas()}
 function listaConvites(){var el=document.getElementById("lista-conv");if(!el)return;
 sb("/rest/v1/convites?select=codigo,para_quem,papel_concedido,criado_em,expira_em,usado_em&order=criado_em.desc&limit=30").then(function(r){
 if(!r||!r.length){el.textContent="Nenhum convite ainda.";return}
@@ -186,4 +191,72 @@ if(a==="exc")x.onclick=function(){if(x.getAttribute("data-ok")!=="1"){x.setAttri
 sb("/rest/v1/rpc/excluir_conta",{method:"POST",body:{p_user:id}}).then(listaContas,falha)}})}
 
 /* ---------- rotas ---------- */
-function contaRota(h){if(h==="entrar")paginaEntrar("entrar");else if(h==="criar-conta")paginaEntrar("criar");else if(h==="esqueci")paginaEsqueci();else if(h==="nova-senha")paginaNovaSenha();else if(h==="equipe")paginaEquipe();else paginaConta()}
+var CONTA_ROTAS=["entrar","criar-conta","esqueci","nova-senha","conta","equipe","avisos","pauta","sair-da-lista"];
+function contaRota(h){if(h==="avisos")paginaAvisos();else if(h==="pauta")paginaPauta();else if(h==="sair-da-lista")paginaSair();else if(h==="entrar")paginaEntrar("entrar");else if(h==="criar-conta")paginaEntrar("criar");else if(h==="esqueci")paginaEsqueci();else if(h==="nova-senha")paginaNovaSenha();else if(h==="equipe")paginaEquipe();else paginaConta()}
+
+/* ---------- formulários públicos (avisos, pautas, sair da lista) ---------- */
+function cidadesDatalist(){return '<datalist id="lista-cidades">'+((MAPA&&MAPA.cidades)||[]).map(function(c){return '<option value="'+esc(c.nome)+'">'}).join("")+'</datalist>'}
+function emailOk(e){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)&&e.length<=254}
+function msgForm(er){return er.status===400?"Confira os dados digitados e tente de novo.":er.message}
+function semForm(){app.innerHTML='<h1>Indisponível</h1><p>Este formulário ainda não está disponível.</p>'}
+function robo(){return '<div class="oculto" aria-hidden="true"><label>Não preencha este campo<input id="f-site" tabindex="-1" autocomplete="off"></label></div>'}
+
+function paginaAvisos(){if(!sbCfg())return semForm();document.title="Receba avisos | Pinhão-Vermelho";
+app.innerHTML='<h1>Receba avisos</h1><p class="mut">Textos novos, reportagens e convocações do Pinhão-Vermelho no seu e-mail. Sem spam e sem vender o seu contato.</p><form id="f-av" class="form" novalidate>'
++campo("a-email","E-mail","email",'autocomplete="email" inputmode="email" required')+campo("a-cid","Sua cidade (opcional)","text",'list="lista-cidades" maxlength="80" autocomplete="off"')+cidadesDatalist()+robo()
++'<label class="ui chk"><input type="checkbox" id="a-ok"> Concordo em receber avisos do Pinhão-Vermelho por e-mail e com a <a href="#privacidade">Política de privacidade</a>. Posso sair da lista quando quiser.</label><button class="btn" type="submit" id="a-bt">Quero receber</button><p id="a-m" class="ui" role="status"></p></form><p class="mut ui peq">Já está na lista e quer sair? <a href="#sair-da-lista">Sair da lista</a>.</p>';
+document.getElementById("f-av").onsubmit=function(e){e.preventDefault();var em=document.getElementById("a-email").value.trim(),cid=document.getElementById("a-cid").value.trim(),m=document.getElementById("a-m"),b=document.getElementById("a-bt");
+function pronto(){app.innerHTML='<h1>Pronto!</h1><p>O e-mail <b>'+esc(em)+'</b> está na lista de avisos. Você pode sair quando quiser, pela página <a href="#sair-da-lista">Sair da lista</a>.</p><p><a class="btn" href="#inicio">Voltar ao início</a></p>'}
+if(document.getElementById("f-site").value){pronto();return}
+if(!emailOk(em)){m.textContent="Digite um e-mail válido.";return}
+if(!document.getElementById("a-ok").checked){m.textContent="Marque a caixa de consentimento para entrar na lista.";return}
+b.disabled=true;m.textContent="Enviando…";
+sb("/rest/v1/contatos",{method:"POST",prefer:"return=minimal",body:{email:em,cidade:cid||null,consentimento:true,origem:"site"}},true).then(pronto,function(er){if(er.status===409||/duplicate|unique/i.test(er.message))pronto();else{b.disabled=false;m.textContent=msgForm(er)}})};
+document.getElementById("a-email").focus()}
+
+function paginaPauta(){if(!sbCfg())return semForm();document.title="Envie uma pauta | Pinhão-Vermelho";
+app.innerHTML='<h1>Envie uma pauta</h1><p class="mut">Viu algo na sua cidade que precisa ser apurado? Conte aqui: um problema no bairro, uma demissão, uma obra, uma denúncia. A equipe lê tudo.</p><form id="f-pa" class="form" novalidate>'
++campo("p-cid","Cidade (opcional)","text",'list="lista-cidades" maxlength="80" autocomplete="off"')+cidadesDatalist()
++'<label class="ui" for="p-msg">O que aconteceu?</label><textarea id="p-msg" maxlength="3000" required></textarea><p class="mut ui peq contador" id="p-cont">0 de 3000</p>'
++campo("p-con","Como podemos falar com você (opcional)","text",'maxlength="200" autocomplete="off" placeholder="E-mail ou WhatsApp"')+robo()
++'<button class="btn" type="submit" id="p-bt">Enviar</button><p id="p-m" class="ui" role="status"></p></form>'
++'<p class="mut ui peq">Não pedimos o seu nome. Se não quiser ser contatado, deixe o contato em branco. Este formulário não garante anonimato absoluto, porque os serviços de hospedagem registram o endereço de IP de quem acessa. Em casos de risco, procure também o seu sindicato ou apoio jurídico. Veja a <a href="#privacidade">Política de privacidade</a>.</p>';
+var tx=document.getElementById("p-msg");tx.oninput=function(){document.getElementById("p-cont").textContent=tx.value.length+" de 3000"};
+document.getElementById("f-pa").onsubmit=function(e){e.preventDefault();var msg=tx.value.trim(),m=document.getElementById("p-m"),b=document.getElementById("p-bt");
+function pronto(){app.innerHTML='<h1>Recebemos, obrigado!</h1><p>A equipe vai ler e apurar. Só publicamos o que for apurado.</p><p><a class="btn" href="#inicio">Voltar ao início</a></p>'}
+if(document.getElementById("f-site").value){pronto();return}
+if(msg.length<10){m.textContent="Escreva um pouco mais, com pelo menos 10 caracteres.";return}
+b.disabled=true;m.textContent="Enviando…";
+sb("/rest/v1/pautas",{method:"POST",prefer:"return=minimal",body:{cidade:document.getElementById("p-cid").value.trim()||null,mensagem:msg,contato:document.getElementById("p-con").value.trim()||null}},true).then(pronto,function(er){b.disabled=false;m.textContent=msgForm(er)})};
+tx.focus()}
+
+function paginaSair(){if(!sbCfg())return semForm();document.title="Sair da lista | Pinhão-Vermelho";
+app.innerHTML='<h1>Sair da lista de avisos</h1><p class="mut">Digite o e-mail que você cadastrou. Ele será removido da lista. Se você tem conta, também pode desligar os avisos na tela <a href="#conta">Conta</a>.</p><form id="f-sa" class="form" novalidate>'+campo("s-email","E-mail","email",'autocomplete="email" inputmode="email" required')+'<button class="btn" type="submit" id="s-bt">Sair da lista</button><p id="s-m" class="ui" role="status"></p></form>';
+document.getElementById("f-sa").onsubmit=function(e){e.preventDefault();var em=document.getElementById("s-email").value.trim(),m=document.getElementById("s-m"),b=document.getElementById("s-bt");
+if(!emailOk(em)){m.textContent="Digite um e-mail válido.";return}b.disabled=true;m.textContent="Enviando…";
+sb("/rest/v1/rpc/sair_da_lista",{method:"POST",body:{p_email:em}},true).then(function(){app.innerHTML='<h1>Pronto</h1><p>Se o e-mail <b>'+esc(em)+'</b> estava na lista, ele foi removido. Você não receberá mais avisos.</p><p><a class="btn" href="#inicio">Voltar ao início</a></p>'},function(er){b.disabled=false;m.textContent=msgForm(er)})};
+document.getElementById("s-email").focus()}
+
+/* ---------- painel da equipe: pautas e lista de avisos ---------- */
+var ST={nova:"Nova",em_apuracao:"Em apuração",publicada:"Publicada",descartada:"Descartada"};
+function listaPautas(){var el=document.getElementById("lista-pautas");if(!el)return;
+sb("/rest/v1/pautas?select=id,cidade,mensagem,contato,status,criado_em&order=criado_em.desc&limit=50").then(function(r){
+if(!document.body.contains(el))return;
+if(!r||!r.length){el.textContent="Nenhuma pauta recebida ainda.";return}
+el.className="ui";el.innerHTML=r.map(function(p){return '<div class="conta-it"><p class="mut">'+esc(dataCurta(p.criado_em))+(p.cidade?' · '+esc(p.cidade):'')+(p.contato?' · contato: '+esc(p.contato):' · sem contato')+'</p><p>'+esc(p.mensagem).replace(/\n/g,"<br>")+'</p><p><select data-pid="'+esc(p.id)+'" aria-label="Situação da pauta">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(p.status===k?" selected":"")+'>'+ST[k]+'</option>'}).join("")+'</select><span class="mut" data-pm="'+esc(p.id)+'"></span></p></div>'}).join("");
+el.querySelectorAll("[data-pid]").forEach(function(x){x.onchange=function(){var id=x.getAttribute("data-pid"),m=el.querySelector('[data-pm="'+id+'"]');m.textContent=" Salvando…";
+sb("/rest/v1/pautas?id=eq."+encodeURIComponent(id),{method:"PATCH",prefer:"return=minimal",body:{status:x.value}}).then(function(){m.textContent=" Salvo."},function(e){m.textContent=" "+e.message})}})},function(e){el.textContent=e.message})}
+function csvCel(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
+function baixarCSV(linhas){var csv="﻿EMAIL,CIDADE,ORIGEM\n"+linhas.map(function(l){return [l.email,l.cidade,l.origem].map(csvCel).join(",")}).join("\n");
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="lista-avisos-pinhao-vermelho.csv";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function listaAvisos(){var el=document.getElementById("lista-avisos");if(!el)return;
+sb("/rest/v1/contatos?select=email,cidade,criado_em&order=criado_em.desc&limit=1000").then(function(r){r=r||[];if(!document.body.contains(el))return;
+var h='<p>'+r.length+(r.length===1?' contato':' contatos')+' no formulário de avisos.</p><p><button class="btn alt" type="button" id="av-cop">Copiar e-mails dos contatos</button><span id="av-m" class="mut"></span></p>';
+if(ehAdmin())h+='<p><button class="btn alt" type="button" id="av-csv">Baixar lista completa para o Brevo (CSV)</button><span id="av-m2" class="mut"></span></p><p class="mut peq">Junta os contatos do formulário e as contas que aceitaram avisos, sem repetir e-mails.</p>';
+el.className="ui";el.innerHTML=h;
+document.getElementById("av-cop").onclick=function(){var l=r.map(function(c){return c.email}).filter(Boolean).join(", ");if(!l){document.getElementById("av-m").textContent=" Nenhum contato ainda.";return}copiar(l,"av-m","E-mails copiados.")};
+var bc=document.getElementById("av-csv");if(bc)bc.onclick=function(){var m=document.getElementById("av-m2");m.textContent=" Montando…";
+sb("/rest/v1/rpc/listar_contas",{method:"POST",body:{}}).then(function(cs){var vistos={},linhas=[];
+(cs||[]).filter(function(c){return c.aceita_avisos}).forEach(function(c){var k=String(c.email).toLowerCase();if(!vistos[k]){vistos[k]=1;linhas.push({email:c.email,cidade:"",origem:"conta"})}});
+r.forEach(function(c){var k=String(c.email||"").toLowerCase();if(k&&!vistos[k]){vistos[k]=1;linhas.push({email:c.email,cidade:c.cidade||"",origem:"formulario"})}});
+if(!linhas.length){m.textContent=" Ninguém na lista ainda.";return}baixarCSV(linhas);m.textContent=" "+linhas.length+" e-mails no arquivo."},function(e){m.textContent=" "+e.message})}},function(e){el.textContent=e.message})}

@@ -26,6 +26,19 @@ for antigo in os.listdir(pasta):
     if antigo.endswith(".html"):
         os.remove(os.path.join(pasta, antigo))
 
+def gerar_qr(id_, url):
+    """QR code (PNG) que abre a página de compartilhamento. Sai na versão impressa do texto."""
+    try:
+        import cv2
+    except ImportError:
+        return
+    img = cv2.QRCodeEncoder.create().encode(url)
+    k = max(1, 240 // img.shape[0])
+    img = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_NEAREST)
+    img = cv2.copyMakeBorder(img, 2 * k, 2 * k, 2 * k, 2 * k, cv2.BORDER_CONSTANT, value=255)
+    os.makedirs(os.path.join(RAIZ, "assets", "qr"), exist_ok=True)
+    cv2.imwrite(os.path.join(RAIZ, "assets", "qr", id_ + ".png"), img)
+
 itens = []
 for arquivo in indice:
     t = ler("content/textos/" + arquivo)
@@ -69,4 +82,5 @@ for id_, titulo_txt, resumo, capa, rota in itens:
 """
     with open(os.path.join(pasta, id_ + ".html"), "w", encoding="utf-8") as f:
         f.write(pagina)
+        gerar_qr(id_, url)
     print("ok", id_)

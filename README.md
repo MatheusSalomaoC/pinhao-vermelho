@@ -130,13 +130,12 @@ Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pas
 
 ## Pendências para depois do DNS, do banco de dados e da automação
 
-- QR code por texto (precisa do endereço final).
 - Mapa de calor nas notícias (útil quando houver notícias reais todo dia).
 - Apoio mensal recorrente e notificações do aplicativo (dependem de serviço externo).
 - Enquete por notícia, medição de visitas sem rastrear pessoas, sequência de leitura (gamificação) e selo de revisão: avaliar depois.
 - Trocar as notícias, a reportagem e os textos de exemplo por conteúdo real.
 
-- Depois do banco: avisos por e-mail, canal e grupo de WhatsApp (precisa de serviço de envio de e-mail e de consentimento LGPD).
+- Canal e grupo de WhatsApp (falta criar e informar o número e o link em `content/config.json`).
 
 
 ## Contas (Supabase)
@@ -144,3 +143,12 @@ Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pas
 - `conta.js`: entrar, criar conta (código de convite opcional), recuperar senha, progresso sincronizado, textos trancados lidos do banco e painel da equipe (`#equipe`). Fala com o Supabase pela API REST, só com a chave pública (`content/config.json`, campo `supabase`).
 - O banco é criado por `01_banco_pinhao_vermelho.sql` (guardado fora do repositório, no Supabase SQL Editor).
 - Textos trancados: o JSON público só tem título e gancho (`"trancado": true`); o corpo fica na tabela `conteudo_trancado`.
+
+## Avisos, pautas, privacidade e QR code (dezembro de 2026)
+
+- **Receba avisos** (`#avisos`): e-mail, cidade opcional e caixa de consentimento (LGPD). Grava na tabela `contatos`. **Sair da lista** (`#sair-da-lista`) apaga o e-mail pela função `sair_da_lista`. Quem tem conta liga e desliga os avisos na tela Conta.
+- **Envie uma pauta** (`#pauta`): cidade, mensagem (10 a 3000 caracteres) e contato opcional. Grava na tabela `pautas`. Os dois formulários têm um campo escondido contra robôs.
+- **Painel da equipe** (`#equipe`): lista as pautas (com situação: nova, em apuração, publicada, descartada) e a lista de avisos. O administrador baixa um CSV (contatos do formulário e contas que aceitaram avisos, sem repetição) para importar no Brevo.
+- **Política de privacidade** e **Termos de uso**: textos em `content/paginas.json` (`privacidade`, `termos`). São rascunhos e devem ser revisados por advogado antes de divulgar. Falta decidir quem aparece como responsável pelo tratamento dos dados.
+- **QR code**: `tools/gerar_paginas.py` gera `assets/qr/<id>.png` para cada texto e reportagem (precisa do módulo `cv2`). O QR aparece só na versão impressa ou em PDF. Rode o script sempre que criar texto novo.
+- **Senha**: nas telas de criar conta e nova senha há campo de confirmação e a opção "Mostrar senha".
