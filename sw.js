@@ -3,22 +3,28 @@
      ver sempre a versão mais nova) e usa a cópia guardada se a conexão falhar.
    - Imagens e fontes: usa a cópia guardada e atualiza em segundo plano.
    Para forçar a limpeza das cópias antigas, troque o número de VERSAO. */
-var VERSAO = "v1";
+var VERSAO = "v2";
 var CACHE = "pinhao-" + VERSAO;
 var BASICOS = [
-  "./", "index.html", "style.css", "app.js", "favicon.svg", "manifest.webmanifest",
+  "./", "index.html", "style.css", "mapa.js", "app.js", "favicon.svg", "manifest.webmanifest",
   "assets/fonts/PirataOne-Regular.ttf", "assets/pix-qr.png",
   "assets/icons/icon-192.png", "assets/icons/icon-512.png",
   "content/colunas.json", "content/pautas.json", "content/glossario.json",
-  "content/noticias.json", "content/config.json", "content/textos/indice.json"
+  "content/noticias.json", "content/config.json", "content/textos/indice.json",
+  "content/mapa-es.json", "content/reportagens/indice.json"
 ];
 
 function json(url) { return fetch(url, { cache: "no-cache" }).then(function (r) { return r.json(); }); }
 
 function guardarConteudo(cache) {
   var urls = [];
-  return Promise.all([json("content/textos/indice.json"), json("content/noticias.json")]).then(function (r) {
+  return Promise.all([json("content/textos/indice.json"), json("content/noticias.json"),
+    json("content/reportagens/indice.json").catch(function () { return []; })]).then(function (r) {
     r[1].forEach(function (n) { if (n.capa) urls.push(n.capa); });
+    r[2].forEach(function (f) {
+      urls.push("content/reportagens/" + f);
+      json("content/reportagens/" + f).then(function (x) { if (x.capa) caches.open(CACHE).then(function (c) { c.add(x.capa).catch(function () {}); }); }, function () {});
+    });
     return Promise.all(r[0].map(function (f) {
       urls.push("content/textos/" + f);
       return json("content/textos/" + f).then(function (t) { if (t.capa) urls.push(t.capa); }, function () {});

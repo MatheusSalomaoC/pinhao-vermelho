@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera uma página de compartilhamento para cada texto em p/<id>.html.
+"""Gera uma página de compartilhamento para cada texto e reportagem em p/<id>.html.
 
 Por que existe: o WhatsApp e as redes sociais só leem o HTML bruto da página,
 sem executar JavaScript. Cada página gerada traz o título, a frase de abertura
@@ -26,10 +26,18 @@ for antigo in os.listdir(pasta):
     if antigo.endswith(".html"):
         os.remove(os.path.join(pasta, antigo))
 
+itens = []
 for arquivo in indice:
     t = ler("content/textos/" + arquivo)
-    id_ = arquivo[:-5]
-    capa = t.get("capa") or ""
+    itens.append((arquivo[:-5], t["titulo"], t.get("gancho", ""), t.get("capa") or "", "#texto-"))
+caminho_rep = os.path.join(RAIZ, "content/reportagens/indice.json")
+if os.path.exists(caminho_rep):
+    for arquivo in ler("content/reportagens/indice.json"):
+        r = ler("content/reportagens/" + arquivo)
+        itens.append((arquivo[:-5], r["titulo"], r.get("linha_fina", ""), r.get("capa") or "", "#reportagem-"))
+
+for id_, titulo_txt, resumo, capa, rota in itens:
+    t = {"titulo": titulo_txt, "gancho": resumo}
     if capa and not os.path.exists(os.path.join(RAIZ, capa)):
         print("AVISO: capa não encontrada para", id_, "->", capa, file=sys.stderr)
         capa = ""
@@ -37,7 +45,7 @@ for arquivo in indice:
     titulo = html.escape(t["titulo"] + " | Pinhão-Vermelho", quote=True)
     descricao = html.escape(t.get("gancho", ""), quote=True)
     url = base + "p/" + id_ + ".html"
-    destino = base + "#texto-" + id_
+    destino = base + rota + id_
     pagina = f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>

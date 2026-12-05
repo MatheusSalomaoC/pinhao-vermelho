@@ -1,0 +1,10 @@
+{
+  "titulo": "Modelo de reportagem: o título vem aqui",
+  "linha_fina": "A linha fina resume em uma ou duas frases o que a reportagem revela e por que importa.",
+  "data": "2026-12-04",
+  "cidade": "Espírito Santo",
+  "autor": "Equipe Pinhão-Vermelho",
+  "capa": "",
+  "corpo": "Este é um modelo para mostrar como uma reportagem aparece no site. O texto real entra no lugar destes parágrafos.\n\nCada parágrafo é separado por uma linha em branco. Reportagens podem ser longas, com dados, entrevistas e contexto.\n\n## Um intertítulo organiza a leitura\n\nLinhas que começam com dois sinais de cerquilha viram intertítulos, como o de cima. Eles ajudam quem lê no celular a se localizar em textos maiores.\n\n## O que muda para quem trabalha\n\nO fechamento costuma trazer as consequências concretas e os próximos passos.",
+  "exemplo": true
+}

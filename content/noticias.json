@@ -1,16 +1,33 @@
 [
   {
-    "data": "2026-12-03",
-    "titulo": "Modelo de notícia: título curto e direto",
-    "resumo": "Duas ou três linhas dizendo o que aconteceu e por que isso importa para quem trabalha.",
+    "data": "2026-12-04",
+    "cidade": "Vitória",
+    "titulo": "Modelo de notícia com cidade",
+    "resumo": "Duas ou três linhas dizendo o que aconteceu e por que isso importa para quem trabalha. O campo cidade faz a notícia aparecer no mapa.",
     "fonte": "",
     "exemplo": true
   },
   {
-    "data": "2026-12-02",
-    "titulo": "Modelo com link para a fonte",
-    "resumo": "Quando houver matéria original, o link da fonte aparece logo abaixo do resumo.",
+    "data": "2026-12-03",
+    "cidade": "Serra",
+    "titulo": "Modelo de notícia da Serra",
+    "resumo": "Notícias com o mesmo nome de cidade se somam no mapa e aparecem juntas quando o leitor toca na cidade.",
+    "fonte": "",
+    "exemplo": true
+  },
+  {
+    "data": "2026-11-30",
+    "cidade": "Cachoeiro de Itapemirim",
+    "titulo": "Modelo de notícia do sul do estado",
+    "resumo": "Esta já tem mais de 2 dias, por isso aparece sem o selo NOVO.",
     "fonte": "https://exemplo.org",
+    "exemplo": true
+  },
+  {
+    "data": "2026-11-29",
+    "titulo": "Modelo de notícia estadual",
+    "resumo": "Sem o campo cidade, a notícia vale para o estado todo e aparece só na lista geral.",
+    "fonte": "",
     "exemplo": true
   }
 ]

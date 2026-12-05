@@ -5,15 +5,20 @@ Site de formação, notícias e apoio. É um site estático: HTML, CSS e JavaScr
 ## Estrutura
 
 ```
-index.html          página única com as 3 partes (Formação, Notícias, Apoie)
+index.html          página única com as abas Notícias, Formação, Reportagens, Apoie e Buscar
 style.css           visual
 app.js              lógica: lê os arquivos de content/ e monta as telas
+mapa.js             mapa interativo do Espírito Santo (zoom, arrastar, toque na cidade)
 favicon.svg         ícone da aba (a adaga)
 content/
   colunas.json      as 8 colunas de formação (título e descrição)
   pautas.json       títulos em preparação, por coluna
   glossario.json    termos clicáveis dentro dos textos
   noticias.json     lista de notícias
+  mapa-es.json      contornos dos 78 municípios do ES (malha do IBGE, via github.com/tbrugz/geodata-br)
+  reportagens/
+    indice.json     lista das reportagens publicadas
+    r1.json         uma reportagem (e assim por diante)
   config.json       chave Pix, nome do titular e endereço do site (url_base)
   textos/
     indice.json     lista, em ordem, dos arquivos de texto publicados
@@ -45,7 +50,7 @@ tools/gerar_paginas.py   gera as páginas de p/
 }
 ```
 
-- `data` (AAAA-MM-DD) é a data de publicação. Textos com até 2 dias de publicados ganham o selo NOVO.
+- `data` (AAAA-MM-DD) é a data de publicação. Textos de formação com até 30 dias ganham o selo NOVO.
 - `capa` é a imagem de capa, em `assets/capas/`. O ideal é 1200 x 630 px. Ela aparece no topo do texto, nas listas, na busca e na prévia do WhatsApp.
 - `pergunta` é opcional. `c` é a posição da resposta certa, contando a partir de 0.
 - Parágrafos separados por uma linha em branco viram parágrafos no site.
@@ -56,13 +61,33 @@ tools/gerar_paginas.py   gera as páginas de p/
 
 ## Notícias, Pix e glossário
 
-- Notícia nova: acrescente um bloco em `content/noticias.json` com `data` (AAAA-MM-DD), `titulo`, `resumo`, `capa` (opcional) e, se houver, `fonte` (só links que começam com `https://`). Notícias com até 2 dias ganham o selo NOVO. Apague os dois blocos com `"exemplo": true`.
+- Notícia nova: acrescente um bloco em `content/noticias.json` com `data` (AAAA-MM-DD), `titulo`, `resumo`, `cidade` (opcional), `capa` (opcional) e, se houver, `fonte` (só links que começam com `https://`). Notícias com até 2 dias ganham o selo NOVO. Apague os blocos com `"exemplo": true`.
+- `cidade` é o nome do município do ES, como no mapa (por exemplo `"Cachoeiro de Itapemirim"`). Acentos e maiúsculas não importam. Sem `cidade`, ou com um nome que não existe no mapa, a notícia conta como estadual e aparece só na lista geral.
+- Link direto para as notícias de uma cidade: `#noticias-` seguido do nome sem acento e com hífens, por exemplo `#noticias-vila-velha`.
 - Chave Pix: preencha `pix` e `titular` em `content/config.json`.
 - Termo novo no glossário: acrescente `["termo", "definição"]` em `content/glossario.json`.
 
+## Reportagens
+
+Crie `content/reportagens/rN.json` e acrescente o nome do arquivo em `content/reportagens/indice.json`:
+
+```json
+{
+  "titulo": "Título da reportagem",
+  "linha_fina": "Uma ou duas frases que resumem o que a reportagem revela.",
+  "data": "2027-02-10",
+  "cidade": "Serra",
+  "autor": "Nome de quem assina",
+  "capa": "assets/capas/r2.jpg",
+  "corpo": "Primeiro parágrafo.\n\nSegundo parágrafo.\n\n## Intertítulo\n\nMais texto."
+}
+```
+
+No `corpo`, parágrafos são separados por uma linha em branco e linhas que começam com `## ` viram intertítulos. Reportagens com até 7 dias ganham o selo NOVO. Depois rode `python3 tools/gerar_paginas.py`, que também cria a página de compartilhamento da reportagem.
+
 ## Busca, tema e tamanho da letra
 
-- A busca (na página inicial e na aba Buscar) procura por palavra-chave nos títulos, aberturas e textos, e nas notícias. Ela ignora acentos e maiúsculas.
+- A busca (na página inicial e na aba Buscar) procura por palavra-chave em notícias (inclusive pelo nome da cidade), textos de formação e reportagens. Ela ignora acentos e maiúsculas.
 - O botão de tema alterna entre claro, escuro e preto e branco. Os botões A− e A+ mudam o tamanho da letra. As duas escolhas ficam salvas no aparelho do leitor.
 
 ## Conteúdo trancado (exige conta)
