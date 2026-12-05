@@ -3,7 +3,7 @@
   "titular": "Matheus Salomão Camilo",
   "url_base": "https://pinhaovermelho.com.br/",
   "whatsapp": "",
-  "canal_whatsapp": "",
+  "canal_whatsapp": "https://whatsapp.com/channel/0029Vb9qCwyCRs1wcTpPhm1a",
   "meta": {
     "ativa": false,
     "titulo": "Meta do mês",
@@ -19,5 +19,6 @@
   "supabase": {
     "url": "https://qnjzochkjedvtptndkms.supabase.co",
     "chave": "sb_publishable_BaGu4Jo73sHL3KqFfsmcbQ_ozjzdjYK"
-  }
+  },
+  "formacao_em_breve": true
 }

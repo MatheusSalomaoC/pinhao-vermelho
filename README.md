@@ -132,10 +132,10 @@ Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pas
 
 - Mapa de calor nas notícias (útil quando houver notícias reais todo dia).
 - Apoio mensal recorrente e notificações do aplicativo (dependem de serviço externo).
-- Enquete por notícia, medição de visitas sem rastrear pessoas, sequência de leitura (gamificação) e selo de revisão: avaliar depois.
+- Enquete por notícia: autorizada, fazer DEPOIS que a automação de notícias estiver rodando.
 - Trocar as notícias, a reportagem e os textos de exemplo por conteúdo real.
 
-- Canal e grupo de WhatsApp (falta criar e informar o número e o link em `content/config.json`).
+- Grupo de WhatsApp (o canal já está em `content/config.json`; o número para o formulário de pautas por WhatsApp ainda não foi informado).
 
 
 ## Contas (Supabase)
@@ -152,3 +152,23 @@ Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pas
 - **Política de privacidade** e **Termos de uso**: textos em `content/paginas.json` (`privacidade`, `termos`). São rascunhos e devem ser revisados por advogado antes de divulgar. Falta decidir quem aparece como responsável pelo tratamento dos dados.
 - **QR code**: `tools/gerar_paginas.py` gera `assets/qr/<id>.png` para cada texto e reportagem (precisa do módulo `cv2`). O QR aparece só na versão impressa ou em PDF. Rode o script sempre que criar texto novo.
 - **Senha**: nas telas de criar conta e nova senha há campo de confirmação e a opção "Mostrar senha".
+
+## Números do site, sequência de dias e placas "Em breve" (dezembro de 2026)
+
+- **Números do site** (`#numeros`, só equipe): visitas anônimas, visitantes diferentes, páginas mais vistas, origens, ações (compartilhar, copiar, imprimir...), contas, avisos e pautas. Dados nas tabelas `visitas` (sem IP, sem nome, número aleatório por aparelho) e nas funções `registrar_visita` e `painel_numeros`. Quem usa "não rastrear" não é contado. A equipe pode desligar a contagem das próprias visitas no painel.
+- **Seu ritmo** (tela Conta): dias seguidos entrando (`dias_ativos`, `registrar_dia`, `minha_sequencia`), formações lidas e formações respondidas (`progresso`, itens `texto:` e `resp:`).
+- **Formação em breve**: `"formacao_em_breve": true` em `content/config.json` esconde todos os textos e mostra a placa EM BREVE. Para reativar, troque para `false`.
+- **Reportagens**: `content/reportagens/indice.json` está vazio (mostra a placa). A reportagem de exemplo `r1.json` continua na pasta, fora do índice.
+- **Canal de WhatsApp**: link em `content/config.json` (`canal_whatsapp`). O WhatsApp não permite postar no canal por programa; as notícias do dia são preparadas em texto pronto para colar.
+
+## Adiados (reler de tempos em tempos)
+
+1. Enquete por notícia (depois da automação de notícias).
+2. Remover as notícias de exemplo (depois da primeira leva de notícias reais).
+3. Reescrever "Quem somos" e "Como financiamos".
+4. Revisão jurídica da Privacidade e dos Termos (não há advogado).
+5. Número de WhatsApp para pautas e grupo de WhatsApp.
+6. Editor de textos no estilo Blogspot (por ora tudo passa pelo Claude).
+7. Proteção contra robôs nos formulários (CAPTCHA).
+8. Trilha "Comece aqui" quando houver formações.
+9. Selo de revisão e mapa de calor: descartados por ora.

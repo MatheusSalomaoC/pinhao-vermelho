@@ -47,7 +47,7 @@ function ehEquipe(){return !!(PERFIL&&(PERFIL.papel==="colaborador"||PERFIL.pape
 function ehAdmin(){return !!(PERFIL&&PERFIL.papel==="admin")}
 function carregarPerfil(){if(!SESS)return Promise.resolve(null);
 return sb("/rest/v1/perfis?select=papel,liberado,aceita_avisos&id=eq."+encodeURIComponent(eu().sub||"")).then(function(r){PERFIL=r&&r[0]?r[0]:{papel:"leitor",liberado:false,aceita_avisos:false};return PERFIL},function(e){if(e.status===401){guardaSessao(null)}PERFIL=null;throw e})}
-function sincronizar(){if(!SESS)return Promise.resolve();
+function sincronizar(){if(!SESS)return Promise.resolve();contaDia();
 return sb("/rest/v1/progresso?select=item,lido").then(function(rows){
 var srv={},nv=[],enviar=[];(rows||[]).forEach(function(r){if(r.item.indexOf("texto:")===0)srv[r.item.slice(6)]=r.lido});
 Object.keys(srv).forEach(function(k){if(srv[k]&&TBY[k]&&nv.indexOf(k)<0)nv.push(k)});
@@ -139,9 +139,10 @@ h+='<div class="box"><p class="ui"><b>'+esc(d.email||"")+'</b></p><p class="ui m
 if(!acesso()){var pend=d.user_metadata&&d.user_metadata.convite;
 h+='<h2>Tenho um código de convite</h2>'+(pend?'<p class="aviso ui">O código digitado no cadastro não valeu (inválido, vencido ou já usado). Digite outro abaixo.</p>':'<p class="mut">Se a equipe te passou um código, digite aqui para liberar os textos trancados.</p>')+formCodigo("k")}
 h+='<h2>Avisos por e-mail</h2><p><label class="ui chk"><input type="checkbox" id="k-avisos"'+(PERFIL.aceita_avisos?' checked':'')+'> Quero receber avisos do Pinhão-Vermelho por e-mail (novos textos, convites, campanhas). Posso desligar quando quiser.</label></p><p id="k-am" class="ui mut" role="status"></p>';
-if(ehEquipe())h+='<h2>Equipe</h2><p><a class="btn" href="#equipe">Painel da equipe</a></p>';
+if(ehEquipe())h+='<h2>Equipe</h2><p><a class="btn" href="#equipe">Painel da equipe</a><a class="btn alt" href="#numeros">Números do site</a></p>';
 h+='<h2>Senha e saída</h2><p><a class="btn alt" href="#nova-senha">Trocar senha</a><button class="btn alt" type="button" id="k-sair">Sair</button></p>';
-app.innerHTML=h;
+h=h.replace('<h2>Avisos por e-mail</h2>','<div id="k-ritmo"></div><h2>Avisos por e-mail</h2>');
+app.innerHTML=h;ritmoConta();
 ligaCodigo("k",function(){AVISO_CONTA="Código aceito. Seus textos trancados foram liberados.";paginaConta()});
 document.getElementById("k-avisos").onchange=function(){var v=this.checked,m=document.getElementById("k-am");m.textContent="Salvando…";sb("/rest/v1/rpc/definir_meus_avisos",{method:"POST",body:{p_aceita:v}}).then(function(){PERFIL.aceita_avisos=v;m.textContent=v?"Pronto. Você vai receber os avisos.":"Pronto. Você não vai receber avisos."},function(e){m.textContent=e.message})};
 document.getElementById("k-sair").onclick=function(){sb("/auth/v1/logout",{method:"POST"}).catch(function(){}).then(function(){guardaSessao(null);atualizaNav();location.hash="#entrar"})}}
@@ -152,7 +153,7 @@ function statusConvite(c){if(c.usado_em)return "usado em "+dataCurta(c.usado_em)
 function paginaEquipe(){if(!sbCfg()||!SESS){location.hash="#entrar";return}document.title="Equipe | Pinhão-Vermelho";
 if(!PERFIL){app.innerHTML='<h1>Equipe</h1><p class="mut ui" role="status">Carregando…</p>';carregarPerfil().then(paginaEquipe,function(e){app.innerHTML='<h1>Equipe</h1><p class="ui">'+esc(e.message)+'</p>'});return}
 if(!ehEquipe()){app.innerHTML='<h1>Equipe</h1><p>Esta área é só para a equipe.</p>';return}
-var h='<a class="back" href="#conta">Conta</a><h1>Painel da equipe</h1><h2>Gerar código de convite</h2><p class="mut">Cada código vale para uma pessoa só. Quem usar ganha acesso aos textos trancados.</p><form id="f-conv" class="form" novalidate>'
+var h='<a class="back" href="#conta">Conta</a><h1>Painel da equipe</h1><p><a class="btn" href="#numeros">Números do site</a></p><h2>Gerar código de convite</h2><p class="mut">Cada código vale para uma pessoa só. Quem usar ganha acesso aos textos trancados.</p><form id="f-conv" class="form" novalidate>'
 +campo("v-quem","Para quem é (só uma anotação sua)","text",'maxlength="120"')
 +'<label class="ui" for="v-dias">Validade</label><select id="v-dias"><option value="">Sem validade</option><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option></select>'
 +(ehAdmin()?'<label class="ui" for="v-papel">Papel que o código concede</label><select id="v-papel"><option value="leitor">Leitor (acesso aos textos trancados)</option><option value="colaborador">Colaborador (também gera convites)</option><option value="admin">Administrador</option></select>':'')
@@ -191,8 +192,8 @@ if(a==="exc")x.onclick=function(){if(x.getAttribute("data-ok")!=="1"){x.setAttri
 sb("/rest/v1/rpc/excluir_conta",{method:"POST",body:{p_user:id}}).then(listaContas,falha)}})}
 
 /* ---------- rotas ---------- */
-var CONTA_ROTAS=["entrar","criar-conta","esqueci","nova-senha","conta","equipe","avisos","pauta","sair-da-lista"];
-function contaRota(h){if(h==="avisos")paginaAvisos();else if(h==="pauta")paginaPauta();else if(h==="sair-da-lista")paginaSair();else if(h==="entrar")paginaEntrar("entrar");else if(h==="criar-conta")paginaEntrar("criar");else if(h==="esqueci")paginaEsqueci();else if(h==="nova-senha")paginaNovaSenha();else if(h==="equipe")paginaEquipe();else paginaConta()}
+var CONTA_ROTAS=["entrar","criar-conta","esqueci","nova-senha","conta","equipe","numeros","avisos","pauta","sair-da-lista"];
+function contaRota(h){if(h==="avisos")paginaAvisos();else if(h==="pauta")paginaPauta();else if(h==="sair-da-lista")paginaSair();else if(h==="entrar")paginaEntrar("entrar");else if(h==="criar-conta")paginaEntrar("criar");else if(h==="esqueci")paginaEsqueci();else if(h==="nova-senha")paginaNovaSenha();else if(h==="equipe")paginaEquipe();else if(h==="numeros")paginaNumeros();else paginaConta()}
 
 /* ---------- formulários públicos (avisos, pautas, sair da lista) ---------- */
 function cidadesDatalist(){return '<datalist id="lista-cidades">'+((MAPA&&MAPA.cidades)||[]).map(function(c){return '<option value="'+esc(c.nome)+'">'}).join("")+'</datalist>'}
@@ -260,3 +261,59 @@ sb("/rest/v1/rpc/listar_contas",{method:"POST",body:{}}).then(function(cs){var v
 (cs||[]).filter(function(c){return c.aceita_avisos}).forEach(function(c){var k=String(c.email).toLowerCase();if(!vistos[k]){vistos[k]=1;linhas.push({email:c.email,cidade:"",origem:"conta"})}});
 r.forEach(function(c){var k=String(c.email||"").toLowerCase();if(k&&!vistos[k]){vistos[k]=1;linhas.push({email:c.email,cidade:c.cidade||"",origem:"formulario"})}});
 if(!linhas.length){m.textContent=" Ninguém na lista ainda.";return}baixarCSV(linhas);m.textContent=" "+linhas.length+" e-mails no arquivo."},function(e){m.textContent=" "+e.message})}},function(e){el.textContent=e.message})}
+
+
+/* ---------- contagem anônima de visitas ---------- */
+var VIS_ULT="";
+function vid(){var v=lsGet("vid",null);if(!v||!/^[a-z0-9-]{8,40}$/.test(v)){v=(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2,10)).toLowerCase();lsSet("vid",v)}return v}
+function semContar(){return lsGet("sem_contar",false)===true||navigator.doNotTrack==="1"||window.doNotTrack==="1"||navigator.globalPrivacyControl===true}
+function enviarVisita(rota,origem){if(!sbCfg()||semContar())return;rota=String(rota).toLowerCase().replace(/[^a-z0-9_:#\/.-]/g,"-").slice(0,80);if(!rota)return;
+sb("/rest/v1/rpc/registrar_visita",{method:"POST",body:{p_visitante:vid(),p_rota:rota,p_origem:origem||null}},true).catch(function(){})}
+function contaVisita(h){h=h||"inicio";if(h===VIS_ULT)return;VIS_ULT=h;
+if(["entrar","criar-conta","esqueci","nova-senha","conta","equipe","numeros"].indexOf(h)>-1)return;
+var o=null;try{if(!sessionStorage.getItem("vis_o")){sessionStorage.setItem("vis_o","1");var r=document.referrer;if(r){var u=new URL(r);if(u.hostname!==location.hostname)o=u.hostname.toLowerCase().replace(/^www\./,"").slice(0,80)}}}catch(e){}
+enviarVisita(h,o)}
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("button,a");if(!t)return;var id=t.id||"",hr=t.getAttribute("href")||"";
+var ev=id==="b-cop"?"copiar":id==="b-imp"?"imprimir":id==="b-cartao"?"cartao":(id==="lido"&&!t.classList.contains("on"))?"lido":/wa\.me\/\?text/.test(hr)?"zap":/whatsapp\.com\/channel/.test(hr)?"canal":"";
+if(ev)enviarVisita("ev:"+ev)});
+
+/* ---------- dias seguidos e perguntas respondidas ---------- */
+function hojeSP(){try{return new Date().toLocaleDateString("sv-SE",{timeZone:"America/Sao_Paulo"})}catch(e){return new Date().toISOString().slice(0,10)}}
+function contaDia(){if(!SESS)return Promise.resolve();var k=(eu().sub||"")+"|"+hojeSP();if(lsGet("dia_reg",null)===k)return Promise.resolve();
+return sb("/rest/v1/rpc/registrar_dia",{method:"POST",body:{}}).then(function(){lsSet("dia_reg",k)},function(){})}
+function contaResp(id){enviarVisita("ev:pergunta");if(!SESS)return;
+sb("/rest/v1/progresso",{method:"POST",prefer:"resolution=merge-duplicates,return=minimal",body:[{user_id:eu().sub,item:"resp:"+id,lido:true,atualizado_em:new Date().toISOString()}]}).catch(function(){})}
+function numCard(v,l){return '<div class="num"><b>'+(+v||0)+'</b><span>'+esc(l)+'</span></div>'}
+function ritmoConta(){var el=document.getElementById("k-ritmo");if(!el||!SESS)return;
+contaDia().then(function(){return Promise.all([sb("/rest/v1/rpc/minha_sequencia",{method:"POST",body:{}}),sb("/rest/v1/progresso?select=item&lido=eq.true&item=like.resp:*")])}).then(function(r){
+if(!document.body.contains(el))return;var s=r[0]||{};
+el.innerHTML='<h2>Seu ritmo</h2><div class="seq">'+numCard(s.atual,"dias seguidos entrando no site")+numCard(s.maior,"maior sequência")+numCard(s.total,"dias em que você entrou")+numCard(lidos.length,"formações lidas")+numCard((r[1]||[]).length,"formações respondidas")+'</div>'}).catch(function(){})}
+
+/* ---------- números do site (só equipe) ---------- */
+var EVT={"ev:zap":"Compartilhou no WhatsApp","ev:copiar":"Copiou frase e link","ev:imprimir":"Imprimiu ou salvou em PDF","ev:cartao":"Gerou cartão de citação","ev:pergunta":"Respondeu a pergunta-relâmpago","ev:lido":"Marcou texto como lido","ev:canal":"Clicou no canal de WhatsApp"};
+function rotaNome(r){var m={inicio:"Início",formacao:"Formação",noticias:"Notícias",reportagens:"Reportagens",apoie:"Apoie",busca:"Busca",avisos:"Receba avisos",pauta:"Envie uma pauta","quem-somos":"Quem somos","como-financiamos":"Como financiamos",privacidade:"Privacidade",termos:"Termos",comece:"Comece aqui"};
+if(m[r])return m[r];var i=r.indexOf("-"),p=i>-1?r.slice(0,i):r,id=i>-1?r.slice(i+1):"";
+if(p==="texto")return "Texto: "+(TBY[id]?TBY[id].t:id);if(p==="reportagem")return "Reportagem: "+(RBY[id]?RBY[id].t:id);if(p==="coluna")return "Tema: "+(CBY[id]?CBY[id].t:id);
+if(r.indexOf("noticias-")===0)return "Notícias: "+(nomeCidade(id)||id);return r}
+function paginaNumeros(){if(!sbCfg()||!SESS){location.hash="#entrar";return}document.title="Números | Pinhão-Vermelho";
+if(!PERFIL){app.innerHTML='<h1>Números do site</h1><p class="mut ui" role="status">Carregando…</p>';carregarPerfil().then(paginaNumeros,function(e){app.innerHTML='<h1>Números do site</h1><p class="ui">'+esc(e.message)+'</p>'});return}
+if(!ehEquipe()){app.innerHTML='<h1>Números do site</h1><p>Esta área é só para a equipe.</p>';return}
+var dias=lsGet("num_dias",30);
+app.innerHTML='<a class="back" href="#equipe">Painel da equipe</a><h1>Números do site</h1><p class="ui"><button class="btn alt" type="button" data-d="7">7 dias</button><button class="btn alt" type="button" data-d="30">30 dias</button><button class="btn alt" type="button" data-d="90">90 dias</button></p><div id="n-corpo"><p class="mut ui" role="status">Carregando…</p></div>'
++'<p><label class="ui chk"><input type="checkbox" id="n-sem"'+(lsGet("sem_contar",false)===true?' checked':'')+'> Não contar as minhas visitas neste aparelho</label></p>'
++'<p class="mut ui peq">As visitas são contadas sem nome, e-mail ou IP. Cada aparelho recebe um número aleatório só para contar visitantes diferentes. Quem usa o aviso "não rastrear" do navegador não é contado. Este painel não mostra comentários nem respostas porque o site não tem essa função: as mensagens chegam em Pautas recebidas. Curtidas, comentários e alcance do Instagram, do TikTok e do WhatsApp ficam nos próprios aplicativos.</p>';
+document.getElementById("n-sem").onchange=function(){lsSet("sem_contar",this.checked)};
+function ir(n){lsSet("num_dias",n);var el=document.getElementById("n-corpo");if(!el)return;el.innerHTML='<p class="mut ui" role="status">Carregando…</p>';
+app.querySelectorAll("[data-d]").forEach(function(b){b.className="btn"+(+b.getAttribute("data-d")===n?"":" alt")});
+sb("/rest/v1/rpc/painel_numeros",{method:"POST",body:{p_dias:n}}).then(function(r){if(!document.body.contains(el))return;desenhaNumeros(el,r||{})},function(e){if(document.body.contains(el))el.innerHTML='<p class="ui">'+esc(e.message)+'</p>'})}
+app.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){ir(+b.getAttribute("data-d"))}});ir(dias)}
+function desenhaNumeros(el,r){var h='',pd=r.por_dias||r.por_dia||[],mx=1;pd.forEach(function(d){if(d.visitas>mx)mx=d.visitas});
+h+='<h2>Visitas nos últimos '+r.dias+' dias</h2><div class="nums">'+numCard(r.visitas,"páginas vistas")+numCard(r.visitantes,"visitantes diferentes")+numCard(r.recorrentes,"voltaram em outro dia")+numCard(r.hoje_visitas,"páginas vistas hoje")+numCard(r.hoje_visitantes,"visitantes hoje")+'</div>';
+h+='<div class="barras" role="img" aria-label="Páginas vistas por dia">'+pd.map(function(d){var p=String(d.dia).slice(0,10).split("-");return '<i title="'+p[2]+"/"+p[1]+": "+d.visitas+" vistas, "+d.visitantes+' visitantes" style="height:'+Math.max(2,Math.round(d.visitas/mx*100))+'%"></i>'}).join("")+'</div><p class="mut ui peq">Cada barra é um dia. Passe o dedo ou o mouse para ver o valor.</p>';
+function tab(tit,cab,linhas){return '<h2>'+tit+'</h2>'+(linhas.length?'<table class="tab ui"><thead><tr>'+cab.map(function(x,i){return '<th'+(i?' class="n"':'')+'>'+esc(x)+'</th>'}).join("")+'</tr></thead><tbody>'+linhas.map(function(l){return '<tr>'+l.map(function(x,i){return '<td'+(i?' class="n"':'')+'>'+esc(x)+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table>':'<p class="mut ui">Ainda sem dados.</p>')}
+h+=tab("Páginas mais vistas",["Página","Vistas","Visitantes"],(r.paginas||[]).map(function(p){return [rotaNome(p.rota),p.visitas,p.visitantes]}));
+h+=tab("De onde vêm",["Origem","Vistas"],(r.origens||[]).map(function(o){return [o.origem,o.visitas]}));
+h+=tab("O que as pessoas fizeram",["Ação","Vezes"],(r.eventos||[]).map(function(o){return [EVT[o.evento]||o.evento,o.total]}));
+var ps=r.pautas_por_status||{};
+h+='<h2>Comunidade</h2><div class="nums">'+numCard(r.contas_total,"contas criadas")+numCard(r.contas_novas,"contas novas no período")+numCard(r.leitores_ativos,"contas que entraram no período")+numCard(r.contas_avisos+r.contatos_total,"pessoas na lista de avisos")+numCard(r.contatos_novos,"inscrições novas em avisos")+numCard(r.pautas_novas,"pautas novas")+numCard(ps.nova||0,"pautas ainda não vistas")+numCard(r.textos_lidos,"textos marcados como lidos")+numCard(r.perguntas_respondidas,"perguntas respondidas")+'</div>';
+el.innerHTML=h}

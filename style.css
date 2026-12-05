@@ -248,3 +248,19 @@ p.ui a:not(.btn),.back{color:var(--acc)}
 .oculto{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
 .contador{text-align:right;margin:2px 0}
 .qr{width:110px;height:110px;margin-top:8pt}
+
+/* placa Em breve */
+.embreve{text-align:center;margin:28px 0;padding:46px 18px;border:4px double var(--pur);border-radius:8px;background:var(--card)}
+.embreve b{display:block;font:400 clamp(2.8rem,13vw,5rem)/1 var(--fd);color:var(--acc);letter-spacing:.06em}
+.embreve span{display:block;margin-top:12px;color:var(--mut)}
+.tema.off{opacity:.75;cursor:default}.tema.off .novo.em{background:var(--pur);color:#fff}
+/* painel de números */
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.num{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 12px}
+.num b{display:block;font:400 2rem/1.1 var(--fd);color:var(--acc)}.num span{font-size:.85rem;color:var(--mut)}
+.barras{display:flex;align-items:flex-end;gap:2px;height:130px;border-bottom:2px solid var(--line);margin:10px 0 2px}
+.barras i{flex:1;background:var(--acc);min-height:2px;display:block;border-radius:2px 2px 0 0}
+.barras i.v{background:var(--pur)}
+.tab{width:100%;border-collapse:collapse;font-size:.95rem}.tab td,.tab th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}.tab td.n,.tab th.n{text-align:right}
+.seq{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.tema.off .novo.em{position:static;transform:none;align-self:flex-start;margin:0 0 2px;font-size:.7rem;padding:2px 8px}

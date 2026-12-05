@@ -83,7 +83,7 @@ var pr=Promise.all(r[6].map(function(f){return J("content/reportagens/"+f).then(
 return Promise.all(r[5].map(function(f){return J("content/textos/"+f)})).then(function(ts){
 ts.forEach(function(t,k){var id=r[5][k].replace(/\.json$/,""),sl=t.coluna;
 var o={id:id,col:t.coluna,t:t.titulo,g:t.gancho,b:t.base,a:t.aprofundar,q:t.pergunta,lock:t.trancado,d:t.data,c:t.capa};
-if(!CBY[sl])return;(TEXTS[sl]=TEXTS[sl]||[]).push(o);TBY[id]=o})}).then(function(){return pr})})}
+if(!CBY[sl])return;(TEXTS[sl]=TEXTS[sl]||[]).push(o);TBY[id]=o})}).then(function(){if(CFG.formacao_em_breve){TEXTS={};TBY={};TRILHA=null}return pr})})}
 function slugify(s){return norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 
 /* ---------- telas ---------- */
@@ -133,7 +133,7 @@ function home(){
 app.innerHTML='<div class="hero">'+D+'<h1>Pinhão-Vermelho</h1><blockquote class="lema">“A emancipação dos trabalhadores será obra dos próprios trabalhadores.”<cite>Marx</cite></blockquote></div>'
 +buscaHTML()+'<div id="portas"><div class="sep">'+D+'</div><div class="grid">'+homeExtras()
 +'<a class="door" href="#noticias">'+D+'<div><b>Notícias</b><span>O que acontece no Espírito Santo, cidade por cidade, do ponto de vista de quem trabalha.</span></div></a>'
-+'<a class="door" href="#formacao">'+D+'<div><b>Formação</b><span>Textos curtos de formação marxista, em '+COLS.length+' colunas. '+nTexts()+' no ar, mais a cada semana.</span></div></a>'
++'<a class="door" href="#formacao">'+D+'<div><b>Formação</b><span>'+(CFG.formacao_em_breve?'Textos curtos de formação marxista, em '+COLS.length+' colunas. Em breve.':'Textos curtos de formação marxista, em '+COLS.length+' colunas. '+nTexts()+' no ar, mais a cada semana.')+'</span></div></a>'
 +'<a class="door" href="#reportagens">'+D+'<div><b>Reportagens</b><span>Matérias aprofundadas sobre o estado: quem decide, quem paga a conta e quem resiste.</span></div></a>'
 +'<a class="door" href="#apoie">'+D+'<div><b>Apoie o site</b><span>Contribua por Pix e ajude a produzir mais conteúdo.</span></div></a>'+(sbCfg()?'<a class="door" href="#avisos">'+D+'<div><b>Receba avisos</b><span>Textos novos e reportagens no seu e-mail. Você escolhe e pode sair quando quiser.</span></div></a><a class="door" href="#pauta">'+D+'<div><b>Envie uma pauta</b><span>Viu algo na sua cidade que precisa ser apurado? Conte para a gente.</span></div></a>':'')+(zapCanal()?'<a class="door" target="_blank" rel="noopener" href="'+esc(zapCanal())+'">'+D+'<div><b>Receba no WhatsApp</b><span>Acompanhe os textos novos pelo canal do Pinhão-Vermelho.</span></div></a>':'')+'</div><div id="instalar" class="instalar" hidden></div></div>';
 ligarBusca("portas");mostraInstalar();
@@ -144,11 +144,14 @@ function citacoes(){var h='<div class="abertura">';
 (FORM.citacoes||[]).forEach(function(c){h+='<blockquote class="cit"><p>“'+esc(c.texto)+'”</p><cite>'+esc(c.autor)+'</cite></blockquote>'});
 if(FORM.lema)h+='<p class="lema-form">'+esc(FORM.lema)+'</p>';
 return h+'</div>'}
-function formacao(){var h='<h1>Formação</h1>'+citacoes()+'<p class="mut">Escolha um tema e comece por onde fizer sentido.</p><div class="temas">';
+function embreve(msg){return '<div class="embreve" role="status"><b>EM BREVE</b>'+(msg?'<span>'+esc(msg)+'</span>':'')+'</div>'}
+function formacao(){if(CFG.formacao_em_breve){var q='<h1>Formação</h1>'+citacoes()+embreve("Os textos de formação estão sendo preparados.")+'<div class="temas">';
+COLS.forEach(function(c){q+='<div class="tema off"><span class="novo p em">EM BREVE</span><b>'+esc(c.t)+'</b><span class="ds">'+esc(c.d)+'</span></div>'});app.innerHTML=q+'</div>';return}
+var h='<h1>Formação</h1>'+citacoes()+'<p class="mut">Escolha um tema e comece por onde fizer sentido.</p><div class="temas">';
 COLS.forEach(function(c){var ts=TEXTS[c.s]||[],n=ts.length,p=PAUTAS[c.s]?PAUTAS[c.s].length:0,r=ts.filter(function(t){return lidos.indexOf(t.id)>-1}).length,nv=ts.some(function(t){return isNovo(t.d,NOVO_DIAS.formacao)});
 h+='<a class="tema" href="#coluna-'+esc(c.s)+'">'+(nv?'<span class="novo p">NOVO</span>':'')+'<b>'+esc(c.t)+'</b><span class="ds">'+esc(c.d)+'</span>'+(n?'<span class="pr"><span class="bar"><i style="width:'+Math.round(r/n*100)+'%"></i></span>'+r+' de '+n+' lidos</span>':'<span class="pr">'+(p?'Em preparação':'Em breve')+'</span>')+'</a>'});
 app.innerHTML=h+'</div>'}
-function col(sl){var c=CBY[sl];if(!c)return formacao();var h='<a class="back" href="#formacao">Voltar aos temas</a><h1>'+esc(c.t)+'</h1><p class="mut">'+esc(c.d)+'</p>';
+function col(sl){var c=CBY[sl];if(!c||CFG.formacao_em_breve)return formacao();var h='<a class="back" href="#formacao">Voltar aos temas</a><h1>'+esc(c.t)+'</h1><p class="mut">'+esc(c.d)+'</p>';
 (TEXTS[sl]||[]).forEach(function(t){h+=itemTexto(t)});
 if(PAUTAS[sl]){h+='<h2>Em preparação</h2>';PAUTAS[sl].forEach(function(p){h+='<div class="plan">'+D+'<span>'+esc(p)+'</span></div>'})}
 if(!TEXTS[sl]&&!PAUTAS[sl])h+='<div class="plan">'+D+'<span>Os textos deste tema entram em breve.</span></div>';
@@ -174,7 +177,7 @@ document.getElementById("b-foco").onclick=entrarFoco;
 document.getElementById("b-imp").onclick=function(){window.print()};
 document.getElementById("b-cop").onclick=function(){copiar("“"+String(t.g).trim()+"” "+t.t+"\n"+shareUrl(id),"b-msg","Frase e link copiados.")};
 document.getElementById("b-cartao").onclick=function(){cartaoCitacao(id)};
-var c=app.querySelectorAll("[data-q]");c.forEach(function(b){b.onclick=function(){var k=+b.getAttribute("data-q");c.forEach(function(x){x.disabled=true});b.className=k===t.q.c?"right":"wrong";c[t.q.c].className="right"}})}
+var c=app.querySelectorAll("[data-q]");c.forEach(function(b){b.onclick=function(){var k=+b.getAttribute("data-q");c.forEach(function(x){x.disabled=true});b.className=k===t.q.c?"right":"wrong";c[t.q.c].className="right";if(typeof contaResp==="function")contaResp(id)}})}
 
 /* ---------- notícias com mapa ---------- */
 function nomeCidade(sl){if(!sl||!MAPA)return "";for(var i=0;i<MAPA.cidades.length;i++)if(MAPA.cidades[i].slug===sl)return MAPA.cidades[i].nome;return ""}
@@ -224,7 +227,7 @@ if(alvo!=null&&alvo!==""){var e=document.getElementById("n"+alvo);if(e){e.classL
 /* ---------- reportagens ---------- */
 function metaRep(x){var m=[fdata(x.d)];if(x.cid)m.push(esc(x.cid));if(x.au)m.push("Por "+esc(x.au));return m.join(", ")}
 function reportagens(){var h='<h1>Reportagens</h1><p class="mut">Matérias aprofundadas sobre o Espírito Santo: quem decide, quem paga a conta e quem resiste.</p>';
-if(!REP.length)h+='<div class="plan">'+D+'<span>A primeira reportagem está em produção.</span></div>';
+if(!REP.length)h+=embreve("A primeira reportagem está em produção.");
 REP.forEach(function(x){h+='<a class="rep" href="#reportagem-'+esc(x.id)+'">'+capaImg(x.c,"capa","")+'<div class="rep-tx">'+(isNovo(x.d,NOVO_DIAS.reportagem)?'<div>'+novo(x.d,true,NOVO_DIAS.reportagem)+'</div>':'')
 +'<small>'+metaRep(x)+(x.ex?'<span class="tag">Exemplo</span>':'')+'</small><h3>'+esc(x.t)+'</h3>'+(x.lf?'<p>'+esc(x.lf)+'</p>':'')+'<span class="leia">Ler a reportagem</span></div></a>'});
 app.innerHTML=h}
@@ -272,7 +275,7 @@ else if(typeof CONTA_ROTAS!=="undefined"&&CONTA_ROTAS.indexOf(h)>-1){contaRota(h
 else if(h==="quem-somos"||h==="como-financiamos"){pagina(h)}
 else home();
 document.querySelectorAll("#nav a").forEach(function(a){if(a.getAttribute("data-s")===s)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-if(!(h.indexOf("noticia-")===0))window.scrollTo(0,0)}
+if(!(h.indexOf("noticia-")===0))window.scrollTo(0,0);if(typeof contaVisita==="function")contaVisita(h)}
 
 /* ---------- tema e tamanho da letra ---------- */
 var TEMAS=["claro","escuro","pb"],NOMES={claro:"Claro",escuro:"Escuro",pb:"P&B"},FONTES=[85,100,115,130,150];
