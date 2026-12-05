@@ -1,5 +1,5 @@
 /* Pinhão-Vermelho: lê os arquivos de content/ e monta as telas. */
-var COLS=[],TEXTS=[],TBY={},PAUTAS={},GL=[],NOT=[],REP=[],RBY={},MAPA=null,CFG={pix:"",titular:""};
+var COLS=[],CBY={},FORM={},TEXTS={},TBY={},PAUTAS={},GL=[],NOT=[],REP=[],RBY={},MAPA=null,CFG={pix:"",titular:""};
 var NOVO_DIAS={noticia:2,formacao:30,reportagem:7};
 var D='<svg class="dg" viewBox="0 0 48 48" aria-hidden="true"><use href="#adaga"/></svg>';
 var tip=document.getElementById("tip"),app=document.getElementById("app");
@@ -28,15 +28,16 @@ function shareUrl(id){return new URL("p/"+id+".html",document.baseURI).href}
 
 /* ---------- carregar conteúdo ---------- */
 function carregar(){
-return Promise.all([J("content/colunas.json"),J("content/pautas.json"),J("content/glossario.json"),J("content/noticias.json"),J("content/config.json"),J("content/textos/indice.json"),J("content/reportagens/indice.json").catch(function(){return[]}),J("content/mapa-es.json").catch(function(){return null})]).then(function(r){
+return Promise.all([J("content/colunas.json"),J("content/pautas.json"),J("content/glossario.json"),J("content/noticias.json"),J("content/config.json"),J("content/textos/indice.json"),J("content/reportagens/indice.json").catch(function(){return[]}),J("content/mapa-es.json").catch(function(){return null}),J("content/formacao.json").catch(function(){return{}})]).then(function(r){
+FORM=r[8]||{};
 MAPA=r[7];
-COLS=r[0].map(function(c){return{t:c.titulo,d:c.descricao}});PAUTAS=r[1];GL=r[2];CFG=r[4];
+COLS=r[0].map(function(c){var o={s:c.slug,t:c.titulo,d:c.descricao};CBY[c.slug]=o;return o});PAUTAS=r[1];GL=r[2];CFG=r[4];
 NOT=r[3].map(function(n,i){return{i:i,d:n.data,t:n.titulo,r:n.resumo,f:n.fonte,ex:n.exemplo,c:n.capa,cid:n.cidade?slugify(n.cidade):""}});
 var pr=Promise.all(r[6].map(function(f){return J("content/reportagens/"+f).then(function(o){var id=f.replace(/\.json$/,"");var x={id:id,t:o.titulo,lf:o.linha_fina,d:o.data,c:o.capa,au:o.autor,cid:o.cidade,b:o.corpo,ex:o.exemplo};RBY[id]=x;return x})})).then(function(a){REP=a.sort(function(x,y){return String(y.d).localeCompare(String(x.d))})});
 return Promise.all(r[5].map(function(f){return J("content/textos/"+f)})).then(function(ts){
-ts.forEach(function(t,k){var id=r[5][k].replace(/\.json$/,""),i=t.coluna-1;
+ts.forEach(function(t,k){var id=r[5][k].replace(/\.json$/,""),sl=t.coluna;
 var o={id:id,col:t.coluna,t:t.titulo,g:t.gancho,b:t.base,a:t.aprofundar,q:t.pergunta,lock:t.trancado,d:t.data,c:t.capa};
-(TEXTS[i]=TEXTS[i]||[]).push(o);TBY[id]=o})}).then(function(){return pr})})}
+if(!CBY[sl])return;(TEXTS[sl]=TEXTS[sl]||[]).push(o);TBY[id]=o})}).then(function(){return pr})})}
 function slugify(s){return norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 
 /* ---------- telas ---------- */
@@ -71,30 +72,34 @@ function home(){
 app.innerHTML='<div class="hero">'+D+'<h1>Pinhão-Vermelho</h1><blockquote class="lema">“A emancipação dos trabalhadores será obra dos próprios trabalhadores.”<cite>Marx</cite></blockquote></div>'
 +buscaHTML()+'<div id="portas"><div class="sep">'+D+'</div><div class="grid">'
 +'<a class="door" href="#noticias">'+D+'<div><b>Notícias</b><span>O que acontece no Espírito Santo, cidade por cidade, do ponto de vista de quem trabalha.</span></div></a>'
-+'<a class="door" href="#formacao">'+D+'<div><b>Formação</b><span>Textos curtos de formação marxista, em 8 colunas. '+nTexts()+' no ar, mais a cada semana.</span></div></a>'
++'<a class="door" href="#formacao">'+D+'<div><b>Formação</b><span>Textos curtos de formação marxista, em '+COLS.length+' colunas. '+nTexts()+' no ar, mais a cada semana.</span></div></a>'
 +'<a class="door" href="#reportagens">'+D+'<div><b>Reportagens</b><span>Matérias aprofundadas sobre o estado: quem decide, quem paga a conta e quem resiste.</span></div></a>'
 +'<a class="door" href="#apoie">'+D+'<div><b>Apoie o site</b><span>Contribua por Pix e ajude a produzir mais conteúdo.</span></div></a></div><div id="instalar" class="instalar" hidden></div></div>';
 ligarBusca("portas");mostraInstalar()}
 function paginaBusca(){app.innerHTML='<h1>Buscar</h1><p class="mut">Procure por palavra-chave em notícias, textos e reportagens.</p>'+buscaHTML();ligarBusca();document.getElementById("q").focus()}
 
-function formacao(){var h='<h1>Formação</h1><p class="mut">Escolha um tema e comece por onde fizer sentido.</p><div class="temas">';
-COLS.forEach(function(c,i){var ts=TEXTS[i]||[],n=ts.length,p=PAUTAS[i]?PAUTAS[i].length:0,r=ts.filter(function(t){return lidos.indexOf(t.id)>-1}).length,nv=ts.some(function(t){return isNovo(t.d,NOVO_DIAS.formacao)});
-h+='<a class="tema" href="#coluna-'+(i+1)+'">'+(nv?'<span class="novo p">NOVO</span>':'')+'<b>'+esc(c.t)+'</b><span class="ds">'+esc(c.d)+'</span>'+(n?'<span class="pr"><span class="bar"><i style="width:'+Math.round(r/n*100)+'%"></i></span>'+r+' de '+n+' lidos</span>':'<span class="pr">'+(p?'Em preparação':'Em 2027')+'</span>')+'</a>'});
+function citacoes(){var h='<div class="abertura">';
+(FORM.citacoes||[]).forEach(function(c){h+='<blockquote class="cit"><p>“'+esc(c.texto)+'”</p><cite>'+esc(c.autor)+'</cite></blockquote>'});
+if(FORM.lema)h+='<p class="lema-form">'+esc(FORM.lema)+'</p>';
+return h+'</div>'}
+function formacao(){var h='<h1>Formação</h1>'+citacoes()+'<p class="mut">Escolha um tema e comece por onde fizer sentido.</p><div class="temas">';
+COLS.forEach(function(c){var ts=TEXTS[c.s]||[],n=ts.length,p=PAUTAS[c.s]?PAUTAS[c.s].length:0,r=ts.filter(function(t){return lidos.indexOf(t.id)>-1}).length,nv=ts.some(function(t){return isNovo(t.d,NOVO_DIAS.formacao)});
+h+='<a class="tema" href="#coluna-'+esc(c.s)+'">'+(nv?'<span class="novo p">NOVO</span>':'')+'<b>'+esc(c.t)+'</b><span class="ds">'+esc(c.d)+'</span>'+(n?'<span class="pr"><span class="bar"><i style="width:'+Math.round(r/n*100)+'%"></i></span>'+r+' de '+n+' lidos</span>':'<span class="pr">'+(p?'Em preparação':'Em breve')+'</span>')+'</a>'});
 app.innerHTML=h+'</div>'}
-function col(n){var i=n-1,c=COLS[i];if(!c)return formacao();var h='<a class="back" href="#formacao">Voltar às colunas</a><h1>'+esc(c.t)+'</h1><p class="mut">'+esc(c.d)+'</p>';
-(TEXTS[i]||[]).forEach(function(t){h+=itemTexto(t)});
-if(PAUTAS[i]){h+='<h2>Em preparação</h2>';PAUTAS[i].forEach(function(p){h+='<div class="plan">'+D+'<span>'+esc(p)+'</span></div>'})}
-if(!TEXTS[i]&&!PAUTAS[i])h+='<div class="plan">'+D+'<span>Os textos desta coluna entram em 2027.</span></div>';
+function col(sl){var c=CBY[sl];if(!c)return formacao();var h='<a class="back" href="#formacao">Voltar aos temas</a><h1>'+esc(c.t)+'</h1><p class="mut">'+esc(c.d)+'</p>';
+(TEXTS[sl]||[]).forEach(function(t){h+=itemTexto(t)});
+if(PAUTAS[sl]){h+='<h2>Em preparação</h2>';PAUTAS[sl].forEach(function(p){h+='<div class="plan">'+D+'<span>'+esc(p)+'</span></div>'})}
+if(!TEXTS[sl]&&!PAUTAS[sl])h+='<div class="plan">'+D+'<span>Os textos deste tema entram em breve.</span></div>';
 app.innerHTML=h}
-function txt(id){var t=TBY[id];if(!t)return formacao();var i=t.col-1,done=lidos.indexOf(id)>-1;
+function txt(id){var t=TBY[id];if(!t)return formacao();var done=lidos.indexOf(id)>-1;
 document.title=t.t+" | Pinhão-Vermelho";
 var msg=encodeURIComponent(t.t+" "+shareUrl(id));
-var h='<a class="back" href="#coluna-'+t.col+'">'+esc(COLS[i].t)+'</a>'+(isNovo(t.d,NOVO_DIAS.formacao)?'<div>'+novo(t.d,true,NOVO_DIAS.formacao)+'</div>':'')+'<h1>'+esc(t.t)+'</h1>'+capaImg(t.c,"capa",t.t)+'<p class="hook">'+gl(esc(t.g))+'</p>';
+var h='<a class="back" href="#coluna-'+esc(t.col)+'">'+esc(CBY[t.col].t)+'</a>'+(isNovo(t.d,NOVO_DIAS.formacao)?'<div>'+novo(t.d,true,NOVO_DIAS.formacao)+'</div>':'')+'<h1>'+esc(t.t)+'</h1>'+capaImg(t.c,"capa",t.t)+'<p class="hook">'+gl(esc(t.g))+'</p>';
 if(t.lock){app.innerHTML=h+'<div class="gate"><p class="ui"><b>Este conteúdo é para quem tem conta.</b></p><p>O login ainda está em preparação. Em breve você poderá entrar e ler o texto completo.</p><button class="btn alt" type="button" disabled>Entrar (em breve)</button></div>';return}
 h+=paras(t.b);if(t.a)h+='<div class="box"><p><span class="lbl ui">Para ir além</span></p>'+paras(t.a)+'</div>';
 if(t.q){h+='<h2>Pergunta-relâmpago</h2><div class="q"><p>'+esc(t.q.p)+'</p>';t.q.o.forEach(function(o,k){h+='<button type="button" data-q="'+k+'">'+esc(o)+'</button>'});h+='</div>'}
 h+='<div class="sep">'+D+'</div><p><button class="btn'+(done?' on':'')+'" id="lido" type="button">'+(done?'Marcado como lido':'Marcar como lido')+'</button><a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text='+msg+'">Compartilhar no WhatsApp</a></p>';
-var irm=TEXTS[i],pos=irm.indexOf(t);if(irm[pos+1])h+='<p><a class="btn alt" href="#texto-'+esc(irm[pos+1].id)+'">Próximo texto</a></p>';
+var irm=TEXTS[t.col],pos=irm.indexOf(t);if(irm[pos+1])h+='<p><a class="btn alt" href="#texto-'+esc(irm[pos+1].id)+'">Próximo texto</a></p>';
 app.innerHTML=h;
 document.getElementById("lido").onclick=function(){var k=lidos.indexOf(id);if(k>-1)lidos.splice(k,1);else lidos.push(id);lsSet("lidos2",lidos);txt(id)};
 var c=app.querySelectorAll("[data-q]");c.forEach(function(b){b.onclick=function(){var k=+b.getAttribute("data-q");c.forEach(function(x){x.disabled=true});b.className=k===t.q.c?"right":"wrong";c[t.q.c].className="right"}})}
@@ -164,7 +169,7 @@ var b=document.getElementById("cp");if(b)b.onclick=function(){var m=document.get
 /* ---------- rotas ---------- */
 function route(){var h=location.hash.slice(1)||"inicio",s="";tip.style.display="none";document.title="Pinhão-Vermelho";
 if(h==="formacao"){formacao();s="formacao"}
-else if(h.indexOf("coluna-")===0){col(+h.slice(7));s="formacao"}
+else if(h.indexOf("coluna-")===0){col(h.slice(7));s="formacao"}
 else if(h.indexOf("texto-")===0){txt(h.slice(6));s="formacao"}
 else if(h==="noticias"){noticias("");s="noticias"}
 else if(h.indexOf("noticias-")===0){noticias(h.slice(9));s="noticias"}

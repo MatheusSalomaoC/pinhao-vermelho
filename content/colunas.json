@@ -1,34 +1,97 @@
 [
   {
-    "titulo": "Luta de classes no dia a dia",
-    "descricao": "Salário, jornada e poder: o que é classe social e por que patrão e trabalhador não têm os mesmos interesses."
+    "slug": "os-autores",
+    "titulo": "Os Autores",
+    "descricao": "Quem escreveu a teoria: Marx, Engels, Lênin e outros, e por onde começar a ler cada um."
   },
   {
-    "titulo": "Imperialismo e “quintal”",
-    "descricao": "Por que o mundo pesa sobre a América Latina e como o Brasil entra nessa conta."
+    "slug": "os-revolucionarios",
+    "titulo": "Os Revolucionários",
+    "descricao": "Quem fez a história na prática: vidas, lutas e lições de quem organizou a revolução."
   },
   {
+    "slug": "luta-de-classes",
+    "titulo": "Luta de Classes",
+    "descricao": "Salário, jornada e poder: o que é classe social e por que patrão e trabalhador têm interesses opostos."
+  },
+  {
+    "slug": "imperialismo",
+    "titulo": "Imperialismo",
+    "descricao": "Como as grandes potências dominam a economia mundial e o que isso muda na vida de quem trabalha."
+  },
+  {
+    "slug": "america-latina",
+    "titulo": "América Latina",
+    "descricao": "Dependência, resistência e integração: a história e a luta dos povos da região."
+  },
+  {
+    "slug": "formacao-do-brasil",
     "titulo": "Formação do Brasil",
-    "descricao": "Colônia, racismo, terra e dependência: de onde vem a desigualdade de hoje."
+    "descricao": "Colônia, escravidão, terra e dependência: de onde vem a desigualdade de hoje."
   },
   {
-    "titulo": "Neoliberalismo e orçamento",
-    "descricao": "Para onde vai a riqueza que o trabalho produz: juros, cortes e privatizações."
+    "slug": "neoliberalismo",
+    "titulo": "Neoliberalismo",
+    "descricao": "Privatização, austeridade e trabalho precário: o projeto que corta direitos para sobrar lucro."
   },
   {
-    "titulo": "Classe e opressões",
-    "descricao": "Racismo, machismo e LGBTfobia como parte da mesma engrenagem."
+    "slug": "economia-e-orcamento",
+    "titulo": "Economia e Orçamento",
+    "descricao": "Para onde vai a riqueza que o trabalho produz: impostos, juros, dívida e orçamento público."
   },
   {
-    "titulo": "Crise ambiental é luta de classes",
-    "descricao": "Quem paga a conta do clima e o que está em disputa na transição."
+    "slug": "opressoes",
+    "titulo": "Opressões",
+    "descricao": "Racismo, machismo e LGBTfobia como parte da mesma engrenagem de exploração."
   },
   {
-    "titulo": "Partido, estratégia e poder popular",
-    "descricao": "Organização, Estado e as experiências revolucionárias."
+    "slug": "luta-ambiental",
+    "titulo": "Luta Ambiental",
+    "descricao": "Quem paga a conta da crise do clima e o que está em disputa na transição."
   },
   {
-    "titulo": "América Latina, raça e cultura",
-    "descricao": "Dependência, questão negra e indígena, identidade e emancipação."
+    "slug": "moradia",
+    "titulo": "Moradia",
+    "descricao": "Aluguel, terra urbana, despejo e ocupação: o direito à cidade para quem a constrói."
+  },
+  {
+    "slug": "partido-e-organizacao",
+    "titulo": "Partido e Organização",
+    "descricao": "Por que se organizar, como funciona um partido de combate e como se constrói poder popular."
+  },
+  {
+    "slug": "cultura",
+    "titulo": "Cultura",
+    "descricao": "Arte, comunicação e ideologia: a disputa pelo que a classe trabalhadora pensa e sente."
+  },
+  {
+    "slug": "feminismo",
+    "titulo": "Feminismo",
+    "descricao": "A luta das mulheres, o trabalho doméstico e o cuidado, vistos a partir da classe."
+  },
+  {
+    "slug": "raca-e-revolucao",
+    "titulo": "Raça e Revolução",
+    "descricao": "Escravidão, racismo e a luta negra e indígena dentro do projeto revolucionário."
+  },
+  {
+    "slug": "africa",
+    "titulo": "África",
+    "descricao": "Colonialismo, independências e lutas de libertação do continente."
+  },
+  {
+    "slug": "oriente-medio",
+    "titulo": "Oriente Médio",
+    "descricao": "Petróleo, guerras, ocupações e a resistência dos povos da região."
+  },
+  {
+    "slug": "americas",
+    "titulo": "Américas",
+    "descricao": "Estados Unidos, Canadá, Caribe e a luta dos povos do continente."
+  },
+  {
+    "slug": "asia",
+    "titulo": "Ásia",
+    "descricao": "China, Índia, Vietnã e o Sudeste Asiático: revoluções, socialismo e disputas do século XXI."
   }
 ]

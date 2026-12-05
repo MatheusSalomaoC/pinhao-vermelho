@@ -11,8 +11,9 @@ app.js              lógica: lê os arquivos de content/ e monta as telas
 mapa.js             mapa interativo do Espírito Santo (zoom, arrastar, toque na cidade)
 favicon.svg         ícone da aba (a adaga)
 content/
-  colunas.json      as 8 colunas de formação (título e descrição)
-  pautas.json       títulos em preparação, por coluna
+  colunas.json      os 19 temas da Formação (slug, título e descrição), na ordem em que aparecem
+  formacao.json     citações e lema que abrem a página de Formação
+  pautas.json       títulos em preparação, por tema (chave = slug do tema)
   glossario.json    termos clicáveis dentro dos textos
   noticias.json     lista de notícias
   mapa-es.json      contornos dos 78 municípios do ES (malha do IBGE, via github.com/tbrugz/geodata-br)
@@ -22,7 +23,7 @@ content/
   config.json       chave Pix, nome do titular e endereço do site (url_base)
   textos/
     indice.json     lista, em ordem, dos arquivos de texto publicados
-    c1-t1.json      texto 1 da coluna 1 (e assim por diante)
+    luta-de-classes-1.json   texto 1 do tema Luta de Classes (e assim por diante)
 assets/
   capas/            imagens de capa dos textos e notícias (1200 x 630 px)
   icons/            ícones do aplicativo (192, 512, maskable e apple-touch)
@@ -35,11 +36,11 @@ tools/gerar_paginas.py   gera as páginas de p/
 
 ## Publicar um texto novo
 
-1. Crie `content/textos/cN-tM.json` (N = número da coluna, M = número do texto), copiando o formato de um existente:
+1. Crie `content/textos/<slug>-<número>.json` (por exemplo `moradia-1.json`), copiando o formato de um existente. O `<slug>` é o campo `slug` do tema em `content/colunas.json`:
 
 ```json
 {
-  "coluna": 1,
+  "coluna": "luta-de-classes",
   "titulo": "Título do texto",
   "gancho": "Frase de abertura.",
   "base": "O conteúdo principal.",
@@ -58,6 +59,10 @@ tools/gerar_paginas.py   gera as páginas de p/
 2. Acrescente o nome do arquivo ao final de `content/textos/indice.json`. A ordem dessa lista define a ordem dos textos dentro de cada coluna.
 
 3. Rode `python3 tools/gerar_paginas.py`. Ele cria a página de compartilhamento do texto em `p/`, que faz o WhatsApp mostrar o título, a frase de abertura e a capa quando o link é colado. Sem esse passo o texto aparece no site, mas a prévia fica sem a capa.
+
+## Temas da Formação
+
+Os temas ficam em `content/colunas.json`, na ordem em que aparecem. Cada um tem `slug` (nome curto sem acento, usado nos links e nos arquivos), `titulo` e `descricao`. Para reordenar, mude a ordem da lista. Para criar um tema, acrescente um bloco novo. Os textos se ligam ao tema pelo `slug`, então reordenar não quebra nada. As citações do topo da página estão em `content/formacao.json`.
 
 ## Notícias, Pix e glossário
 

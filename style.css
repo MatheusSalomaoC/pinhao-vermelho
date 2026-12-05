@@ -172,3 +172,11 @@ button.local{cursor:pointer}
 .linha-fina{font-size:1.25rem;line-height:1.5;color:var(--mut);margin:.2em 0 .6em}
 .meta{font-size:.92rem}
 .corpo h2{margin-top:1.4em}
+
+/* formação: abertura */
+.abertura{margin:14px 0 18px}
+.cit{margin:12px 0;padding:6px 0 6px 16px;border-left:6px solid var(--acc)}
+.cit p{margin:0;font-size:1.2rem;line-height:1.5;font-style:italic}
+.cit cite{display:block;margin-top:4px;font-style:normal;font-weight:700;font-size:.95rem;color:var(--acc)}
+.lema-form{margin:16px 0 4px;padding:12px 14px;text-align:center;background:var(--yel);color:var(--hfg);border:3px solid var(--pur);border-radius:6px;box-shadow:4px 4px 0 var(--pur);font:400 1.6rem/1.15 var(--fd);letter-spacing:.03em}
+:root[data-theme="escuro"] .lema-form{color:#2b0a14}
