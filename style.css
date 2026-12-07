@@ -282,3 +282,8 @@ footer .redes-ln{margin-top:10px}
 .lk{background:none;border:0;color:var(--acc);text-decoration:underline;padding:4px 8px 4px 0;font:inherit;font-size:.9rem}
 .news .coment{margin:10px 0 0}
 footer a.rede{color:#fff}:root[data-theme="escuro"] footer a.rede{color:#1b0a25}
+
+#nt-sobre{margin:14px 0}
+#nt-sobre p{margin:.4em 0}
+.redes-ln a.rede,.redes-l a.rede,#app a.rede,main a.rede{color:#fff}
+:root[data-theme="escuro"] .redes-ln a.rede,:root[data-theme="escuro"] .redes-l a.rede,:root[data-theme="escuro"] #app a.rede,:root[data-theme="escuro"] main a.rede{color:#1b0a25}
