@@ -1,0 +1,75 @@
+{
+  "observacao": "Lista inicial. Domínios conferidos nos resultados de busca ou conhecidos. A rotina também descobre fontes novas por busca; toda fonte nova usada deve ser acrescentada aqui com a nota do editor. Nunca copiar texto: reescrever com palavras próprias e citar o link.",
+  "oficiais": [
+    {
+      "nome": "Governo do ES",
+      "dominio": "es.gov.br"
+    },
+    {
+      "nome": "Assembleia Legislativa do ES",
+      "dominio": "al.es.gov.br"
+    },
+    {
+      "nome": "Ministério Público do ES",
+      "dominio": "mpes.mp.br"
+    },
+    {
+      "nome": "Tribunal Regional do Trabalho 17ª Região",
+      "dominio": "trt17.jus.br"
+    },
+    {
+      "nome": "IBGE",
+      "dominio": "ibge.gov.br"
+    },
+    {
+      "nome": "Agência Brasil (EBC)",
+      "dominio": "agenciabrasil.ebc.com.br"
+    }
+  ],
+  "imprensa_es": [
+    {
+      "nome": "Folha Vitória",
+      "dominio": "folhavitoria.com.br"
+    },
+    {
+      "nome": "A Gazeta",
+      "dominio": "agazeta.com.br"
+    },
+    {
+      "nome": "g1 Espírito Santo",
+      "dominio": "g1.globo.com/espirito-santo"
+    },
+    {
+      "nome": "Século Diário",
+      "dominio": "seculodiario.com.br"
+    },
+    {
+      "nome": "Tribuna Online",
+      "dominio": "tribunaonline.com.br"
+    },
+    {
+      "nome": "ES Hoje",
+      "dominio": "eshoje.com.br"
+    }
+  ],
+  "movimento_sindical_e_popular": [
+    {
+      "nome": "Brasil de Fato ES",
+      "dominio": "brasildefato.com.br"
+    },
+    {
+      "nome": "DIEESE",
+      "dominio": "dieese.org.br"
+    },
+    {
+      "nome": "Sindiupes",
+      "dominio": "sindiupes.org.br"
+    }
+  ],
+  "regras": [
+    "Preferir a fonte primária (órgão, documento, decisão) à notícia que a repete.",
+    "Denúncia grave ou número importante: confirmar em pelo menos duas fontes, ou escrever 'segundo [fonte]'.",
+    "Se a fonte exigir assinatura (paywall), usar só o que aparece aberto e não inventar o resto.",
+    "Não usar fotos nem copiar textos. Só link, título próprio e resumo próprio."
+  ]
+}

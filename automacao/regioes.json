@@ -1,0 +1,167 @@
+{
+  "observacao": "Dez regiões turísticas oficiais do ES (Setur, Mapa do Turismo 2025, 74 municípios). Quatro municípios ficam de fora da lista oficial e foram encaixados pela vizinhança: Alto Rio Novo, Presidente Kennedy, Vila Valério e Água Doce do Norte. Conferir com o editor.",
+  "regioes": [
+    {
+      "id": "metropolitana",
+      "nome": "Metropolitana",
+      "cidades": [
+        "Vitória",
+        "Vila Velha",
+        "Serra",
+        "Cariacica",
+        "Viana",
+        "Guarapari",
+        "Fundão"
+      ]
+    },
+    {
+      "id": "verde-aguas",
+      "nome": "Verde e das Águas",
+      "cidades": [
+        "Linhares",
+        "São Mateus",
+        "Aracruz",
+        "Sooretama",
+        "Jaguaré",
+        "Rio Bananal",
+        "Conceição da Barra"
+      ]
+    },
+    {
+      "id": "doce-morena",
+      "nome": "Doce Morena",
+      "cidades": [
+        "Montanha",
+        "Ponto Belo",
+        "Pedro Canário",
+        "Pinheiros",
+        "Mucurici"
+      ]
+    },
+    {
+      "id": "caminhos-cafe",
+      "nome": "Caminhos do Café, Pedras e Cachoeiras",
+      "cidades": [
+        "Nova Venécia",
+        "Barra de São Francisco",
+        "São Gabriel da Palha",
+        "Boa Esperança",
+        "Vila Pavão",
+        "Ecoporanga"
+      ],
+      "encaixados": [
+        "Vila Valério",
+        "Água Doce do Norte"
+      ]
+    },
+    {
+      "id": "doce-pontoes",
+      "nome": "Doce Pontões Capixabas",
+      "cidades": [
+        "Colatina",
+        "Baixo Guandu",
+        "Pancas",
+        "Marilândia",
+        "Águia Branca",
+        "Governador Lindenberg",
+        "Mantenópolis",
+        "São Domingos do Norte"
+      ],
+      "encaixados": [
+        "Alto Rio Novo"
+      ]
+    },
+    {
+      "id": "imigrantes",
+      "nome": "Imigrantes",
+      "cidades": [
+        "Santa Teresa",
+        "Santa Leopoldina",
+        "Santa Maria de Jetibá",
+        "Itaguaçu",
+        "Itarana",
+        "Ibiraçu",
+        "João Neiva",
+        "São Roque do Canaã"
+      ]
+    },
+    {
+      "id": "montanhas",
+      "nome": "Montanhas Capixabas",
+      "cidades": [
+        "Domingos Martins",
+        "Venda Nova do Imigrante",
+        "Afonso Cláudio",
+        "Castelo",
+        "Marechal Floriano",
+        "Conceição do Castelo",
+        "Vargem Alta",
+        "Brejetuba",
+        "Alfredo Chaves",
+        "Laranja da Terra"
+      ]
+    },
+    {
+      "id": "costa-imigracao",
+      "nome": "Costa e Imigração",
+      "cidades": [
+        "Anchieta",
+        "Marataízes",
+        "Itapemirim",
+        "Piúma",
+        "Iconha",
+        "Rio Novo do Sul"
+      ],
+      "encaixados": [
+        "Presidente Kennedy"
+      ]
+    },
+    {
+      "id": "caparao",
+      "nome": "Caparaó Capixaba",
+      "cidades": [
+        "Guaçuí",
+        "Alegre",
+        "Iúna",
+        "Muniz Freire",
+        "Ibatiba",
+        "Irupi",
+        "Ibitirama",
+        "Divino de São Lourenço",
+        "Dores do Rio Preto",
+        "São José do Calçado",
+        "Jerônimo Monteiro",
+        "Bom Jesus do Norte"
+      ]
+    },
+    {
+      "id": "sul-vales-cafe",
+      "nome": "Sul Capixaba dos Vales e Café",
+      "cidades": [
+        "Cachoeiro de Itapemirim",
+        "Mimoso do Sul",
+        "Muqui",
+        "Apiacá",
+        "Atílio Vivácqua"
+      ]
+    }
+  ],
+  "polos": {
+    "criterio": "Cidades com mais de 70 mil habitantes (Censo 2022, valores aproximados, conferir) ou com peso econômico especial (porto, petróleo, celulose, mineração). Os polos são monitorados todo dia, além da busca por região.",
+    "lista": [
+      "Serra",
+      "Vila Velha",
+      "Cariacica",
+      "Vitória",
+      "Cachoeiro de Itapemirim",
+      "Linhares",
+      "Guarapari",
+      "São Mateus",
+      "Colatina",
+      "Aracruz",
+      "Viana",
+      "Anchieta",
+      "Presidente Kennedy"
+    ]
+  }
+}
