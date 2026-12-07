@@ -167,7 +167,7 @@ Atualizado em 06/12/2026, 22h53.
 
 **Amanhã (07/12)**
 - Reescrever "Quem somos" e "Como financiamos".
-- Confirmar que os links do Facebook e do TikTok (`redes` em `content/config.json`, montados com @pinhaovermelho) abrem o perfil certo.
+- (Feito em 07/12/2026: links das redes corrigidos com os endereços enviados pelo editor; Apoia-se ligado na página Apoie.)
 - Revisar o rascunho de teste de 06/12 (documento "Rascunho de notícias 06/12/2026 (teste)"), junto com o rascunho do dia.
 - Confirmar a notícia do abono dos servidores (comparação com 2025 e superávit vêm de um só site).
 - Conferir o teste da automação (e-mail do teste, acesso da tarefa das 5h ao repositório, banco, e-mail e busca): tarefa do Claude.
