@@ -63,3 +63,10 @@ Siga: Instagram, TikTok, YouTube e Facebook @pinhaovermelho
 - Notícias municipais são obrigatórias: das 15, pelo menos 8 devem ser de cidade específica (campo cidade preenchido). Para elas a janela de busca é 7 dias (cidade pequena nem sempre tem notícia nova a cada dia). Buscar cidade por cidade (uma busca por polo e por região).
 - Ângulo de classe trabalhadora conforme estilo.md ("Linha editorial").
 - Aprendizado: o editor reescreve os textos e o agente aprende com a reescrita (titulo_final/resumo_final), sem precisar de amostras prévias.
+
+## Texto completo em documento editável (decisão do editor, 06/12/2026)
+- Cada rascunho precisa ter o CORPO da notícia, não só título e resumo: 3 a 6 parágrafos (cerca de 250 a 450 palavras), com os detalhes que a fonte traz (números, datas, nomes, falas atribuídas, os dois lados), em palavras próprias, citação direta só com menos de 15 palavras.
+- Estrutura de cada notícia no documento: título; linha com tema, região/cidade e data; corpo; "Por que importa" (ângulo da classe trabalhadora, só com base em fatos); "Para o editor decidir" (dúvidas, inferências minhas, o que falta apurar); fontes com link.
+- Para escrever o corpo, abrir a página da fonte (WebFetch) e conferir o que está nela. Se não conseguir abrir, dizer no "Para o editor decidir" que o texto ficou curto por isso.
+- O documento do dia (Claude Docs, título "Rascunho de notícias DD/MM/AAAA") é criado a cada execução, com todas as notícias, e o e-mail leva o link e a lista curta. O editor edita no próprio documento e eu aprendo com a diferença entre o que escrevi e o que ele deixou.
+- Antes de pôr número no título, conferir se ele é do ES, do país ou de outra cidade (erro real já cometido: salário médio nacional apresentado como capixaba).
