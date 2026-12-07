@@ -163,15 +163,27 @@ Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pas
 
 ## Adiados (reler de tempos em tempos)
 
-1. Enquete por notícia (depois da automação de notícias).
-2. Remover as notícias de exemplo (depois da primeira leva de notícias reais).
-3. Reescrever "Quem somos" e "Como financiamos".
-4. Revisão jurídica da Privacidade e dos Termos (não há advogado).
-5. Confirmar que os links do Facebook e do TikTok (`redes` em `content/config.json`, montados com @pinhaovermelho) abrem o perfil certo.
-6. Editor de textos no estilo Blogspot (por ora tudo passa pelo Claude).
-7. Proteção contra robôs nos formulários (CAPTCHA).
-8. Trilha "Comece aqui" quando houver formações.
-9. Selo de revisão e mapa de calor: descartados por ora.
+Atualizado em 06/12/2026, 22h53.
+
+**Amanhã (07/12)**
+- Reescrever "Quem somos" e "Como financiamos".
+- Confirmar que os links do Facebook e do TikTok (`redes` em `content/config.json`, montados com @pinhaovermelho) abrem o perfil certo.
+- Revisar o rascunho de teste de 06/12 (documento "Rascunho de notícias 06/12/2026 (teste)"), junto com o rascunho do dia.
+- Confirmar a notícia do abono dos servidores (comparação com 2025 e superávit vêm de um só site).
+- Conferir o teste da automação (e-mail do teste, acesso da tarefa das 5h ao repositório, banco, e-mail e busca): tarefa do Claude.
+
+**Já autorizados, depois da automação**
+- Enquete por notícia (construir quando a automação estiver rodando).
+- Remover as notícias de exemplo (depois que a primeira leva de notícias reais for publicada).
+
+**Futuramente**
+- Revisão jurídica da Privacidade e dos Termos (não há advogado).
+- Proteção contra robôs nos formulários (CAPTCHA).
+- Trilha "Comece aqui", quando houver formações.
+- Selo de revisão e mapa de calor.
+
+**Bem futuramente**
+- Editor de textos no estilo Blogspot (por ora tudo passa pelo Claude).
 
 ## Comentários, sugestões e redes (dezembro de 2026)
 
