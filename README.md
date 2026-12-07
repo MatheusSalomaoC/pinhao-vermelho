@@ -173,8 +173,8 @@ Atualizado em 06/12/2026, 22h53.
 - Conferir o teste da automação (e-mail do teste, acesso da tarefa das 5h ao repositório, banco, e-mail e busca): tarefa do Claude.
 
 **Já autorizados, depois da automação**
-- Enquete por notícia (construir quando a automação estiver rodando).
-- Remover as notícias de exemplo (depois que a primeira leva de notícias reais for publicada).
+- Enquete por notícia (a automação já roda; pode construir).
+- (Feito em 07/12/2026: notícias de exemplo removidas com a primeira leva real.)
 
 **Futuramente**
 - Revisão jurídica da Privacidade e dos Termos (não há advogado).
