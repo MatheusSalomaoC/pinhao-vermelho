@@ -1,5 +1,38 @@
 [
  {
+  "id": "20261207-rodoviarios-mantem-greve-do-transcol-trt-aciona-a",
+  "data": "2026-12-07",
+  "cidade": "Vitória",
+  "tema": "lutas",
+  "titulo": "Rodoviários mantêm greve do Transcol; TRT aciona a PF e multa sobe para R$ 100 mil por dia",
+  "subtitulo": "Na segunda (07/12), segundo o GVBus, só 191 dos 1.156 ônibus previstos para o pico da manhã saíram das garagens, e a audiência no TRT terminou sem acordo.",
+  "corpo": [
+   "A greve dos rodoviários do Sistema Transcol começou à 0h01 de segunda-feira (07/12) e quase parou o transporte coletivo na Grande Vitória. Segundo o GVBus, sindicato das empresas de ônibus, só 191 dos 1.156 ônibus previstos para o pico da manhã saíram, cerca de 16,5% da frota. Uma liminar do Tribunal Regional do Trabalho (TRT-ES) exigia 70% da frota nos horários de pico (6h às 9h e 17h às 20h) e 60% no resto do dia.",
+   "A audiência de conciliação no TRT, à tarde, terminou sem acordo. A presidente do tribunal, desembargadora Alzenir Bollesi de Plá Loeffler, mandou a Polícia Federal apurar possível ato contra a dignidade da Justiça e disse, segundo A Gazeta, que \"o movimento perdeu o controle\". Ela considerou a greve ilegal, mas deixou a decisão para a relatora do dissídio, desembargadora Daniele Corrêa Santa Catarina. A pedido do GVBus, a multa diária ao Sindirodoviários subiu de R$ 50 mil para R$ 100 mil. Ela só pode ser cobrada quando o processo terminar.",
+   "Do lado dos trabalhadores, o sindicato diz que a categoria quer manter a jornada atual, o plano de saúde e o tíquete-alimentação, e ter reajuste acima da inflação. Segundo o sindicato, as empresas propõem aumentar a jornada diária de 7 horas para 8 horas e 24 minutos, na escala 5x2. O advogado da entidade, Rafael Burini, afirmou que o sindicato \"não pode obrigar o trabalhador\" a dirigir. O presidente, Marquinhos Jiló, disse que iria às portas das garagens na terça (08/12) para tentar cumprir a liminar.",
+   "O secretário estadual de Mobilidade, Fábio Damasceno, falou em vandalismo e intimidação na madrugada; o sindicato negou intimidação. Para terça, a Ufes suspendeu as atividades da manhã nos campi de Goiabeiras e Maruípe, e o aquaviário seguiu funcionando, segundo a Secretaria de Mobilidade (Semobi)."
+  ],
+  "por_que": "O primeiro dia de greve pesou na rotina de quem depende do ônibus, mas a briga é sobre trabalhar mais horas pelo mesmo salário. Até agora, a Justiça respondeu com multa e Polícia Federal, sem discutir jornada e salário.",
+  "fonte": "https://www.agazeta.com.br/es/cotidiano/greve-dos-rodoviarios-sindicato-diz-que-vai-tentar-liberar-onibus-na-terca-8-1226",
+  "fonte_nome": "A Gazeta"
+ },
+ {
+  "id": "20261207-cachoeiro-perdoa-ate-100-de-juros-e-multas-de-divi",
+  "data": "2026-12-07",
+  "cidade": "Cachoeiro de Itapemirim",
+  "tema": "servicos",
+  "titulo": "Cachoeiro perdoa até 100% de juros e multas de dívidas cobradas na Justiça até 11/12",
+  "subtitulo": "O mutirão vale só para dívidas com a prefeitura que já viraram processo, como IPTU e ISS; dá para parcelar em até 48 vezes.",
+  "corpo": [
+   "A Prefeitura de Cachoeiro de Itapemirim faz até sexta-feira (11/12) a Semana de Conciliação em Execução Fiscal, chamada de 1º Mutirão Acerta com a Prefeitura. A ação é da Procuradoria Geral do Município, com apoio da Secretaria da Fazenda e participação do Tribunal de Justiça (TJES), segundo o Aqui Notícias.",
+   "O mutirão vale só para dívidas com o município que já estão sendo cobradas na Justiça, como IPTU e ISS. Quem pagar à vista tem até 100% de desconto em juros e multas. Também é possível parcelar em até 48 vezes.",
+   "O atendimento é das 12h às 18h, na sede da OAB Cachoeiro, na Avenida Monte Castelo, 96, bairro Independência, ao lado do Fórum. Informações pelo telefone (28) 3199-1597. A divulgação não informa quanto a prefeitura espera arrecadar nem quantas pessoas têm dívidas em cobrança."
+  ],
+  "por_que": "Para a família que deve IPTU e já foi processada, é a chance de tirar juros e multa da conta. Mas o atendimento só à tarde, em dia útil, dificulta a vida de quem trabalha nesse horário.",
+  "fonte": "https://aquinoticias.com/2026/12/ultima-semana-cachoeiro-oferece-ate-100-de-desconto-em-juros-e-multas-de-dividas/",
+  "fonte_nome": "Aqui Notícias"
+ },
+ {
   "id": "20261206-justica-obriga-70-dos-onibus-do-transcol-na-greve",
   "data": "2026-12-06",
   "cidade": "Vitória",
@@ -29,6 +62,22 @@
   "fonte_nome": "ES Fala"
  },
  {
+  "id": "20261204-prefeitura-de-boa-esperanca-fecha-as-13h-nas-sexta",
+  "data": "2026-12-04",
+  "cidade": "Boa Esperança",
+  "tema": "servicos",
+  "titulo": "Prefeitura de Boa Esperança fecha às 13h nas sextas de dezembro e janeiro",
+  "subtitulo": "O Decreto 11.207/2026 reduz o expediente das repartições; serviços essenciais e plantões seguem funcionando.",
+  "corpo": [
+   "As repartições da Prefeitura de Boa Esperança vão funcionar só das 7h às 13h às sextas-feiras de dezembro de 2026 e janeiro de 2027. A mudança está no Decreto nº 11.207/2026, segundo nota da prefeitura publicada pela Rede Notícia ES.",
+   "De acordo com a prefeitura, o objetivo é organizar o funcionamento da administração no período. Os serviços essenciais e os setores que trabalham em escala ou plantão continuam conforme a organização de cada um.",
+   "A prefeitura pede que a população confira o horário antes de ir a uma repartição. A nota não diz quais setores ficam fechados à tarde, nem se a mudança altera a jornada ou o salário dos servidores."
+  ],
+  "por_que": "Para quem trabalha durante o dia, a tarde de sexta deixa de ser opção para resolver pendências na prefeitura por dois meses.",
+  "fonte": "https://redenoticia.es/prefeitura-de-boa-esperanca-tera-horario-especial-de-funcionamento-as-sextas-feiras-em-dezembro-e-janeiro/",
+  "fonte_nome": "Rede Notícia ES"
+ },
+ {
   "id": "20261204-guarapari-nao-recebe-o-vaar-complemento-do-fundeb",
   "data": "2026-12-04",
   "cidade": "Guarapari",
@@ -41,6 +90,23 @@
   "por_que": "A regra premia quem diminui a desigualdade no aprendizado; ficar de fora significa não ter cumprido essa exigência e deixar de receber o complemento.",
   "fonte": "https://www.portal27.com.br/prefeitura-de-guarapari-esclarece-que-nao-perdeu-recursos-do-fundeb/",
   "fonte_nome": "Portal 27"
+ },
+ {
+  "id": "20261203-unidade-de-saude-do-caic-em-guarapari-tera-reforma",
+  "data": "2026-12-03",
+  "cidade": "Guarapari",
+  "tema": "servicos",
+  "titulo": "Unidade de saúde do CAIC, em Guarapari, terá reforma de R$ 400 mil após 12 anos de espera",
+  "subtitulo": "A obra começa enquanto vereadores cobram da prefeitura dados sobre demora e superlotação na UPA da cidade.",
+  "corpo": [
+   "O prefeito de Guarapari, Rodrigo Borges, assinou na quinta-feira (03/12) a ordem de serviço para reformar a Unidade de Saúde do CAIC. Segundo a TV Guarapari, a obra custa R$ 400 mil, é feita em parceria com o governo do estado e deve durar cerca de quatro meses. A unidade tem quase 12 mil pacientes cadastrados e esperava reforma havia 12 anos.",
+   "A reforma prevê revisão do telhado, conserto de infiltrações, pintura, forro de gesso, ar-condicionado, troca de vidros e um consultório a mais, para uma nova equipe com médico, enfermeiro e técnico de enfermagem. A unidade também vai ter farmácia própria, para que o morador não precise ir até o bairro Kubitschek buscar remédio. Segundo a prefeitura, os 28 servidores continuam trabalhando e nenhum atendimento será suspenso durante a obra.",
+   "No mesmo dia, na Câmara, a vereadora Tainá Coutinho pediu à prefeitura o número de médicos que atendem hoje na UPA, alvo de reclamações de demora e superlotação, e o plano para o verão. O vereador Leandro Inácio pediu vistoria no Centro de Saúde Dr. Roberto Calmon, no Centro, por causa de mofo e insalubridade. A vereadora Rosana Pinheiro cobrou informações sobre o abastecimento de água na alta temporada, quando, segundo ela, a população da cidade passa de 1 milhão de pessoas.",
+   "O prefeito disse que a UPA atende hoje quase o dobro do que atendia antes, que a ampliação está garantida e que uma nova unidade está em estudo, dependendo do dinheiro para mantê-la. Ele também citou mais de 120 vagas temporárias abertas na saúde, com edital no site da prefeitura."
+  ],
+  "por_que": "Uma unidade que atende quase 12 mil pessoas passou 12 anos sem reforma, e a UPA chega ao verão com reclamações de superlotação. Quem depende do SUS em Guarapari é quem mais sente a espera.",
+  "fonte": "https://tvguarapari.com/investimento-sera-de-r-400-mil-e-preve-melhorias-na-estrutura-e-no-atendimento/",
+  "fonte_nome": "TV Guarapari"
  },
  {
   "id": "20261203-afonso-claudio-abre-selecao-temporaria-na-assisten",
@@ -126,6 +192,38 @@
   "por_que": "Os moradores dizem que foram ouvidos às pressas e rejeitaram o projeto; a decisão agora está nas mãos do Ministério Público.",
   "fonte": "https://seculodiario.com.br/justiaa/movimento-aciona-ministerio-publico-contra-obras-em-area-verde-do-aeroporto-de-vitoria/",
   "fonte_nome": "Século Diário"
+ },
+ {
+  "id": "20261202-colatina-adia-para-janeiro-fim-da-obra-na-ponte-fl",
+  "data": "2026-12-02",
+  "cidade": "Colatina",
+  "tema": "poder",
+  "titulo": "Colatina adia para janeiro fim da obra na ponte Florentino Ávidos a pedido do comércio",
+  "subtitulo": "As equipes param no Natal e voltam em 29/12; a nova faixa deve ser entregue em janeiro de 2027.",
+  "corpo": [
+   "A Prefeitura de Colatina adiou para janeiro de 2027 a etapa final da obra na ponte Florentino Ávidos. Segundo o ES Hoje, a decisão saiu de uma reunião no gabinete da prefeitura com o Sincomércio (sindicato das empresas do comércio), a CDL e secretarias municipais.",
+   "O pedido partiu das entidades do comércio. Elas temiam que o sistema de \"pare e siga\", necessário para asfaltar a última parte, travasse o trânsito no período de compras de Natal. As equipes param durante as festas, voltam ao trabalho em 29 de dezembro, e a nova faixa deve ficar pronta em janeiro. O prefeito Renzo Vasconcelos disse: \"Vamos concluir essa intervenção em janeiro\".",
+   "A reportagem não informa o valor da obra nem qual era o prazo original de entrega. Também não cita participação de moradores ou de quem usa a ponte todo dia na reunião que decidiu o adiamento."
+  ],
+  "por_que": "O calendário de uma obra pública foi decidido junto com os lojistas, para proteger as vendas de Natal. Quem atravessa a ponte para trabalhar convive com a obra por mais um mês.",
+  "fonte": "https://eshoje.com.br/?p=912744",
+  "fonte_nome": "ES Hoje"
+ },
+ {
+  "id": "20261202-nova-venecia-vence-ranking-de-ambiente-de-negocios",
+  "data": "2026-12-02",
+  "cidade": "Nova Venécia",
+  "tema": "poder",
+  "titulo": "Nova Venécia vence ranking de ambiente de negócios da Junta Comercial e leva carro zero",
+  "subtitulo": "O ranking da Jucees mede facilidades para empresas, como alvará e adesão à Lei da Liberdade Econômica; João Neiva e Alegre vieram logo atrás.",
+  "corpo": [
+   "Nova Venécia ficou em primeiro lugar no ranking de municípios com melhor ambiente de negócios do Espírito Santo, feito pela Junta Comercial do estado (Jucees). A cidade somou 63,88 pontos, segundo A Gazeta. João Neiva ficou em segundo (63,77) e Alegre em terceiro (63,34), com diferença de décimos entre os três.",
+   "O município vencedor ganha um carro zero-quilômetro. João Neiva recebe cinco computadores e Alegre, três. A entrega será na quarta-feira (09/12), às 14h, na sede da Jucees.",
+   "A pontuação usa seis critérios, entre eles a gestão municipal, a assinatura de termo de adesão, a regulamentação por decreto da Lei da Liberdade Econômica e a emissão de alvarás. Os resultados estão no site ranking.jucees.es.gov.br. A reportagem não traz fala da Prefeitura de Nova Venécia."
+  ],
+  "por_que": "O ranking premia a cidade que mais facilita a vida de quem abre empresa. Entre os critérios citados, nenhum mede salário, emprego com carteira ou condições de trabalho.",
+  "fonte": "https://www.agazeta.com.br/es/economia/nova-venecia-e-a-cidade-com-melhor-ambiente-de-negocios-do-es-aponta-ranking-1226",
+  "fonte_nome": "A Gazeta"
  },
  {
   "id": "20261202-alta-dos-alugueis-em-aracruz-vai-a-audiencia-publi",

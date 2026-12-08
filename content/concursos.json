@@ -283,5 +283,43 @@
   "fonte": "https://concursosnobrasil.com/concursos/es/2026/11/26/sedu-es-divulga-processo-seletivo-para-bolsistas/",
   "fonte_nome": "Concursos no Brasil",
   "atualizado": "2026-12-07"
+ },
+ {
+  "id": "guarapari-medicos-2026",
+  "orgao": "Prefeitura de Guarapari (Secretaria de Saúde)",
+  "cidade": "Guarapari",
+  "tipo": "Processo seletivo",
+  "vagas": "30 e cadastro de reserva",
+  "cargos": "Médico clínico geral plantonista (24 horas semanais)",
+  "salario": "R$ 5.195,19 de base, mais gratificação de R$ 2.400 e produtividade de até R$ 600 por plantão de 12h, conforme metas",
+  "inscricao_inicio": "2026-12-14",
+  "inscricao_fim": "2026-12-16",
+  "inscricao_forma": "Presencial, das 9h às 11h e das 13h às 16h30, na Secretaria Municipal de Saúde (Rua Adamastor Antônio da Silva, s/nº, Muquiçaba)",
+  "taxa": "Sem taxa",
+  "banca": "",
+  "prova": "Etapa única: tempo de serviço em urgência e emergência, cursos e títulos. Classificação inicial em 21/12 e resultado final em 23/12/2026",
+  "edital": "https://www.guarapari.es.gov.br/selecao/detalhes/228/processo-seletivo-mdico-24-horas",
+  "fonte": "https://www.agazeta.com.br/concursos/prefeitura-de-guarapari-contrata-profissionais-da-area-da-saude-1226",
+  "fonte_nome": "A Gazeta",
+  "atualizado": "2026-12-08"
+ },
+ {
+  "id": "tce-es-2026",
+  "orgao": "Tribunal de Contas do ES (TCE-ES)",
+  "cidade": "",
+  "tipo": "Processo seletivo",
+  "vagas": "16",
+  "cargos": "Nível superior",
+  "salario": "R$ 17.645,21, mais auxílio-alimentação de R$ 2.217,82 (40 horas semanais)",
+  "inscricao_inicio": "",
+  "inscricao_fim": "2026-12-18",
+  "inscricao_forma": "",
+  "taxa": "",
+  "banca": "",
+  "prova": "",
+  "edital": "",
+  "fonte": "https://www.agazeta.com.br/concursos/18-concursos-e-selecoes-abrem-mais-de-1100-vagas-no-es-com-salarios-de-ate-r-17-mil-1226",
+  "fonte_nome": "A Gazeta",
+  "atualizado": "2026-12-08"
  }
 ]
