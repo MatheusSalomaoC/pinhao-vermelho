@@ -163,18 +163,19 @@ Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pas
 
 ## Adiados (reler de tempos em tempos)
 
-Atualizado em 06/12/2026, 22h53.
+Atualizado em 07/12/2026, 22h40.
 
-**Amanhã (07/12)**
-- Reescrever "Quem somos" e "Como financiamos".
-- (Feito em 07/12/2026: links das redes corrigidos com os endereços enviados pelo editor; Apoia-se ligado na página Apoie.)
-- Revisar o rascunho de teste de 06/12 (documento "Rascunho de notícias 06/12/2026 (teste)"), junto com o rascunho do dia.
-- Confirmar a notícia do abono dos servidores (comparação com 2025 e superávit vêm de um só site).
-- Conferir o teste da automação (e-mail do teste, acesso da tarefa das 5h ao repositório, banco, e-mail e busca): tarefa do Claude.
+**Em andamento (desde 07/12)**
+- Página própria para cada notícia (capa, subtítulo, corpo, fonte, compartilhar, enquete).
+- Coluna "Concursos e seleções abertas no ES", atualizada pela automação.
+- Resumo da automação: ver o resultado da publicação de 08/12 (se a tarefa conseguiu enviar ao GitHub).
 
-**Já autorizados, depois da automação**
-- Enquete por notícia (a automação já roda; pode construir).
-- (Feito em 07/12/2026: notícias de exemplo removidas com a primeira leva real.)
+**Semana que vem**
+- Revisão crítica das notícias, a partir de 14/12 (a semana de 07 a 13/12 é de prática, com publicação direta).
+
+**Adiados**
+- Resumo semanal por e-mail (Brevo), toda sexta.
+- "Minha cidade": o leitor escolhe a cidade e recebe aviso quando houver notícia nova.
 
 **Futuramente**
 - Revisão jurídica da Privacidade e dos Termos (não há advogado).
