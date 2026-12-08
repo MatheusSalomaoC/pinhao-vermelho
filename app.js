@@ -84,7 +84,7 @@ return Promise.all([J("content/colunas.json"),J("content/pautas.json"),J("conten
 FORM=r[8]||{};TRILHA=r[9]&&r[9].textos?r[9]:null;PAG=r[10]||{};CONC=r[11]||[];
 MAPA=r[7];
 COLS=r[0].map(function(c){var o={s:c.slug,t:c.titulo,d:c.descricao};CBY[c.slug]=o;return o});PAUTAS=r[1];GL=r[2];CFG=r[4];
-NOT=r[3].map(function(n,i){var co=n.corpo||[];return{i:i,id:n.id||"",d:n.data,t:n.titulo,sub:n.subtitulo||"",co:co,pq:n.por_que||"",tema:n.tema||"",fn:n.fonte_nome||"",r:n.subtitulo?[n.subtitulo].concat(co,n.por_que?["Por que importa: "+n.por_que]:[]).join("\n\n"):n.resumo,f:n.fonte,ex:n.exemplo,c:n.capa||"",cid:n.cidade?slugify(n.cidade):""}});
+NOT=r[3].map(function(n,i){var co=n.corpo||[];return{i:i,id:n.id||"",d:n.data,t:n.titulo,sub:n.subtitulo||"",co:co,pq:n.por_que||"",tema:n.tema||"",fn:n.fonte_nome||"",r:n.subtitulo?[n.subtitulo].concat(co,n.por_que?["Por que importa: "+n.por_que]:[]).join("\n\n"):n.resumo,f:n.fonte,ex:n.exemplo,c:n.capa||"",nac:n.abrangencia==="nacional",cid:n.cidade?slugify(n.cidade):""}});
 var pr=Promise.all(r[6].map(function(f){return J("content/reportagens/"+f).then(function(o){var id=f.replace(/\.json$/,"");var x={id:id,t:o.titulo,lf:o.linha_fina,d:o.data,c:o.capa,au:o.autor,cid:o.cidade,b:o.corpo,ex:o.exemplo};RBY[id]=x;return x})})).then(function(a){REP=a.sort(function(x,y){return String(y.d).localeCompare(String(x.d))})});
 return Promise.all(r[5].map(function(f){return J("content/textos/"+f)})).then(function(ts){
 ts.forEach(function(t,k){var id=r[5][k].replace(/\.json$/,""),sl=t.coluna;
@@ -192,10 +192,11 @@ var c=app.querySelectorAll("[data-q]");c.forEach(function(b){b.onclick=function(
 function nomeCidade(sl){if(!sl||!MAPA)return "";for(var i=0;i<MAPA.cidades.length;i++)if(MAPA.cidades[i].slug===sl)return MAPA.cidades[i].nome;return ""}
 function cidadeValida(n){return n.cid&&nomeCidade(n.cid)?n.cid:""}
 function chaveNoticia(x){if(x.id)return "noticia-"+x.id;return "noticia-"+String(x.d).replace(/\D/g,"")+"-"+slugify(x.t).slice(0,50)}
+var BR_SVG='<svg viewBox="0 0 100 100" width="64" height="64" aria-hidden="true" focusable="false"><path d="M56.5 4.0 L59.5 10.1 L60.7 12.4 L59.7 14.3 L64.4 16.8 L70.4 17.3 L74.8 21.0 L81.5 22.0 L87.6 22.5 L92.1 26.4 L97.0 28.4 L98.0 32.6 L97.0 37.0 L92.6 42.0 L88.9 46.9 L87.6 53.8 L87.1 60.5 L85.2 64.9 L82.7 69.1 L80.2 71.6 L73.8 72.6 L69.1 74.3 L65.4 77.8 L63.9 81.2 L63.7 85.2 L60.5 90.1 L55.6 95.0 L52.1 98.0 L49.4 92.6 L41.7 89.4 L46.4 84.4 L49.4 82.2 L51.1 78.8 L49.1 74.1 L47.2 73.8 L46.7 69.6 L41.0 69.1 L40.3 64.2 L41.0 58.3 L39.8 55.1 L35.3 55.1 L35.3 50.6 L29.6 46.9 L22.5 40.5 L16.1 42.0 L12.4 41.7 L8.7 39.5 L5.0 38.3 L3.0 35.6 L5.0 33.3 L2.0 30.9 L11.1 25.2 L11.4 17.3 L12.1 13.1 L17.3 9.9 L18.0 11.9 L25.9 10.4 L34.1 2.0 L35.8 3.7 L36.3 9.9 L40.0 11.6 L44.4 10.1 L50.6 9.4 L54.6 6.9 Z" fill="currentColor" stroke="none"/><circle cx="83.9" cy="63.0" r="2.2" fill="#f5c400" stroke="#2b0a14" stroke-width=".8"/></svg>';
 var TEMA_N={trabalho:"Trabalho e salário",lutas:"Lutas e movimentos",servicos:"Serviços e custo de vida",poder:"Poder e dinheiro público"};
 function cartaoNoticia(x){var c=cidadeValida(x),lk=x.id?'#noticia/'+x.id:'';
 return '<article class="news" id="n'+x.i+'">'+(isNovo(x.d,NOVO_DIAS.noticia)?'<div>'+novo(x.d,true,NOVO_DIAS.noticia)+'</div>':'')+capaImg(x.c,"capa",x.t)
-+'<small>'+fdata(x.d)+' '+(TEMA_N[x.tema]?'<span class="chip t-'+esc(x.tema)+'">'+esc(TEMA_N[x.tema])+'</span> ':'')+(c?'<button class="local" type="button" data-cid="'+esc(c)+'">'+esc(nomeCidade(c))+'</button>':'<span class="local est">Estadual</span>')+(x.ex?'<span class="tag">Exemplo</span>':'')+'</small>'
++'<small>'+fdata(x.d)+' '+(TEMA_N[x.tema]?'<span class="chip t-'+esc(x.tema)+'">'+esc(TEMA_N[x.tema])+'</span> ':'')+(c?'<button class="local" type="button" data-cid="'+esc(c)+'">'+esc(nomeCidade(c))+'</button>':(x.nac?'<span class="local est">Nacional</span>':'<span class="local est">Estadual</span>'))+(x.ex?'<span class="tag">Exemplo</span>':'')+'</small>'
 +'<h3>'+(lk?'<a href="'+lk+'">'+esc(x.t)+'</a>':esc(x.t))+'</h3>'+(x.sub?'<p>'+esc(x.sub)+'</p>':paras(x.r))
 +(lk?'<p class="ui"><a class="btn" href="'+lk+'">Ler a notícia completa</a></p>':'')
 +(x.f&&String(x.f).indexOf("https://")===0?'<p class="ui"><a href="'+esc(x.f)+'" target="_blank" rel="noopener">Ler a matéria original</a></p>':'')+(lk?'':'<div class="coment" data-ck="'+esc(chaveNoticia(x))+'"></div>')+'</article>'}
@@ -205,7 +206,7 @@ return '<p class="comp ui" role="group" aria-label="Compartilhar esta notícia">
 function noticiaPagina(id){var x=NOT.filter(function(n){return n.id===id})[0];if(!x){noticias("");return}
 document.title=x.t+" | Pinhão-Vermelho";var c=cidadeValida(x);
 var h='<p class="ui"><a href="#noticias">← Todas as notícias</a></p>'+capaImg(x.c,"capa",x.t)
-+'<p class="ui mut">'+fdata(x.d)+' · '+(c?'<a href="#noticias-'+esc(c)+'">'+esc(nomeCidade(c))+'</a>':'Estadual')+(TEMA_N[x.tema]?' <span class="chip t-'+esc(x.tema)+'">'+esc(TEMA_N[x.tema])+'</span>':'')+'</p>'
++'<p class="ui mut">'+fdata(x.d)+' · '+(c?'<a href="#noticias-'+esc(c)+'">'+esc(nomeCidade(c))+'</a>':x.nac?'<a href="#noticias-brasil">Nacional</a>':'Estadual')+(TEMA_N[x.tema]?' <span class="chip t-'+esc(x.tema)+'">'+esc(TEMA_N[x.tema])+'</span>':'')+'</p>'
 +'<h1>'+esc(x.t)+'</h1>'+(x.sub?'<p class="lead"><em>'+esc(x.sub)+'</em></p>':'')+barraCompartilhar(x)
 +(x.co.length?x.co.map(function(p){return'<p>'+esc(p)+'</p>'}).join(''):paras(x.r))
 +(x.pq?'<div class="aviso pqi"><p><b>Por que importa.</b> '+esc(x.pq)+'</p></div>':'')
@@ -219,41 +220,42 @@ app.innerHTML=h;
 app.querySelectorAll("[data-copia]").forEach(function(b){b.onclick=function(){var m=b.parentNode.querySelector("span");try{navigator.clipboard.writeText(b.getAttribute("data-copia")).then(function(){m.textContent=" Link copiado."},function(){m.textContent=" Não deu para copiar."})}catch(e){m.textContent=" Não deu para copiar."}}});
 app.querySelectorAll(".enq").forEach(function(e){if(typeof iniciarEnquete==="function")iniciarEnquete(e)})}
 function mande(sl){var el=document.getElementById("mande");if(!el)return;var n=zapNum();if(!n){el.innerHTML="";return}
-var onde=sl?nomeCidade(sl):"o Espírito Santo";
+var onde=sl==='brasil'?'o Brasil':sl?nomeCidade(sl):"o Espírito Santo";
 el.innerHTML='<div class="mande">'+D+'<div><b>Viu algo na sua cidade?</b><span>Mande uma informação, denúncia ou foto por WhatsApp'+(sl?' sobre '+esc(onde):'')+'. Não publicamos o seu nome sem a sua autorização.</span><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+n+'?text='+encodeURIComponent("Olá! Tenho uma informação de "+onde+": ")+'">Enviar pelo WhatsApp</a></div></div>'}
 function noticias(slug,alvo){
 var cont={},ord=NOT.slice().sort(function(a,b){return String(b.d).localeCompare(String(a.d))});
 ord.forEach(function(n){var c=cidadeValida(n);if(c)cont[c]=(cont[c]||0)+1});
-if(slug&&!nomeCidade(slug))slug="";
+if(slug&&slug!=="brasil"&&!nomeCidade(slug))slug="";
 var h='<h1>Notícias</h1><p class="mut">O Espírito Santo, cidade por cidade. Toque numa cidade do mapa para ver só as notícias dela, ou leia tudo o que acontece no estado.</p>'
 +'<div class="aviso" id="nt-sobre"><p><b>Para que serve esta página.</b> Reunir as principais e mais relevantes notícias para o povo trabalhador. Sempre indicamos a fonte original, com link, para você ler a reportagem completa. E estamos abertos ao diálogo com o público: comente nas notícias ou <a href="#pauta">mande uma pauta</a>.</p>'
 +'<p><b>Atenção.</b> O site usa inteligência artificial (IA) em diversos serviços, inclusive para buscar e resumir notícias. Por isso estamos sujeitos a erros. Se encontrar algum, avise pelos comentários ou pela pauta, e confira sempre a fonte original.</p></div>'+redesLinha("Acompanhe também nas redes:");
 if(MAPA){
-var op='<option value="">Todo o estado ('+NOT.length+')</option>';
+var op='<option value="">Todas as notícias ('+NOT.length+')</option><option value="brasil">Notícias nacionais ('+NOT.filter(function(n){return n.nac}).length+')</option>';
 MAPA.cidades.forEach(function(c){op+='<option value="'+c.slug+'">'+esc(c.nome)+(cont[c.slug]?' ('+cont[c.slug]+')':'')+'</option>'});
-h+='<div id="mapa"></div><div class="mapa-barra"><label for="cid-sel" class="ui">Cidade</label><select id="cid-sel">'+op+'</select></div>'
+h+='<div class="mapas"><div id="mapa"></div><button type="button" class="br" id="mapa-br" aria-label="Ver só as notícias nacionais">'+BR_SVG+'<span>Notícias Nacionais</span></button></div><div class="mapa-barra"><label for="cid-sel" class="ui">Cidade</label><select id="cid-sel">'+op+'</select></div>'
 +'<div class="legenda ui"><span><i class="sw tem"></i>Tem notícia</span><span><i class="sw sel"></i>Cidade escolhida</span><span class="mut">Dois dedos ou + e − para aproximar</span></div>'}
 h+='<div id="mande"></div>';
 h+='<div id="nt-lista"></div>';
 app.innerHTML=h;
 var lista=document.getElementById("nt-lista"),selEl=document.getElementById("cid-sel"),mapa=null;
 function mostra(sl,rolar){
-var itens=sl?ord.filter(function(n){return cidadeValida(n)===sl}):ord;
-var nome=nomeCidade(sl),t='<div class="nt-cab"><h2>'+(sl?esc(nome):'Todo o estado')+'</h2><span class="mut">'+itens.length+(itens.length===1?' notícia':' notícias')+'</span>'+(sl?'<button class="btn alt" type="button" id="nt-todo">Ver todo o estado</button>':'')+'</div>';
+var itens=sl==='brasil'?ord.filter(function(n){return n.nac}):sl?ord.filter(function(n){return cidadeValida(n)===sl}):ord;
+var nome=sl==='brasil'?'Notícias nacionais':nomeCidade(sl),t='<div class="nt-cab"><h2>'+(sl?esc(nome):'Todas as notícias')+'</h2><span class="mut">'+itens.length+(itens.length===1?' notícia':' notícias')+'</span>'+(sl?'<button class="btn alt" type="button" id="nt-todo">Ver todas as notícias</button>':'')+'</div>';
 if(!NOT.length)t+='<div class="plan">'+D+'<span>Ainda não há notícias publicadas.</span></div>';
-else if(!itens.length)t+='<div class="plan">'+D+'<span>Ainda não há notícias de '+esc(nome)+'. Escolha outra cidade ou veja as do estado todo.</span></div>';
+else if(!itens.length)t+='<div class="plan">'+D+'<span>Ainda não há notícias de '+esc(nome)+'. Escolha outra cidade ou veja todas.</span></div>';
 itens.forEach(function(x){t+=cartaoNoticia(x)});
 lista.innerHTML=t;
 var b=document.getElementById("nt-todo");if(b)b.onclick=function(){escolhe("",true)};
 if(rolar)lista.scrollIntoView({block:"start"})}
 function escolhe(sl,moverMapa,rolar){
-if(mapa){if(sl)mapa.selecionar(sl,moverMapa);else mapa.mostrarTudo()}
+if(mapa){if(sl&&sl!=="brasil")mapa.selecionar(sl,moverMapa);else mapa.mostrarTudo()}
+var bb=document.getElementById("mapa-br");if(bb)bb.classList.toggle("on",sl==="brasil");
 if(selEl)selEl.value=sl||"";
 try{history.replaceState(null,"",sl?"#noticias-"+sl:"#noticias")}catch(e){}
-document.title=(sl?"Notícias de "+nomeCidade(sl):"Notícias")+" | Pinhão-Vermelho";
+document.title=(sl==="brasil"?"Notícias nacionais":sl?"Notícias de "+nomeCidade(sl):"Notícias")+" | Pinhão-Vermelho";
 mostra(sl,rolar);mande(sl)}
 if(MAPA){mapa=criarMapa(document.getElementById("mapa"),MAPA,{contagem:cont,aoEscolher:function(sl){escolhe(sl,false)}});
-selEl.onchange=function(){escolhe(selEl.value,true)}}
+selEl.onchange=function(){escolhe(selEl.value,true)};var bbr=document.getElementById("mapa-br");if(bbr)bbr.onclick=function(){escolhe("brasil",false,true)}}
 lista.addEventListener("click",function(e){var b=e.target.closest(".local[data-cid]");if(b){escolhe(b.getAttribute("data-cid"),true);document.getElementById("mapa").scrollIntoView({block:"start"})}});
 escolhe(slug,true);
 if(alvo!=null&&alvo!==""){var e=document.getElementById("n"+alvo);if(e){e.classList.add("alvo");e.scrollIntoView()}}}

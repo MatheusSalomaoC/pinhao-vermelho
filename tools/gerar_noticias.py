@@ -29,7 +29,7 @@ def capa(n):
         d.polygon([(x, 630), (x + 45, 630), (x + 675, 0), (x + 630, 0)], fill=claro)
     d.rectangle([0, 0, 1200, 18], fill=fg); d.rectangle([0, 612, 1200, 630], fill=fg)
     d.text((70, 80), nome.upper(), font=ImageFont.truetype(FS, 34), fill=fg)
-    cid = n.get("cidade") or "Espírito Santo"
+    cid = n.get("cidade") or ("Brasil" if n.get("abrangencia") == "nacional" else "Espírito Santo")
     tam = 190
     while tam > 70 and ImageFont.truetype(FP, tam).getlength(cid) > 1060: tam -= 6
     d.text((70, 200), cid, font=ImageFont.truetype(FP, tam), fill=fg)

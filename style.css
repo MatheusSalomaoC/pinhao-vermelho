@@ -295,3 +295,6 @@ article.news .capa,main .capa{max-width:100%;height:auto;border-radius:8px}
 .chip{display:inline-block;font:600 .72rem/1 system-ui,sans-serif;padding:3px 7px;border-radius:10px;border:1px solid var(--line);color:var(--fg);vertical-align:middle}.chip.t-trabalho{border-color:#8f1024}.chip.t-lutas{border-color:#5a1f82}.chip.t-servicos{border-color:#c9a000}.chip.t-poder{border-color:#2b0a14}
 @media (max-width:440px){nav a{font-size:15px;padding:8px 3px;letter-spacing:0}nav a.lupa{flex-basis:30px}nav a.lupa svg{width:19px;height:19px}}
 @media (max-width:350px){nav a{font-size:13.5px}}
+.mapas{display:flex;gap:10px;align-items:flex-start}.mapas #mapa{flex:1;min-width:0}
+.br{flex:0 0 78px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:2px solid var(--pur);border-radius:10px;background:var(--card);color:var(--pur);font:600 .72rem/1.15 system-ui,sans-serif;text-align:center;cursor:pointer}
+.br.on{background:var(--pur);color:#fff}.br:focus-visible{outline:3px solid var(--acc);outline-offset:2px}

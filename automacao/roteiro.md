@@ -100,3 +100,11 @@ Cada notícia publicada tem página própria. Campos de cada item:
 Depois de editar o arquivo rode `python3 tools/gerar_noticias.py` (cria capas em assets/noticias/, páginas em n/ e o sitemap.xml) e inclua tudo no commit. Se faltar a biblioteca Pillow e o script falhar, publique mesmo assim e avise no e-mail que as capas não foram geradas.
 A enquete e os comentários aparecem sozinhos na página de cada notícia; não precisa fazer nada.
 - Campo opcional `capa`: caminho de uma foto enviada pelo editor (ex.: `assets/noticias/fotos/<id>.jpg`). Com foto, a capa aparece grande na notícia. Sem foto, o site mostra só uma etiqueta pequena do tema (minimalista). Nunca use foto de terceiros por conta própria.
+
+## Notícias nacionais (a partir de 09/12/2026)
+
+- Além das 15 do ES, inclua de 1 a 2 notícias NACIONAIS por dia, de grande impacto para todo o Brasil e especialmente para quem trabalha (trabalho e salário, direitos, preços e custo de vida, previdência, impostos, saúde e educação públicas, lutas e greves, poder e dinheiro público).
+- Marque no item de `content/noticias.json` o campo `"abrangencia": "nacional"` e deixe `cidade` vazio. Elas aparecem ao clicar no mapa do Brasil ("Notícias Nacionais") e na lista geral.
+- Sempre que fizer sentido e a fonte permitir, explique no `corpo` ou no `por_que` como o assunto atinge o Espírito Santo (ex.: quantos capixabas recebem o benefício, qual categoria do estado é afetada). Não invente número estadual: se a fonte não traz, diga só o que for verificável, sem chutar.
+- Mesmo tom das demais: crítica e defesa da classe trabalhadora, só a partir dos fatos, fonte com link, palavras próprias, janela de 36 horas, conferir o alcance dos números (país x ES).
+- Use fontes nacionais confiáveis (Agência Brasil, Agência Senado, Agência Câmara, g1, Folha, Brasil de Fato, Valor, sites oficiais, DIEESE) e confirme na própria página da fonte.
