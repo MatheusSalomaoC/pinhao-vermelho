@@ -287,3 +287,5 @@ footer a.rede{color:#fff}:root[data-theme="escuro"] footer a.rede{color:#1b0a25}
 #nt-sobre p{margin:.4em 0}
 .redes-ln a.rede,.redes-l a.rede,#app a.rede,main a.rede{color:#fff}
 :root[data-theme="escuro"] .redes-ln a.rede,:root[data-theme="escuro"] .redes-l a.rede,:root[data-theme="escuro"] #app a.rede,:root[data-theme="escuro"] main a.rede{color:#1b0a25}
+
+.conc{border:1px solid var(--bd,#ccc);border-radius:10px;padding:4px 16px 8px;margin:14px 0}.conc h2{margin:.6em 0 .2em}

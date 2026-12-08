@@ -1,6 +1,6 @@
 /* Pinhão-Vermelho: lê os arquivos de content/ e monta as telas. */
 var TRILHA=null,PAG={};
-var COLS=[],CBY={},FORM={},TEXTS={},TBY={},PAUTAS={},GL=[],NOT=[],REP=[],RBY={},MAPA=null,CFG={pix:"",titular:""};
+var CONC=[],COLS=[],CBY={},FORM={},TEXTS={},TBY={},PAUTAS={},GL=[],NOT=[],REP=[],RBY={},MAPA=null,CFG={pix:"",titular:""};
 var NOVO_DIAS={noticia:2,formacao:30,reportagem:7};
 var D='<svg class="dg" viewBox="0 0 48 48" aria-hidden="true"><use href="#adaga"/></svg>';
 var tip=document.getElementById("tip"),app=document.getElementById("app");
@@ -80,8 +80,8 @@ function shareUrl(id){return new URL("p/"+id+".html",document.baseURI).href}
 
 /* ---------- carregar conteúdo ---------- */
 function carregar(){
-return Promise.all([J("content/colunas.json"),J("content/pautas.json"),J("content/glossario.json"),J("content/noticias.json"),J("content/config.json"),J("content/textos/indice.json"),J("content/reportagens/indice.json").catch(function(){return[]}),J("content/mapa-es.json").catch(function(){return null}),J("content/formacao.json").catch(function(){return{}}),J("content/trilha.json").catch(function(){return null}),J("content/paginas.json").catch(function(){return{}})]).then(function(r){
-FORM=r[8]||{};TRILHA=r[9]&&r[9].textos?r[9]:null;PAG=r[10]||{};
+return Promise.all([J("content/colunas.json"),J("content/pautas.json"),J("content/glossario.json"),J("content/noticias.json"),J("content/config.json"),J("content/textos/indice.json"),J("content/reportagens/indice.json").catch(function(){return[]}),J("content/mapa-es.json").catch(function(){return null}),J("content/formacao.json").catch(function(){return{}}),J("content/trilha.json").catch(function(){return null}),J("content/paginas.json").catch(function(){return{}}),J("content/concursos.json").catch(function(){return[]})]).then(function(r){
+FORM=r[8]||{};TRILHA=r[9]&&r[9].textos?r[9]:null;PAG=r[10]||{};CONC=r[11]||[];
 MAPA=r[7];
 COLS=r[0].map(function(c){var o={s:c.slug,t:c.titulo,d:c.descricao};CBY[c.slug]=o;return o});PAUTAS=r[1];GL=r[2];CFG=r[4];
 NOT=r[3].map(function(n,i){return{i:i,d:n.data,t:n.titulo,r:n.resumo,f:n.fonte,ex:n.exemplo,c:n.capa,cid:n.cidade?slugify(n.cidade):""}});
@@ -139,6 +139,7 @@ function home(){
 app.innerHTML='<div class="hero">'+D+'<h1>Pinhão-Vermelho</h1><blockquote class="lema">“A emancipação dos trabalhadores será obra dos próprios trabalhadores.”<cite>Marx</cite></blockquote></div>'
 +buscaHTML()+'<div id="portas"><div class="sep">'+D+'</div><div class="grid">'+homeExtras()
 +'<a class="door" href="#noticias">'+D+'<div><b>Notícias</b><span>O que acontece no Espírito Santo, cidade por cidade, do ponto de vista de quem trabalha.</span></div></a>'
++'<a class="door" href="#concursos">'+D+'<div><b>Concursos no ES</b><span>Concursos e seleções abertas no estado, com prazo, salário e link do edital.</span></div></a>'
 +'<a class="door" href="#formacao">'+D+'<div><b>Formação</b><span>'+(CFG.formacao_em_breve?'Textos curtos de formação marxista, em '+COLS.length+' colunas. Em breve.':'Textos curtos de formação marxista, em '+COLS.length+' colunas. '+nTexts()+' no ar, mais a cada semana.')+'</span></div></a>'
 +'<a class="door" href="#reportagens">'+D+'<div><b>Reportagens</b><span>Matérias aprofundadas sobre o estado: quem decide, quem paga a conta e quem resiste.</span></div></a>'
 +'<a class="door" href="#apoie">'+D+'<div><b>Apoie o site</b><span>Contribua por Pix ou com apoio mensal e ajude a produzir mais conteúdo.</span></div></a>'+(sbCfg()?'<a class="door" href="#avisos">'+D+'<div><b>Receba avisos</b><span>Textos novos e reportagens no seu e-mail. Você escolhe e pode sair quando quiser.</span></div></a><a class="door" href="#pauta">'+D+'<div><b>Envie uma pauta</b><span>Viu algo na sua cidade que precisa ser apurado? Conte para a gente.</span></div></a>':'')+(zapCanal()?'<a class="door" target="_blank" rel="noopener" href="'+esc(zapCanal())+'">'+D+'<div><b>Receba no WhatsApp</b><span>Acompanhe os textos novos pelo canal do Pinhão-Vermelho.</span></div></a>':'')+'</div>'+redesBloco()+'<div id="instalar" class="instalar" hidden></div></div>';
@@ -268,6 +269,25 @@ app.innerHTML=h;
 app.querySelectorAll("[data-v]").forEach(function(b){b.onclick=function(){var m=document.getElementById("valor-msg");if(m)m.textContent="No aplicativo do seu banco, escolha Pix, cole a chave acima e digite R$ "+b.getAttribute("data-v")+"."}});
 var b=document.getElementById("cp");if(b)b.onclick=function(){var m=document.getElementById("cpm");try{navigator.clipboard.writeText(CFG.pix).then(function(){m.textContent=" Chave copiada."},function(){m.textContent=" Não deu para copiar. Toque na chave para selecionar."})}catch(e){m.textContent=" Não deu para copiar. Toque na chave para selecionar."}}}
 
+/* ---------- concursos ---------- */
+function dBR(iso){if(!iso)return"";var p=iso.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function hojeISO(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function concursos(){document.title="Concursos e seleções abertas no ES | Pinhão-Vermelho";var hj=hojeISO();
+var L=CONC.filter(function(c){return !c.inscricao_fim||c.inscricao_fim>=hj});
+function dias(c){return c.inscricao_fim?Math.round((new Date(c.inscricao_fim+"T12:00:00")-new Date(hj+"T12:00:00"))/864e5):999}
+function aberta(c){return !c.inscricao_inicio||c.inscricao_inicio<=hj}
+L.sort(function(a,b){var x=aberta(a)?0:1,y=aberta(b)?0:1;if(x!==y)return x-y;return String(a.inscricao_fim).localeCompare(String(b.inscricao_fim))});
+var at=CONC.reduce(function(m,c){return c.atualizado>m?c.atualizado:m},"");
+var h='<h1>Concursos e seleções abertas no ES</h1><p>Vagas públicas no Espírito Santo, com prazo, salário e link da fonte. Concurso é caminho de trabalho com estabilidade e direitos, e muita gente perde o prazo por falta de informação.</p>'
++'<div class="aviso"><p><b>Atenção:</b> o site usa inteligência artificial (IA) para reunir estas informações e pode errar. Confira sempre datas, taxas e requisitos no edital oficial antes de se inscrever.</p>'+(at?'<p>Última atualização: '+dBR(at)+'.</p>':'')+'</div>';
+if(!L.length)h+='<p class="mut">Nenhuma inscrição aberta ou prevista no momento. Volte em breve.</p>';
+L.forEach(function(c){var d=dias(c),sel=aberta(c)?(d===0?"Último dia de inscrição":d<=3?"Encerra em "+d+(d===1?" dia":" dias"):"Inscrições abertas"):"Abre em "+dBR(c.inscricao_inicio);
+var per=c.inscricao_inicio&&c.inscricao_fim?dBR(c.inscricao_inicio)+" a "+dBR(c.inscricao_fim):c.inscricao_fim?"Até "+dBR(c.inscricao_fim):"";
+h+='<article class="conc"><h2>'+esc(c.orgao)+'</h2><p class="ui"><b>'+esc(sel)+'</b> · '+esc(c.tipo)+(c.cidade?' · '+esc(c.cidade):'')+'</p><ul class="mk">'
++[["Vagas",c.vagas],["Cargos",c.cargos],["Salário",c.salario],["Inscrição",per],["Como se inscrever",c.inscricao_forma],["Taxa",c.taxa],["Banca",c.banca],["Prova",c.prova]].filter(function(x){return x[1]}).map(function(x){return'<li>'+D+'<span><b>'+x[0]+':</b> '+esc(x[1])+'</span></li>'}).join("")+'</ul>'
++'<p class="ui">'+(c.edital?'<a target="_blank" rel="noopener" href="'+esc(c.edital)+'">Edital oficial</a> · ':'')+'<a target="_blank" rel="noopener" href="'+esc(c.fonte)+'">Fonte: '+esc(c.fonte_nome||"link")+'</a></p></article>'});
+h+='<p><a href="#pauta">Viu um concurso que não está aqui? Mande para a gente.</a></p>';app.innerHTML=h}
+
 /* ---------- rotas ---------- */
 function route(){var h=location.hash.slice(1)||"inicio",s="";repAtual=null;tip.style.display="none";pararVoz();sairFoco();document.title="Pinhão-Vermelho";
 if(h==="formacao"){formacao();s="formacao"}
@@ -278,6 +298,7 @@ else if(h.indexOf("noticias-")===0){noticias(h.slice(9));s="noticias"}
 else if(h.indexOf("noticia-")===0){noticias("",h.slice(8));s="noticias"}
 else if(h==="reportagens"){reportagens();s="reportagens"}
 else if(h.indexOf("reportagem-")===0){reportagem(h.slice(11));s="reportagens"}
+else if(h==="concursos"){concursos();s="concursos"}
 else if(h==="apoie"){apoie();s="apoie"}
 else if(h==="busca"){paginaBusca();s="busca"}
 else if(h==="comece"){comece();s="formacao"}
