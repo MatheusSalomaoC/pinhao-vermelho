@@ -52,7 +52,7 @@ try{
 var xs=new XMLSerializer(),defs=document.querySelector("body > svg defs"),g=document.getElementById("adaga");
 var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'+xs.serializeToString(defs)+xs.serializeToString(g)+'</svg>';
 var img=new Image(),carregou=new Promise(function(ok,no){img.onload=ok;img.onerror=no;img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
-var fonte=document.fonts&&document.fonts.load?document.fonts.load('64px "Pirata One"'):Promise.resolve();
+var fonte=document.fonts&&document.fonts.load?document.fonts.load('700 64px Oswald'):Promise.resolve();
 Promise.all([fonte,carregou]).then(function(){
 var W=1080,c=document.createElement("canvas");c.width=W;c.height=W;var x=c.getContext("2d");
 x.fillStyle="#f5c400";x.fillRect(0,0,W,W);x.strokeStyle="#5a1f82";x.lineWidth=20;x.strokeRect(10,10,W-20,W-20);
@@ -64,7 +64,7 @@ var h=ls.length*tam*1.32,y=290+(520-h)/2+tam;
 ls.forEach(function(l,k){x.fillText(l,W/2,y+k*tam*1.32)});
 x.font="30px Georgia, serif";x.fillStyle="#5a1f82";
 var tl=quebra(x,t.t,W-200).slice(0,2);tl.forEach(function(l,k){x.fillText(l,W/2,850+k*38)});
-x.font='72px "Pirata One", Georgia, serif';x.fillStyle="#8f1024";x.fillText("Pinhão-Vermelho",W/2,970);
+x.font='700 72px Oswald, Arial, sans-serif';x.fillStyle="#8f1024";x.fillText("Pinhão-Vermelho",W/2,970);
 x.font="26px Georgia, serif";x.fillStyle="#2b0a14";x.fillText(new URL(document.baseURI).host,W/2,1020);
 c.toBlob(function(b){var url=URL.createObjectURL(b),box=document.getElementById("cartao-prev");if(!box)return;
 box.innerHTML='<img class="cartao-img" alt="Cartão com a frase do texto" src="'+url+'"><p><button class="btn" type="button" id="cartao-env">Compartilhar ou baixar</button></p>';

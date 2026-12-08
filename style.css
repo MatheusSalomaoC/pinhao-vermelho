@@ -1,6 +1,7 @@
+@font-face{font-family:"Oswald";src:url("assets/fonts/Oswald-Variable.ttf") format("truetype");font-weight:200 700;font-style:normal;font-display:swap}
 @font-face{font-family:"Pirata One";src:url("assets/fonts/PirataOne-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 
-:root{--fd:"Pirata One",Georgia,"Times New Roman",serif;--fs:100%;
+:root{--fd:"Oswald","Arial Narrow",Arial,sans-serif;--fs:100%;
 --bg:#fff3bd;--fg:#2b0a14;--mut:#6e4a55;--card:#fffbe6;--line:#e3cc72;--acc:#9b1228;--accfg:#fff;--soft:#f6d3da;--yel:#f5c400;--pur:#5a1f82;--ok:#1a8d4f;--hbrand:#8f1024;--hfg:#3a0a16;--novofg:#8f1024;--m-mar:#e9f0f2;--m-fill:#fffbe6;--m-line:#c7a64a;--m-tem:#f2b4bf;--m-hover:#f9e08a;--m-sel:#f5c400;--m-txt:#4a2a33;--m-txt-tem:#8f1024;--m-halo:#fffbe6;color-scheme:light}
 :root[data-theme="escuro"]{--bg:#1b0a25;--fg:#f7edf1;--mut:#bfa5bb;--card:#2a1237;--line:#4b2b5c;--acc:#ff6b80;--accfg:#1b0a25;--soft:#4a1a2f;--pur:#d2a6ff;--m-mar:#120619;--m-fill:#2a1237;--m-line:#6b4a7c;--m-tem:#6e1f3a;--m-hover:#4b2b5c;--m-sel:#b38a00;--m-txt:#e6d6ea;--m-txt-tem:#ffb3bf;--m-halo:#1b0a25;color-scheme:dark}
 :root[data-theme="pb"]{--bg:#fff;--fg:#000;--mut:#444;--card:#fff;--line:#8a8a8a;--acc:#000;--accfg:#fff;--soft:#e4e4e4;--yel:#d8d8d8;--pur:#000;--ok:#000;--hbrand:#000;--hfg:#000;--novofg:#000;--m-mar:#f2f2f2;--m-fill:#fff;--m-line:#777;--m-tem:#bdbdbd;--m-hover:#e0e0e0;--m-sel:#000;--m-txt:#000;--m-txt-tem:#000;--m-halo:#fff;color-scheme:light}
@@ -318,3 +319,18 @@ article.news .capa,main .capa{max-width:100%;height:auto;border-radius:8px}
 #portas .door b{font-size:1.7rem;margin-bottom:4px}
 #portas .door.tri,#portas .door.cont{background:none}
 footer .redes-ln a.rede{color:#fff!important}:root[data-theme="escuro"] footer .redes-ln a.rede{color:#1b0a25!important}
+
+/* ---- tipografia de títulos: sem serifa condensada (cartaz) ---- */
+h1,h2,h3,.brand,.door b,.col b,.redes b{font-family:var(--fd)}
+h1,h2{font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1.08}
+h3{font-weight:600;letter-spacing:0;line-height:1.2}
+.brand{font-weight:700;font-size:23px;text-transform:uppercase;letter-spacing:.03em;-webkit-text-stroke:0}
+.door b,.col b,.redes b{font-weight:600;font-size:1.3rem;letter-spacing:.01em}
+#portas .door b{font-size:1.35rem;text-transform:uppercase}
+nav a{font-family:var(--fd);font-weight:500;font-size:16px;text-transform:uppercase;letter-spacing:.03em}
+.hero-foto h1{font-size:clamp(2.4rem,11vw,4.2rem);font-weight:700}
+.hero-foto .lema{font-family:Georgia,serif}
+@media (max-width:440px){nav a{font-size:13.5px;padding:8px 2px;letter-spacing:.01em}}
+@media (max-width:350px){nav a{font-size:12px}}
+h1{text-transform:none}.hero-foto h1{text-transform:uppercase}
+@media (max-width:440px){.brand{font-size:19px;gap:4px}nav a{font-size:12.5px;padding:8px 1px;letter-spacing:0}}
