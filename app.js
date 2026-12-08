@@ -136,8 +136,8 @@ app.innerHTML=h}
 function pagina(slug){var p=PAG[slug];if(!p)return home();document.title=p.titulo+" | Pinhão-Vermelho";
 app.innerHTML='<h1>'+esc(p.titulo)+'</h1>'+paras(p.corpo)+'<div class="sep">'+D+'</div><p><a class="btn" href="#apoie">Apoie o site</a></p>'+redesBloco()}
 function home(){
-app.innerHTML='<div class="hero">'+D+'<h1>Pinhão-Vermelho</h1><blockquote class="lema">“A emancipação dos trabalhadores será obra dos próprios trabalhadores.”<cite>Marx</cite></blockquote></div>'
-+buscaHTML()+'<div id="portas"><div class="sep">'+D+'</div><div class="grid">'+homeExtras()
+app.innerHTML='<section class="hero hero-foto" aria-label="Pinhão-Vermelho"><div class="hero-in"><h1>Pinhão-Vermelho</h1><p class="hero-sub">Notícias e formação do Espírito Santo, do ponto de vista de quem trabalha.</p><p class="hero-cta"><a class="hbtn" href="#noticias">Ler as notícias</a><a class="hbtn vazio" href="#formacao">Formação</a></p><blockquote class="lema">“A emancipação dos trabalhadores será obra dos próprios trabalhadores.”<cite>Marx</cite></blockquote></div></section>'
++'<div class="busca-home">'+buscaHTML()+'</div><div id="portas"><div class="grid">'+homeExtras()
 +'<a class="door" href="#noticias">'+D+'<div><b>Notícias</b><span>O que acontece no Espírito Santo, cidade por cidade, do ponto de vista de quem trabalha.</span></div></a>'
 +'<a class="door" href="#concursos">'+D+'<div><b>Concursos no ES</b><span>Concursos e seleções abertas no estado, com prazo, salário e link do edital.</span></div></a>'
 +'<a class="door" href="#formacao">'+D+'<div><b>Formação</b><span>'+(CFG.formacao_em_breve?'Textos curtos de formação marxista, em '+COLS.length+' colunas. Em breve.':'Textos curtos de formação marxista, em '+COLS.length+' colunas. '+nTexts()+' no ar, mais a cada semana.')+'</span></div></a>'

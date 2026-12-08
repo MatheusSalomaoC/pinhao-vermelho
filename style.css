@@ -298,3 +298,23 @@ article.news .capa,main .capa{max-width:100%;height:auto;border-radius:8px}
 .mapas{display:flex;gap:10px;align-items:flex-start}.mapas #mapa{flex:1;min-width:0}
 .br{flex:0 0 78px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:2px solid var(--pur);border-radius:10px;background:var(--card);color:var(--pur);font:600 .72rem/1.15 system-ui,sans-serif;text-align:center;cursor:pointer}
 .br.on{background:var(--pur);color:#fff}.br:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* ---- página inicial limpa (estilo vitrine) ---- */
+.hero.hero-foto{position:relative;margin:-6px calc(50% - 50vw) 0;padding:0;min-height:min(78vh,620px);display:flex;align-items:flex-end;text-align:left;color:#fff;background:#1b2a3a url(assets/home-hero.jpg) center 40%/cover no-repeat}
+.hero-foto::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,20,.15) 0%,rgba(20,10,20,.2) 35%,rgba(20,10,20,.72) 100%)}
+.hero-in{position:relative;width:100%;max-width:720px;margin:0 auto;padding:0 20px 34px}
+.hero-foto h1{font-size:clamp(2.8rem,12vw,4.6rem);line-height:1;margin:0 0 .15em;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.hero-sub{font:400 1.1rem/1.45 system-ui,sans-serif;margin:0 0 20px;max-width:30ch;color:#fff}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
+.hbtn{display:inline-block;padding:12px 22px;border-radius:2px;background:#fff;color:#1b0a25;text-decoration:none;font:600 .9rem/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.hbtn.vazio{background:transparent;color:#fff;border:1px solid #fff}
+.hero-foto .lema{margin:0;border:0;padding:0;font-size:.95rem;color:#fff;opacity:.9;max-width:44ch;background:none}
+.hero-foto .lema cite{color:#fff}
+.busca-home{margin:26px 0 8px}
+#portas .grid{display:block;margin-top:8px}
+#portas .door,#portas .col{display:block;position:relative;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:20px 34px 20px 0}
+#portas .door::after{content:"→";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:1.3rem;color:var(--mut)}
+#portas .door .dg{display:none}
+#portas .door b{font-size:1.7rem;margin-bottom:4px}
+#portas .door.tri,#portas .door.cont{background:none}
+footer .redes-ln a.rede{color:#fff!important}:root[data-theme="escuro"] footer .redes-ln a.rede{color:#1b0a25!important}
