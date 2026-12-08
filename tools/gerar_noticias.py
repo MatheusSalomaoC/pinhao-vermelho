@@ -39,10 +39,11 @@ def capa(n):
 
 mapa = J("content/mapa-es.json") if os.path.exists(os.path.join(R, "content/mapa-es.json")) else {"cidades": []}
 for n in N:
-    capa(n)
+    foto = n.get('capa') and os.path.exists(os.path.join(R, n['capa']))
+    if not foto: capa(n)
     e = lambda s: html.escape(s or "", quote=True)
     url = base + "n/" + n["id"] + ".html"; dest = base + "#noticia/" + n["id"]
-    img = base + "assets/noticias/" + n["id"] + ".png"
+    img = base + (n["capa"] if foto else "assets/noticias/" + n["id"] + ".png")
     corpo = "".join("<p>%s</p>" % e(p) for p in n["corpo"])
     ld = json.dumps({"@context": "https://schema.org", "@type": "NewsArticle", "headline": n["titulo"], "datePublished": n["data"],
                      "image": [img], "description": n["subtitulo"], "mainEntityOfPage": url,

@@ -99,3 +99,4 @@ Cada notícia publicada tem página própria. Campos de cada item:
 - `titulo`, `subtitulo` (1 frase que resume o fato), `corpo` (lista de 3 a 6 parágrafos, o texto completo, com palavras próprias, sem copiar a fonte), `por_que` (1 ou 2 frases, sustentadas pelos fatos), `fonte` (link), `fonte_nome`.
 Depois de editar o arquivo rode `python3 tools/gerar_noticias.py` (cria capas em assets/noticias/, páginas em n/ e o sitemap.xml) e inclua tudo no commit. Se faltar a biblioteca Pillow e o script falhar, publique mesmo assim e avise no e-mail que as capas não foram geradas.
 A enquete e os comentários aparecem sozinhos na página de cada notícia; não precisa fazer nada.
+- Campo opcional `capa`: caminho de uma foto enviada pelo editor (ex.: `assets/noticias/fotos/<id>.jpg`). Com foto, a capa aparece grande na notícia. Sem foto, o site mostra só uma etiqueta pequena do tema (minimalista). Nunca use foto de terceiros por conta própria.

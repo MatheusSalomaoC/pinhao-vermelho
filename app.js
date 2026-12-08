@@ -84,7 +84,7 @@ return Promise.all([J("content/colunas.json"),J("content/pautas.json"),J("conten
 FORM=r[8]||{};TRILHA=r[9]&&r[9].textos?r[9]:null;PAG=r[10]||{};CONC=r[11]||[];
 MAPA=r[7];
 COLS=r[0].map(function(c){var o={s:c.slug,t:c.titulo,d:c.descricao};CBY[c.slug]=o;return o});PAUTAS=r[1];GL=r[2];CFG=r[4];
-NOT=r[3].map(function(n,i){var co=n.corpo||[];return{i:i,id:n.id||"",d:n.data,t:n.titulo,sub:n.subtitulo||"",co:co,pq:n.por_que||"",tema:n.tema||"",fn:n.fonte_nome||"",r:n.subtitulo?[n.subtitulo].concat(co,n.por_que?["Por que importa: "+n.por_que]:[]).join("\n\n"):n.resumo,f:n.fonte,ex:n.exemplo,c:n.id?"assets/noticias/"+n.id+".png":n.capa,cid:n.cidade?slugify(n.cidade):""}});
+NOT=r[3].map(function(n,i){var co=n.corpo||[];return{i:i,id:n.id||"",d:n.data,t:n.titulo,sub:n.subtitulo||"",co:co,pq:n.por_que||"",tema:n.tema||"",fn:n.fonte_nome||"",r:n.subtitulo?[n.subtitulo].concat(co,n.por_que?["Por que importa: "+n.por_que]:[]).join("\n\n"):n.resumo,f:n.fonte,ex:n.exemplo,c:n.capa||"",cid:n.cidade?slugify(n.cidade):""}});
 var pr=Promise.all(r[6].map(function(f){return J("content/reportagens/"+f).then(function(o){var id=f.replace(/\.json$/,"");var x={id:id,t:o.titulo,lf:o.linha_fina,d:o.data,c:o.capa,au:o.autor,cid:o.cidade,b:o.corpo,ex:o.exemplo};RBY[id]=x;return x})})).then(function(a){REP=a.sort(function(x,y){return String(y.d).localeCompare(String(x.d))})});
 return Promise.all(r[5].map(function(f){return J("content/textos/"+f)})).then(function(ts){
 ts.forEach(function(t,k){var id=r[5][k].replace(/\.json$/,""),sl=t.coluna;
@@ -195,7 +195,7 @@ function chaveNoticia(x){if(x.id)return "noticia-"+x.id;return "noticia-"+String
 var TEMA_N={trabalho:"Trabalho e salário",lutas:"Lutas e movimentos",servicos:"Serviços e custo de vida",poder:"Poder e dinheiro público"};
 function cartaoNoticia(x){var c=cidadeValida(x),lk=x.id?'#noticia/'+x.id:'';
 return '<article class="news" id="n'+x.i+'">'+(isNovo(x.d,NOVO_DIAS.noticia)?'<div>'+novo(x.d,true,NOVO_DIAS.noticia)+'</div>':'')+capaImg(x.c,"capa",x.t)
-+'<small>'+fdata(x.d)+' '+(c?'<button class="local" type="button" data-cid="'+esc(c)+'">'+esc(nomeCidade(c))+'</button>':'<span class="local est">Estadual</span>')+(x.ex?'<span class="tag">Exemplo</span>':'')+'</small>'
++'<small>'+fdata(x.d)+' '+(TEMA_N[x.tema]?'<span class="chip t-'+esc(x.tema)+'">'+esc(TEMA_N[x.tema])+'</span> ':'')+(c?'<button class="local" type="button" data-cid="'+esc(c)+'">'+esc(nomeCidade(c))+'</button>':'<span class="local est">Estadual</span>')+(x.ex?'<span class="tag">Exemplo</span>':'')+'</small>'
 +'<h3>'+(lk?'<a href="'+lk+'">'+esc(x.t)+'</a>':esc(x.t))+'</h3>'+(x.sub?'<p>'+esc(x.sub)+'</p>':paras(x.r))
 +(lk?'<p class="ui"><a class="btn" href="'+lk+'">Ler a notícia completa</a></p>':'')
 +(x.f&&String(x.f).indexOf("https://")===0?'<p class="ui"><a href="'+esc(x.f)+'" target="_blank" rel="noopener">Ler a matéria original</a></p>':'')+(lk?'':'<div class="coment" data-ck="'+esc(chaveNoticia(x))+'"></div>')+'</article>'}
@@ -205,7 +205,7 @@ return '<p class="comp ui" role="group" aria-label="Compartilhar esta notícia">
 function noticiaPagina(id){var x=NOT.filter(function(n){return n.id===id})[0];if(!x){noticias("");return}
 document.title=x.t+" | Pinhão-Vermelho";var c=cidadeValida(x);
 var h='<p class="ui"><a href="#noticias">← Todas as notícias</a></p>'+capaImg(x.c,"capa",x.t)
-+'<p class="ui mut">'+fdata(x.d)+' · '+(c?'<a href="#noticias-'+esc(c)+'">'+esc(nomeCidade(c))+'</a>':'Estadual')+(TEMA_N[x.tema]?' · '+esc(TEMA_N[x.tema]):'')+'</p>'
++'<p class="ui mut">'+fdata(x.d)+' · '+(c?'<a href="#noticias-'+esc(c)+'">'+esc(nomeCidade(c))+'</a>':'Estadual')+(TEMA_N[x.tema]?' <span class="chip t-'+esc(x.tema)+'">'+esc(TEMA_N[x.tema])+'</span>':'')+'</p>'
 +'<h1>'+esc(x.t)+'</h1>'+(x.sub?'<p class="lead"><em>'+esc(x.sub)+'</em></p>':'')+barraCompartilhar(x)
 +(x.co.length?x.co.map(function(p){return'<p>'+esc(p)+'</p>'}).join(''):paras(x.r))
 +(x.pq?'<div class="aviso pqi"><p><b>Por que importa.</b> '+esc(x.pq)+'</p></div>':'')
