@@ -81,3 +81,12 @@ Depois do passo 7 (guardar no Supabase), em vez de parar:
 4. Se o push falhar, não insistir: deixar as notícias como `rascunho` e avisar no e-mail.
 5. **E-mail** ao editor (pinhaovermelho@gmail.com), assunto "Pinhão-Vermelho: N notícias publicadas em DD/MM": lista numerada do que foi publicado (cidade, título, link da fonte), lista do que foi descartado e por quê, e uma seção "Atenção" com qualquer dúvida de apuração que ele deva olhar depois. Incluir o texto pronto do canal de WhatsApp.
 6. Se possível, criar o documento "Rascunho de notícias DD/MM/AAAA" no Claude Docs com o corpo completo, como descrito acima; falha aqui não impede a publicação.
+
+## Concursos e seleções abertas no ES (atualização diária)
+
+Todo dia, depois das notícias:
+1. Abra https://concursosnobrasil.com/concursos/es/ e as páginas dos editais novos dos últimos dias. Procure também no site A Gazeta (seção concursos) e nos sites das prefeituras.
+2. Em `content/concursos.json`, acrescente cada concurso ou seleção nova com os campos: id, orgao, cidade, tipo, vagas, cargos, salario, inscricao_inicio e inscricao_fim (AAAA-MM-DD), inscricao_forma, taxa, banca, prova, edital (link oficial, se houver), fonte, fonte_nome, atualizado (data de hoje).
+3. Só escreva o que a fonte diz. Se faltar um dado, deixe o campo vazio. Nunca invente salário, taxa ou data.
+4. Remova do arquivo o que encerrou há mais de 7 dias. A página já esconde sozinha o que passou do prazo.
+5. Inclua no e-mail diário uma linha: quantos concursos entraram e quais saíram.
