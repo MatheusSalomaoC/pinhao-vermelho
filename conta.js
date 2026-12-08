@@ -362,3 +362,20 @@ el.innerHTML=r.map(function(x){return '<div class="lin" id="cr-'+esc(x.id)+'"><b
 el.querySelectorAll("[data-o]").forEach(function(b){b.onclick=function(){b.disabled=true;sb("/rest/v1/rpc/ocultar_comentario",{method:"POST",body:{p_id:b.getAttribute("data-o"),p_oculto:b.getAttribute("data-v")==="1"}}).then(listaComentarios,function(e){b.disabled=false;b.textContent=e.message})}});
 el.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){if(!b.getAttribute("data-c")){b.setAttribute("data-c","1");b.textContent="Confirmar: apagar";return}b.disabled=true;sb("/rest/v1/rpc/apagar_comentario",{method:"POST",body:{p_id:b.getAttribute("data-a")}}).then(listaComentarios,function(e){b.disabled=false;b.textContent=e.message})}})},
 function(e){if(document.body.contains(el))el.textContent=e.message})}
+
+/* ---------- enquete dentro da página da notícia ---------- */
+function iniciarEnquete(el){if(el.getAttribute("data-ok"))return;el.setAttribute("data-ok","1");var id=el.getAttribute("data-id");if(!sbCfg()||!id){el.innerHTML="";return}
+var OP=[["muito","Muito: mexe com a minha vida"],["pouco","Um pouco"],["nada","Quase nada"]];
+function carrega(msg){sb("/rest/v1/rpc/resultado_enquete",{method:"POST",body:{p_id:id}},!SESS).then(function(r){if(document.body.contains(el))desenha(r||{},msg)},function(){if(document.body.contains(el))el.innerHTML=""})}
+function desenha(r,msg){var tot=(r.muito||0)+(r.pouco||0)+(r.nada||0);
+var h='<h2>Enquete</h2><p><b>Esta notícia mexe com a sua vida?</b></p><div class="enq-op">';
+OP.forEach(function(o){var n=r[o[0]]||0,p=tot?Math.round(100*n/tot):0;
+h+='<button class="btn'+(r.meu===o[0]?'':' alt')+'" type="button" data-v="'+o[0]+'" aria-pressed="'+(r.meu===o[0])+'">'+esc(o[1])+'</button><div class="enq-b" aria-hidden="true"><i style="width:'+p+'%"></i></div><p class="ui mut enq-n">'+n+(n===1?' voto':' votos')+' ('+p+'%)</p>'});
+h+='<p class="ui mut" role="status" id="enq-m">'+(msg||(SESS?(r.meu?'Seu voto está registrado. Toque em outra opção para mudar.':'Toque para votar.'):'Para votar, <a href="#entrar" data-volta="1">entre ou crie uma conta</a>. Os resultados são abertos a todos.'))+'</p></div>';
+el.innerHTML=h;
+el.querySelectorAll("[data-volta]").forEach(function(a){a.onclick=function(){try{sessionStorage.setItem("voltar",location.hash||"#inicio")}catch(e){}}});
+el.querySelectorAll("[data-v]").forEach(function(b){b.onclick=function(){if(!SESS){location.hash="#entrar";try{sessionStorage.setItem("voltar",location.hash)}catch(e){}return}
+b.disabled=true;sb("/rest/v1/rpc/votar_noticia",{method:"POST",body:{p_id:id,p_opcao:b.getAttribute("data-v")}}).then(function(){carrega("Voto registrado. Obrigado!")},function(e){b.disabled=false;var m=document.getElementById("enq-m");if(m)m.textContent=e.message})}})}
+carrega()}
+function enqueteVarrer(){app.querySelectorAll(".enq:not([data-ok])").forEach(iniciarEnquete)}
+try{new MutationObserver(enqueteVarrer).observe(app,{childList:true,subtree:true})}catch(e){}

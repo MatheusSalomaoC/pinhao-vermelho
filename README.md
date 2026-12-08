@@ -165,7 +165,7 @@ Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pas
 
 Atualizado em 07/12/2026, 22h40.
 
-**Em andamento (desde 07/12)**
+**Feito em 07/12/2026: coluna Concursos (#concursos), página de cada notícia (#noticia/<id>) com capa, botões de compartilhar e enquete. Em andamento (desde 07/12)**
 - Página própria para cada notícia (capa, subtítulo, corpo, fonte, compartilhar, enquete).
 - Coluna "Concursos e seleções abertas no ES", atualizada pela automação.
 - Resumo da automação: ver o resultado da publicação de 08/12 (se a tarefa conseguiu enviar ao GitHub).

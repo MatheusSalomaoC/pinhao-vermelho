@@ -90,3 +90,12 @@ Todo dia, depois das notícias:
 3. Só escreva o que a fonte diz. Se faltar um dado, deixe o campo vazio. Nunca invente salário, taxa ou data.
 4. Remova do arquivo o que encerrou há mais de 7 dias. A página já esconde sozinha o que passou do prazo.
 5. Inclua no e-mail diário uma linha: quantos concursos entraram e quais saíram.
+
+## Formato novo de `content/noticias.json` (a partir de 08/12/2026)
+
+Cada notícia publicada tem página própria. Campos de cada item:
+- `id`: AAAAMMDD (data sem traços) + "-" + título sem acento, minúsculo, com hífens, cortado em 50 caracteres e sem hífen no fim. Ex.: `20261206-justica-obriga-70-dos-onibus-do-transcol-na-greve`.
+- `data` (AAAA-MM-DD), `cidade` (nome exato do mapa; vazio se estadual), `tema` (trabalho, lutas, servicos ou poder).
+- `titulo`, `subtitulo` (1 frase que resume o fato), `corpo` (lista de 3 a 6 parágrafos, o texto completo, com palavras próprias, sem copiar a fonte), `por_que` (1 ou 2 frases, sustentadas pelos fatos), `fonte` (link), `fonte_nome`.
+Depois de editar o arquivo rode `python3 tools/gerar_noticias.py` (cria capas em assets/noticias/, páginas em n/ e o sitemap.xml) e inclua tudo no commit. Se faltar a biblioteca Pillow e o script falhar, publique mesmo assim e avise no e-mail que as capas não foram geradas.
+A enquete e os comentários aparecem sozinhos na página de cada notícia; não precisa fazer nada.

@@ -1,107 +1,215 @@
 [
  {
+  "id": "20261206-justica-obriga-70-dos-onibus-do-transcol-na-greve",
   "data": "2026-12-06",
   "cidade": "Vitória",
+  "tema": "lutas",
   "titulo": "Justiça obriga 70% dos ônibus do Transcol na greve; Ufes suspende aulas da manhã",
-  "resumo": "A greve dos rodoviários da Grande Vitória começa às 0h01 desta segunda (07/12). Uma liminar do TRT-ES, pedida pelo GVBus (sindicato das empresas), obriga 70% da frota nos horários de pico e 60% no resto do dia, com multa diária de R$ 50 mil ao Sindirodoviários. Segundo A Gazeta, a Ufes suspendeu as aulas da manhã em Goiabeiras e Maruípe. A categoria luta contra jornada de 8h24 por dia e reajuste de 1% proposto pelas empresas. Por que importa: A Justiça atendeu as empresas e limitou a força da paralisação; a luta é contra jornada maior sem aumento real.",
-  "fonte": "https://www.portaltemponovo.com.br/greve-do-transcol-comeca-na-segunda-justica-fixa-frota-minima-e-aquaviario-deve-operar/"
+  "subtitulo": "A greve dos rodoviários da Grande Vitória começa às 0h01 desta segunda (07/12).",
+  "corpo": [
+   "Uma liminar do TRT-ES, pedida pelo GVBus (sindicato das empresas), obriga 70% da frota nos horários de pico e 60% no resto do dia, com multa diária de R$ 50 mil ao Sindirodoviários. Segundo A Gazeta, a Ufes suspendeu as aulas da manhã em Goiabeiras e Maruípe.",
+   "A categoria luta contra jornada de 8h24 por dia e reajuste de 1% proposto pelas empresas."
+  ],
+  "por_que": "A Justiça atendeu as empresas e limitou a força da paralisação; a luta é contra jornada maior sem aumento real.",
+  "fonte": "https://www.portaltemponovo.com.br/greve-do-transcol-comeca-na-segunda-justica-fixa-frota-minima-e-aquaviario-deve-operar/",
+  "fonte_nome": "Portal Tempo Novo"
  },
  {
+  "id": "20261205-colatina-disputa-fabrica-de-caminhoes-sem-motorist",
   "data": "2026-12-05",
   "cidade": "Colatina",
+  "tema": "trabalho",
   "titulo": "Colatina disputa fábrica de caminhões sem motorista que promete até mil empregos",
-  "resumo": "Colatina, Linhares e Aracruz disputam uma fábrica de caminhões elétricos sem motorista proposta pela Lume Robotics, empresa de Vitória. Segundo a empresa, seriam até mil empregos, com investimento inicial de R$ 20 milhões e 100 caminhões por ano. O projeto só deve ser apresentado até o fim de 2027, e a empresa prefere cidade na área da Sudene. Por que importa: Emprego ainda é promessa, e o produto é um caminhão que dispensa motorista: vale perguntar quantos postos ele fecha e quanto incentivo público as cidades vão oferecer.",
-  "fonte": "https://www.esfala.com.br/2026/12/05/colatina-disputa-fabrica-de-caminhoes-sem-motorista-que-pode-gerar-ate-mil/"
+  "subtitulo": "Colatina, Linhares e Aracruz disputam uma fábrica de caminhões elétricos sem motorista proposta pela Lume Robotics, empresa de Vitória.",
+  "corpo": [
+   "Segundo a empresa, seriam até mil empregos, com investimento inicial de R$ 20 milhões e 100 caminhões por ano. O projeto só deve ser apresentado até o fim de 2027, e a empresa prefere cidade na área da Sudene."
+  ],
+  "por_que": "Emprego ainda é promessa, e o produto é um caminhão que dispensa motorista: vale perguntar quantos postos ele fecha e quanto incentivo público as cidades vão oferecer.",
+  "fonte": "https://www.esfala.com.br/2026/12/05/colatina-disputa-fabrica-de-caminhoes-sem-motorista-que-pode-gerar-ate-mil/",
+  "fonte_nome": "ES Fala"
  },
  {
+  "id": "20261204-guarapari-nao-recebe-o-vaar-complemento-do-fundeb",
   "data": "2026-12-04",
   "cidade": "Guarapari",
+  "tema": "servicos",
   "titulo": "Guarapari não recebe o VAAR, complemento do Fundeb, por exigência não cumprida, diz secretaria",
-  "resumo": "A Secretaria de Educação de Guarapari confirmou em 04/12 que a cidade não recebe o VAAR, um complemento da União ao Fundeb (o fundo que paga a educação básica). Segundo a secretaria, faltou cumprir uma das cinco exigências da lei: reduzir a diferença de aprendizagem entre alunos pobres e ricos, negros e brancos. A prefeitura diz que os repasses normais seguem e as escolas não foram prejudicadas. Por que importa: A regra premia quem diminui a desigualdade no aprendizado; ficar de fora significa não ter cumprido essa exigência e deixar de receber o complemento.",
-  "fonte": "https://www.portal27.com.br/prefeitura-de-guarapari-esclarece-que-nao-perdeu-recursos-do-fundeb/"
+  "subtitulo": "A Secretaria de Educação de Guarapari confirmou em 04/12 que a cidade não recebe o VAAR, um complemento da União ao Fundeb (o fundo que paga a educação básica).",
+  "corpo": [
+   "Segundo a secretaria, faltou cumprir uma das cinco exigências da lei: reduzir a diferença de aprendizagem entre alunos pobres e ricos, negros e brancos. A prefeitura diz que os repasses normais seguem e as escolas não foram prejudicadas."
+  ],
+  "por_que": "A regra premia quem diminui a desigualdade no aprendizado; ficar de fora significa não ter cumprido essa exigência e deixar de receber o complemento.",
+  "fonte": "https://www.portal27.com.br/prefeitura-de-guarapari-esclarece-que-nao-perdeu-recursos-do-fundeb/",
+  "fonte_nome": "Portal 27"
  },
  {
+  "id": "20261203-afonso-claudio-abre-selecao-temporaria-na-assisten",
   "data": "2026-12-03",
   "cidade": "Afonso Cláudio",
+  "tema": "trabalho",
   "titulo": "Afonso Cláudio abre seleção temporária na assistência social; inscrição até 09/12",
-  "resumo": "A Prefeitura de Afonso Cláudio abriu seleção para contratos temporários na Secretaria de Assistência Social, Trabalho e Habitação, com sete funções de nível fundamental a superior. Os salários vão de R$ 1.668,16 a R$ 3.867,46, mais tíquete-alimentação, para 25 a 40 horas por semana. A inscrição vai das 9h de 07/12 às 16h de 09/12, no site da prefeitura, e a escolha é só por títulos. Por que importa: Serviço permanente como a assistência social tocado com contrato temporário deixa o trabalhador sem estabilidade e o atendimento sem continuidade.",
-  "fonte": "https://concursosnobrasil.com/concursos/es/2026/12/03/afonso-claudio-es-divulga-edital-de-processo-seletivo"
+  "subtitulo": "A Prefeitura de Afonso Cláudio abriu seleção para contratos temporários na Secretaria de Assistência Social, Trabalho e Habitação, com sete funções de nível fundamental a superior.",
+  "corpo": [
+   "Os salários vão de R$ 1.668,16 a R$ 3.867,46, mais tíquete-alimentação, para 25 a 40 horas por semana. A inscrição vai das 9h de 07/12 às 16h de 09/12, no site da prefeitura, e a escolha é só por títulos."
+  ],
+  "por_que": "Serviço permanente como a assistência social tocado com contrato temporário deixa o trabalhador sem estabilidade e o atendimento sem continuidade.",
+  "fonte": "https://concursosnobrasil.com/concursos/es/2026/12/03/afonso-claudio-es-divulga-edital-de-processo-seletivo",
+  "fonte_nome": "Concursos no Brasil"
  },
  {
+  "id": "20261203-lixo-se-acumula-em-cachoeiro-e-prefeitura-rompe-co",
   "data": "2026-12-03",
   "cidade": "Cachoeiro de Itapemirim",
+  "tema": "servicos",
   "titulo": "Lixo se acumula em Cachoeiro e prefeitura rompe contrato com empresa de coleta",
-  "resumo": "Bairros de Cachoeiro de Itapemirim ficaram com lixo acumulado porque a CTA Empreendimentos, que faz a coleta desde julho de 2025, cortou trabalhadores e caminhões. A prefeitura encerrou o contrato, levou a empresa à Justiça e disse que outra prestadora assumiria no fim de semana. Segundo a prefeitura, os pagamentos estavam em dia e o problema é financeiro da própria empresa. Por que importa: Serviço essencial terceirizado falha e quem paga é o morador e o gari; vale cobrar o que acontece com os direitos dos trabalhadores da CTA.",
-  "fonte": "https://aquinoticias.com/2026/12/lixo-acumula-em-bairros-de-cachoeiro-e-prefeitura-encerra-contrato-com-empresa-de-coleta/"
+  "subtitulo": "Bairros de Cachoeiro de Itapemirim ficaram com lixo acumulado porque a CTA Empreendimentos, que faz a coleta desde julho de 2025, cortou trabalhadores e caminhões.",
+  "corpo": [
+   "A prefeitura encerrou o contrato, levou a empresa à Justiça e disse que outra prestadora assumiria no fim de semana. Segundo a prefeitura, os pagamentos estavam em dia e o problema é financeiro da própria empresa."
+  ],
+  "por_que": "Serviço essencial terceirizado falha e quem paga é o morador e o gari; vale cobrar o que acontece com os direitos dos trabalhadores da CTA.",
+  "fonte": "https://aquinoticias.com/2026/12/lixo-acumula-em-bairros-de-cachoeiro-e-prefeitura-encerra-contrato-com-empresa-de-coleta/",
+  "fonte_nome": "Aqui Notícias"
  },
  {
+  "id": "20261203-muniz-freire-decreta-emergencia-por-chuva-e-libera",
   "data": "2026-12-03",
   "cidade": "Muniz Freire",
+  "tema": "poder",
   "titulo": "Muniz Freire decreta emergência por chuva e libera compras sem licitação por 180 dias",
-  "resumo": "O prefeito de Muniz Freire, Gesi Antonio da Silva Junior, decretou emergência pelas chuvas de 26 e 27/11, que deixaram famílias fora de casa e danificaram casas, estradas rurais, pontes e lavouras. Segundo o Cemaden, choveu 109 mm em uma noite. O decreto, publicado em 03/12, vale por 180 dias e permite contratar obras e compras sem licitação. Por que importa: A emergência é real, mas compra sem licitação pede fiscalização popular para o dinheiro chegar às famílias e ao pequeno agricultor atingido.",
-  "fonte": "https://atlaspublico.com.br/estados/es/noticias/muniz-freire-declara-situacao-de-emergencia-por-chuvas-107602"
+  "subtitulo": "O prefeito de Muniz Freire, Gesi Antonio da Silva Junior, decretou emergência pelas chuvas de 26 e 27/11, que deixaram famílias fora de casa e danificaram casas, estradas rurais, pontes e lavouras.",
+  "corpo": [
+   "Segundo o Cemaden, choveu 109 mm em uma noite. O decreto, publicado em 03/12, vale por 180 dias e permite contratar obras e compras sem licitação."
+  ],
+  "por_que": "A emergência é real, mas compra sem licitação pede fiscalização popular para o dinheiro chegar às famílias e ao pequeno agricultor atingido.",
+  "fonte": "https://atlaspublico.com.br/estados/es/noticias/muniz-freire-declara-situacao-de-emergencia-por-chuvas-107602",
+  "fonte_nome": "Atlas Público"
  },
  {
+  "id": "20261203-santa-teresa-abre-concurso-com-356-vagas-e-salario",
   "data": "2026-12-03",
   "cidade": "Santa Teresa",
+  "tema": "trabalho",
   "titulo": "Santa Teresa abre concurso com 356 vagas e salários de R$ 1.621 a R$ 7.280",
-  "resumo": "A Prefeitura de Santa Teresa abriu concurso com 356 vagas em 57 cargos, de todos os níveis de estudo, com auxílio-alimentação de R$ 800. As inscrições vão de 09/12 a 14/01/2027, pelo Instituto Access, com taxa de R$ 42 a R$ 57. Há cotas de 20% para negros, 5% para indígenas e 5% para pessoas com deficiência. A prova será em 14/02/2027. Por que importa: Concurso é vaga estável e com direitos, o oposto da contratação temporária que domina as prefeituras do interior.",
-  "fonte": "https://www.agazeta.com.br/concursos/santa-teresa-abre-concurso-com-mais-de-350-vagas-e-salario-que-passa-de-r-7-mil-1226"
+  "subtitulo": "A Prefeitura de Santa Teresa abriu concurso com 356 vagas em 57 cargos, de todos os níveis de estudo, com auxílio-alimentação de R$ 800.",
+  "corpo": [
+   "As inscrições vão de 09/12 a 14/01/2027, pelo Instituto Access, com taxa de R$ 42 a R$ 57. Há cotas de 20% para negros, 5% para indígenas e 5% para pessoas com deficiência.",
+   "A prova será em 14/02/2027."
+  ],
+  "por_que": "Concurso é vaga estável e com direitos, o oposto da contratação temporária que domina as prefeituras do interior.",
+  "fonte": "https://www.agazeta.com.br/concursos/santa-teresa-abre-concurso-com-mais-de-350-vagas-e-salario-que-passa-de-r-7-mil-1226",
+  "fonte_nome": "A Gazeta"
  },
  {
+  "id": "20261203-chuva-de-ate-110-mm-derruba-barreiras-em-guacui-e",
   "data": "2026-12-03",
   "cidade": "Guaçuí",
+  "tema": "servicos",
   "titulo": "Chuva de até 110 mm derruba barreiras em Guaçuí e alaga ruas em Jerônimo Monteiro",
-  "resumo": "O temporal de quinta (03/12) provocou deslizamentos na estrada entre Guaçuí e o distrito de São Miguel do Caparaó, que voltou a ser fechada na sexta antes de ser liberada. Em Jerônimo Monteiro, choveu de 90 a 110 mm em três horas, segundo a Defesa Civil, e a drenagem não deu conta. Estradas rurais também tiveram barreiras. Por que importa: Quem depende de estrada rural para trabalhar e escoar a colheita fica ilhado quando a chuva derruba as barreiras.",
-  "fonte": "https://www.agazeta.com.br/es/cotidiano/chuva-de-ate-110-mm-causa-alagamentos-deslizamentos-e-interdicoes-no-sul-do-es-1226"
+  "subtitulo": "O temporal de quinta (03/12) provocou deslizamentos na estrada entre Guaçuí e o distrito de São Miguel do Caparaó, que voltou a ser fechada na sexta antes de ser liberada.",
+  "corpo": [
+   "Em Jerônimo Monteiro, choveu de 90 a 110 mm em três horas, segundo a Defesa Civil, e a drenagem não deu conta. Estradas rurais também tiveram barreiras."
+  ],
+  "por_que": "Quem depende de estrada rural para trabalhar e escoar a colheita fica ilhado quando a chuva derruba as barreiras.",
+  "fonte": "https://www.agazeta.com.br/es/cotidiano/chuva-de-ate-110-mm-causa-alagamentos-deslizamentos-e-interdicoes-no-sul-do-es-1226",
+  "fonte_nome": "A Gazeta"
  },
  {
+  "id": "20261203-movimento-leva-ao-mp-denuncia-contra-obras-de-r-1",
   "data": "2026-12-03",
   "cidade": "Vitória",
+  "tema": "lutas",
   "titulo": "Movimento leva ao MP denúncia contra obras de R$ 1,7 bi em área verde do aeroporto",
-  "resumo": "Moradores, associações e ambientalistas pediram ao MPES, ao MPF e ao Ministério Público junto ao TCU que anulem as audiências sobre o complexo de shopping, hospital e centro de convenções planejado para a área verde do aeroporto de Vitória. Segundo o Século Diário, o público rejeitou o projeto por unanimidade na audiência de 02/12. A prefeitura defende o investimento. Por que importa: Os moradores dizem que foram ouvidos às pressas e rejeitaram o projeto; a decisão agora está nas mãos do Ministério Público.",
-  "fonte": "https://seculodiario.com.br/justiaa/movimento-aciona-ministerio-publico-contra-obras-em-area-verde-do-aeroporto-de-vitoria/"
+  "subtitulo": "Moradores, associações e ambientalistas pediram ao MPES, ao MPF e ao Ministério Público junto ao TCU que anulem as audiências sobre o complexo de shopping, hospital e centro de convenções planejado para a área verde do aeroporto de Vitória.",
+  "corpo": [
+   "Segundo o Século Diário, o público rejeitou o projeto por unanimidade na audiência de 02/12. A prefeitura defende o investimento."
+  ],
+  "por_que": "Os moradores dizem que foram ouvidos às pressas e rejeitaram o projeto; a decisão agora está nas mãos do Ministério Público.",
+  "fonte": "https://seculodiario.com.br/justiaa/movimento-aciona-ministerio-publico-contra-obras-em-area-verde-do-aeroporto-de-vitoria/",
+  "fonte_nome": "Século Diário"
  },
  {
+  "id": "20261202-alta-dos-alugueis-em-aracruz-vai-a-audiencia-publi",
   "data": "2026-12-02",
   "cidade": "Aracruz",
+  "tema": "lutas",
   "titulo": "Alta dos aluguéis em Aracruz vai a audiência pública na Câmara em 14/12",
-  "resumo": "A Câmara de Aracruz faz audiência pública sobre aluguel e moradia em 14/12, às 18h, a pedido da vereadora Adriana Guimarães (MDB). Há dez vagas para a sociedade falar, com inscrição até 07/12, às 18h. Segundo Luis Carlos Assis, presidente da AUPHA, há aluguel que subiu de R$ 700 para R$ 1,5 mil. Em novembro, uma ocupação em lote público no Morobazinho terminou em reintegração de posse. Por que importa: Aluguel que dobra pressiona quem trabalha; a audiência é chance de o movimento de moradia cobrar o destino dos 459 lotes públicos do Morobazinho.",
-  "fonte": "https://seculodiario.com.br/cidades/aumento-de-alugueis-em-aracruz-sera-tema-de-audiencia-publica/"
+  "subtitulo": "A Câmara de Aracruz faz audiência pública sobre aluguel e moradia em 14/12, às 18h, a pedido da vereadora Adriana Guimarães (MDB).",
+  "corpo": [
+   "Há dez vagas para a sociedade falar, com inscrição até 07/12, às 18h. Segundo Luis Carlos Assis, presidente da AUPHA, há aluguel que subiu de R$ 700 para R$ 1,5 mil.",
+   "Em novembro, uma ocupação em lote público no Morobazinho terminou em reintegração de posse."
+  ],
+  "por_que": "Aluguel que dobra pressiona quem trabalha; a audiência é chance de o movimento de moradia cobrar o destino dos 459 lotes públicos do Morobazinho.",
+  "fonte": "https://seculodiario.com.br/cidades/aumento-de-alugueis-em-aracruz-sera-tema-de-audiencia-publica/",
+  "fonte_nome": "Século Diário"
  },
  {
+  "id": "20261202-nova-venecia-nega-abono-de-natal-e-paga-vales-em-d",
   "data": "2026-12-02",
   "cidade": "Nova Venécia",
+  "tema": "trabalho",
   "titulo": "Nova Venécia nega abono de Natal e paga vales em dobro só em dezembro",
-  "resumo": "A Prefeitura de Nova Venécia não vai pagar abono natalino aos 2.650 servidores, mas dobra os vales em dezembro: alimentação de R$ 550 para R$ 1.100 e feira de R$ 100 para R$ 200. Segundo a prefeitura, custa R$ 1,7 milhão e os valores voltam ao normal em janeiro. A Câmara chegou a propor R$ 8,5 mil para os próprios servidores e baixou para R$ 3 mil após críticas. Por que importa: Contraste dentro da máquina pública: R$ 650 uma vez para o servidor da prefeitura, enquanto a Câmara tentou R$ 8,5 mil para os seus.",
-  "fonte": "https://www.agazeta.com.br/colunas/leonel-ximenes/prefeitura-no-es-descarta-abono-natalino-mas-dobra-valor-de-vales-1226"
+  "subtitulo": "A Prefeitura de Nova Venécia não vai pagar abono natalino aos 2.650 servidores, mas dobra os vales em dezembro: alimentação de R$ 550 para R$ 1.100 e feira de R$ 100 para R$ 200.",
+  "corpo": [
+   "Segundo a prefeitura, custa R$ 1,7 milhão e os valores voltam ao normal em janeiro. A Câmara chegou a propor R$ 8,5 mil para os próprios servidores e baixou para R$ 3 mil após críticas."
+  ],
+  "por_que": "Contraste dentro da máquina pública: R$ 650 uma vez para o servidor da prefeitura, enquanto a Câmara tentou R$ 8,5 mil para os seus.",
+  "fonte": "https://www.agazeta.com.br/colunas/leonel-ximenes/prefeitura-no-es-descarta-abono-natalino-mas-dobra-valor-de-vales-1226",
+  "fonte_nome": "A Gazeta (coluna Leonel Ximenes)"
  },
  {
+  "id": "20261201-justica-leva-a-leilao-27-imoveis-de-devedores-de-i",
   "data": "2026-12-01",
   "cidade": "Vitória",
+  "tema": "poder",
   "titulo": "Justiça leva a leilão 27 imóveis de devedores de IPTU em Vitória e Vila Velha",
-  "resumo": "Varas da Fazenda Pública de Vitória e Vila Velha mandaram a leilão 27 imóveis por dívida de IPTU, 23 na capital e 4 em Vila Velha, segundo coluna de A Gazeta. Um terreno na Enseada do Suá avaliado em quase R$ 9 milhões deve pouco mais de R$ 8 mil de imposto. Em Vila Velha, um duplex na Praia da Costa deve R$ 8,6 mil de IPTU e R$ 405 mil de condomínio. Por que importa: Dono de patrimônio milionário acumula dívida com a cidade enquanto o IPTU é o que paga escola, posto e limpeza nos bairros.",
-  "fonte": "https://www.agazeta.com.br/colunas/leonel-ximenes/devedores-de-iptu-podem-perder-terreno-de-r-9-milhoes-e-duplex-no-es-1126"
+  "subtitulo": "Varas da Fazenda Pública de Vitória e Vila Velha mandaram a leilão 27 imóveis por dívida de IPTU, 23 na capital e 4 em Vila Velha, segundo coluna de A Gazeta.",
+  "corpo": [
+   "Um terreno na Enseada do Suá avaliado em quase R$ 9 milhões deve pouco mais de R$ 8 mil de imposto. Em Vila Velha, um duplex na Praia da Costa deve R$ 8,6 mil de IPTU e R$ 405 mil de condomínio."
+  ],
+  "por_que": "Dono de patrimônio milionário acumula dívida com a cidade enquanto o IPTU é o que paga escola, posto e limpeza nos bairros.",
+  "fonte": "https://www.agazeta.com.br/colunas/leonel-ximenes/devedores-de-iptu-podem-perder-terreno-de-r-9-milhoes-e-duplex-no-es-1126",
+  "fonte_nome": "A Gazeta (coluna Leonel Ximenes)"
  },
  {
+  "id": "20261201-muqui-retoma-concurso-com-157-vagas-efetivas-inscr",
   "data": "2026-12-01",
   "cidade": "Muqui",
+  "tema": "trabalho",
   "titulo": "Muqui retoma concurso com 157 vagas efetivas; inscrições vão de 07 a 21/12",
-  "resumo": "A Prefeitura de Muqui retomou o concurso que estava suspenso, com 157 vagas efetivas do nível fundamental ao superior e salários de R$ 1.631 a R$ 4.554. As inscrições são pela internet, de 07 a 21/12, com taxa de R$ 60 a R$ 150; o pedido de isenção vai até 09/12. A prova está marcada para 31/01/2027. Por que importa: Vaga efetiva com estabilidade numa cidade pequena do Sul, onde o emprego formal é escasso; os maiores grupos são de serviços gerais, trabalho braçal e professor.",
-  "fonte": "https://www.agazeta.com.br/concursos/prefeitura-de-muqui-retoma-concurso-com-157-vagas-1226"
+  "subtitulo": "A Prefeitura de Muqui retomou o concurso que estava suspenso, com 157 vagas efetivas do nível fundamental ao superior e salários de R$ 1.631 a R$ 4.554.",
+  "corpo": [
+   "As inscrições são pela internet, de 07 a 21/12, com taxa de R$ 60 a R$ 150; o pedido de isenção vai até 09/12. A prova está marcada para 31/01/2027."
+  ],
+  "por_que": "Vaga efetiva com estabilidade numa cidade pequena do Sul, onde o emprego formal é escasso; os maiores grupos são de serviços gerais, trabalho braçal e professor.",
+  "fonte": "https://www.agazeta.com.br/concursos/prefeitura-de-muqui-retoma-concurso-com-157-vagas-1226",
+  "fonte_nome": "A Gazeta"
  },
  {
+  "id": "20261201-vitoria-paga-abono-de-r-2-mil-a-mais-de-17-mil-ser",
   "data": "2026-12-01",
   "cidade": "Vitória",
+  "tema": "trabalho",
   "titulo": "Vitória paga abono de R$ 2 mil a mais de 17 mil servidores no dia 21",
-  "resumo": "A prefeita de Vitória, Cris Samorini (PP), anunciou em 01/12 um abono de R$ 2 mil para mais de 17 mil servidores ativos e aposentados, pago no dia 21. Segundo a prefeitura, o gasto passa de R$ 34 milhões. É pagamento único: não aumenta o salário-base. Por que importa: Abono de fim de ano virou comum nas prefeituras do ES; a pauta do servidor continua sendo reajuste real, que é o que fica no salário.",
-  "fonte": "https://www.agazeta.com.br/agora/servidores-de-vitoria-vao-receber-abono-de-r-2-mil-1226"
+  "subtitulo": "A prefeita de Vitória, Cris Samorini (PP), anunciou em 01/12 um abono de R$ 2 mil para mais de 17 mil servidores ativos e aposentados, pago no dia 21.",
+  "corpo": [
+   "Segundo a prefeitura, o gasto passa de R$ 34 milhões. É pagamento único: não aumenta o salário-base."
+  ],
+  "por_que": "Abono de fim de ano virou comum nas prefeituras do ES; a pauta do servidor continua sendo reajuste real, que é o que fica no salário.",
+  "fonte": "https://www.agazeta.com.br/agora/servidores-de-vitoria-vao-receber-abono-de-r-2-mil-1226",
+  "fonte_nome": "A Gazeta"
  },
  {
+  "id": "20261201-guarapari-constroi-sede-da-defesa-civil-e-base-do",
   "data": "2026-12-01",
   "cidade": "Guarapari",
+  "tema": "servicos",
   "titulo": "Guarapari constrói sede da Defesa Civil e base do Samu com dinheiro de acordo no MP",
-  "resumo": "A Prefeitura de Guarapari está construindo um prédio para a Defesa Civil e uma base própria para o Samu, que hoje divide espaço com o Corpo de Bombeiros. A obra custa R$ 556,5 mil e é paga por empresas que firmaram um termo de ajustamento de conduta (TAC) com o Ministério Público do ES. Não foi divulgado prazo de entrega. Por que importa: Melhora a condição de trabalho dos socorristas, mas a estrutura básica de emergência dependeu de acordo com empresas, não do orçamento da cidade.",
-  "fonte": "https://www.portal27.com.br/prefeitura-de-guarapari-anuncia-construcao-de-nova-sede-para-a-defesa-civil-e-base-propria-para-o-samu/"
+  "subtitulo": "A Prefeitura de Guarapari está construindo um prédio para a Defesa Civil e uma base própria para o Samu, que hoje divide espaço com o Corpo de Bombeiros.",
+  "corpo": [
+   "A obra custa R$ 556,5 mil e é paga por empresas que firmaram um termo de ajustamento de conduta (TAC) com o Ministério Público do ES. Não foi divulgado prazo de entrega."
+  ],
+  "por_que": "Melhora a condição de trabalho dos socorristas, mas a estrutura básica de emergência dependeu de acordo com empresas, não do orçamento da cidade.",
+  "fonte": "https://www.portal27.com.br/prefeitura-de-guarapari-anuncia-construcao-de-nova-sede-para-a-defesa-civil-e-base-propria-para-o-samu/",
+  "fonte_nome": "Portal 27"
  }
 ]

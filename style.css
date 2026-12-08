@@ -289,3 +289,6 @@ footer a.rede{color:#fff}:root[data-theme="escuro"] footer a.rede{color:#1b0a25}
 :root[data-theme="escuro"] .redes-ln a.rede,:root[data-theme="escuro"] .redes-l a.rede,:root[data-theme="escuro"] #app a.rede,:root[data-theme="escuro"] main a.rede{color:#1b0a25}
 
 .conc{border:1px solid var(--bd,#ccc);border-radius:10px;padding:4px 16px 8px;margin:14px 0}.conc h2{margin:.6em 0 .2em}
+.comp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.comp .btn{margin:0}.lead{font-size:1.2em}.pqi{margin:18px 0}
+.enq-op{display:grid;gap:6px;max-width:520px}.enq-op .btn{margin:0;text-align:left}.enq-b{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.enq-b i{display:block;height:100%;background:var(--acc)}.enq-n{margin:0 0 8px}
+article.news .capa,main .capa{max-width:100%;height:auto;border-radius:8px}

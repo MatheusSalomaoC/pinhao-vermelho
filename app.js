@@ -84,7 +84,7 @@ return Promise.all([J("content/colunas.json"),J("content/pautas.json"),J("conten
 FORM=r[8]||{};TRILHA=r[9]&&r[9].textos?r[9]:null;PAG=r[10]||{};CONC=r[11]||[];
 MAPA=r[7];
 COLS=r[0].map(function(c){var o={s:c.slug,t:c.titulo,d:c.descricao};CBY[c.slug]=o;return o});PAUTAS=r[1];GL=r[2];CFG=r[4];
-NOT=r[3].map(function(n,i){return{i:i,d:n.data,t:n.titulo,r:n.resumo,f:n.fonte,ex:n.exemplo,c:n.capa,cid:n.cidade?slugify(n.cidade):""}});
+NOT=r[3].map(function(n,i){var co=n.corpo||[];return{i:i,id:n.id||"",d:n.data,t:n.titulo,sub:n.subtitulo||"",co:co,pq:n.por_que||"",tema:n.tema||"",fn:n.fonte_nome||"",r:n.subtitulo?[n.subtitulo].concat(co,n.por_que?["Por que importa: "+n.por_que]:[]).join("\n\n"):n.resumo,f:n.fonte,ex:n.exemplo,c:n.id?"assets/noticias/"+n.id+".png":n.capa,cid:n.cidade?slugify(n.cidade):""}});
 var pr=Promise.all(r[6].map(function(f){return J("content/reportagens/"+f).then(function(o){var id=f.replace(/\.json$/,"");var x={id:id,t:o.titulo,lf:o.linha_fina,d:o.data,c:o.capa,au:o.autor,cid:o.cidade,b:o.corpo,ex:o.exemplo};RBY[id]=x;return x})})).then(function(a){REP=a.sort(function(x,y){return String(y.d).localeCompare(String(x.d))})});
 return Promise.all(r[5].map(function(f){return J("content/textos/"+f)})).then(function(ts){
 ts.forEach(function(t,k){var id=r[5][k].replace(/\.json$/,""),sl=t.coluna;
@@ -191,11 +191,33 @@ var c=app.querySelectorAll("[data-q]");c.forEach(function(b){b.onclick=function(
 /* ---------- notícias com mapa ---------- */
 function nomeCidade(sl){if(!sl||!MAPA)return "";for(var i=0;i<MAPA.cidades.length;i++)if(MAPA.cidades[i].slug===sl)return MAPA.cidades[i].nome;return ""}
 function cidadeValida(n){return n.cid&&nomeCidade(n.cid)?n.cid:""}
-function chaveNoticia(x){return "noticia-"+String(x.d).replace(/\D/g,"")+"-"+slugify(x.t).slice(0,50)}
-function cartaoNoticia(x){var c=cidadeValida(x);
+function chaveNoticia(x){if(x.id)return "noticia-"+x.id;return "noticia-"+String(x.d).replace(/\D/g,"")+"-"+slugify(x.t).slice(0,50)}
+var TEMA_N={trabalho:"Trabalho e salário",lutas:"Lutas e movimentos",servicos:"Serviços e custo de vida",poder:"Poder e dinheiro público"};
+function cartaoNoticia(x){var c=cidadeValida(x),lk=x.id?'#noticia/'+x.id:'';
 return '<article class="news" id="n'+x.i+'">'+(isNovo(x.d,NOVO_DIAS.noticia)?'<div>'+novo(x.d,true,NOVO_DIAS.noticia)+'</div>':'')+capaImg(x.c,"capa",x.t)
 +'<small>'+fdata(x.d)+' '+(c?'<button class="local" type="button" data-cid="'+esc(c)+'">'+esc(nomeCidade(c))+'</button>':'<span class="local est">Estadual</span>')+(x.ex?'<span class="tag">Exemplo</span>':'')+'</small>'
-+'<h3>'+esc(x.t)+'</h3>'+paras(x.r)+(x.f&&String(x.f).indexOf("https://")===0?'<p><a href="'+esc(x.f)+'" target="_blank" rel="noopener">Ler a matéria original</a></p>':'')+'<div class="coment" data-ck="'+esc(chaveNoticia(x))+'"></div></article>'}
++'<h3>'+(lk?'<a href="'+lk+'">'+esc(x.t)+'</a>':esc(x.t))+'</h3>'+(x.sub?'<p>'+esc(x.sub)+'</p>':paras(x.r))
++(lk?'<p class="ui"><a class="btn" href="'+lk+'">Ler a notícia completa</a></p>':'')
++(x.f&&String(x.f).indexOf("https://")===0?'<p class="ui"><a href="'+esc(x.f)+'" target="_blank" rel="noopener">Ler a matéria original</a></p>':'')+(lk?'':'<div class="coment" data-ck="'+esc(chaveNoticia(x))+'"></div>')+'</article>'}
+function linkNoticia(x){return String(CFG.url_base||"https://pinhaovermelho.com.br/").replace(/\/?$/,"/")+"n/"+x.id+".html"}
+function barraCompartilhar(x){var u=linkNoticia(x),t=encodeURIComponent(x.t+" "+u);
+return '<p class="comp ui" role="group" aria-label="Compartilhar esta notícia"><b>Compartilhe:</b> <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+t+'">WhatsApp</a><a class="btn alt" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u)+'">Facebook</a><a class="btn alt" target="_blank" rel="noopener" href="https://t.me/share/url?url='+encodeURIComponent(u)+'&text='+encodeURIComponent(x.t)+'">Telegram</a><button class="btn alt" type="button" data-copia="'+esc(u)+'">Copiar link</button><span class="mut" role="status"></span></p>'}
+function noticiaPagina(id){var x=NOT.filter(function(n){return n.id===id})[0];if(!x){noticias("");return}
+document.title=x.t+" | Pinhão-Vermelho";var c=cidadeValida(x);
+var h='<p class="ui"><a href="#noticias">← Todas as notícias</a></p>'+capaImg(x.c,"capa",x.t)
++'<p class="ui mut">'+fdata(x.d)+' · '+(c?'<a href="#noticias-'+esc(c)+'">'+esc(nomeCidade(c))+'</a>':'Estadual')+(TEMA_N[x.tema]?' · '+esc(TEMA_N[x.tema]):'')+'</p>'
++'<h1>'+esc(x.t)+'</h1>'+(x.sub?'<p class="lead"><em>'+esc(x.sub)+'</em></p>':'')+barraCompartilhar(x)
++(x.co.length?x.co.map(function(p){return'<p>'+esc(p)+'</p>'}).join(''):paras(x.r))
++(x.pq?'<div class="aviso pqi"><p><b>Por que importa.</b> '+esc(x.pq)+'</p></div>':'')
++barraCompartilhar(x)
++(x.f&&String(x.f).indexOf("https://")===0?'<p>Fonte original: <a href="'+esc(x.f)+'" target="_blank" rel="noopener">'+esc(x.fn||"ler a matéria")+'</a>. O texto acima é um resumo com palavras próprias; o site usa IA e pode errar, confira a fonte.</p>':'')
++'<div class="sep">'+D+'</div><div class="enq" data-id="'+esc(x.id)+'"></div>'
++'<div class="coment" data-ck="'+esc(chaveNoticia(x))+'" data-ab="1"></div>'
++(c?'<p class="ui"><a class="btn alt" href="#noticias-'+esc(c)+'">Mais notícias de '+esc(nomeCidade(c))+'</a></p>':'')
++barraCompartilhar(x);
+app.innerHTML=h;
+app.querySelectorAll("[data-copia]").forEach(function(b){b.onclick=function(){var m=b.parentNode.querySelector("span");try{navigator.clipboard.writeText(b.getAttribute("data-copia")).then(function(){m.textContent=" Link copiado."},function(){m.textContent=" Não deu para copiar."})}catch(e){m.textContent=" Não deu para copiar."}}});
+app.querySelectorAll(".enq").forEach(function(e){if(typeof iniciarEnquete==="function")iniciarEnquete(e)})}
 function mande(sl){var el=document.getElementById("mande");if(!el)return;var n=zapNum();if(!n){el.innerHTML="";return}
 var onde=sl?nomeCidade(sl):"o Espírito Santo";
 el.innerHTML='<div class="mande">'+D+'<div><b>Viu algo na sua cidade?</b><span>Mande uma informação, denúncia ou foto por WhatsApp'+(sl?' sobre '+esc(onde):'')+'. Não publicamos o seu nome sem a sua autorização.</span><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+n+'?text='+encodeURIComponent("Olá! Tenho uma informação de "+onde+": ")+'">Enviar pelo WhatsApp</a></div></div>'}
@@ -295,6 +317,7 @@ else if(h.indexOf("coluna-")===0){col(h.slice(7));s="formacao"}
 else if(h.indexOf("texto-")===0){txt(h.slice(6));s="formacao"}
 else if(h==="noticias"){noticias("");s="noticias"}
 else if(h.indexOf("noticias-")===0){noticias(h.slice(9));s="noticias"}
+else if(h.indexOf("noticia/")===0){noticiaPagina(h.slice(8));s="noticias"}
 else if(h.indexOf("noticia-")===0){noticias("",h.slice(8));s="noticias"}
 else if(h==="reportagens"){reportagens();s="reportagens"}
 else if(h.indexOf("reportagem-")===0){reportagem(h.slice(11));s="reportagens"}
