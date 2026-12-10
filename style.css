@@ -340,3 +340,17 @@ h3{letter-spacing:.01em}
 /* nome ao lado da logo: Pirata One */
 .brand{font-family:"Pirata One",Georgia,serif;font-weight:400;font-size:28px;text-transform:none;letter-spacing:.02em;-webkit-text-stroke:3px #fff;paint-order:stroke fill}
 @media (max-width:440px){.brand{font-size:24px;gap:4px}}
+
+/* menu: ícones */
+nav a.lupa{flex:0 0 40px}nav a.lupa svg{width:21px;height:21px}
+@media (max-width:440px){nav a.lupa{flex-basis:30px}nav a.lupa svg{width:19px;height:19px}}
+/* janela de apoio */
+#modal-apoio{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:14px}
+.mod-fundo{position:absolute;inset:0;background:rgba(20,8,24,.62)}
+.mod-caixa{position:relative;width:100%;max-width:460px;max-height:92vh;overflow:auto;background:var(--card,#fff);color:var(--fg);border:3px solid var(--pur);border-radius:10px;padding:18px 18px 16px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.mod-caixa h2{margin:.2em 2.2em .3em 0;font-size:1.5rem}
+.mod-x{position:sticky;float:right;top:0;margin:-4px -4px 6px 8px;padding:8px 12px;border:2px solid var(--pur);border-radius:8px;background:var(--pur);color:#fff;font:600 .9rem/1 system-ui,sans-serif;cursor:pointer}
+.mod-item{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.mod-item b{font:400 1.2rem/1.1 var(--fd);text-transform:uppercase}.mod-item code{word-break:break-all}.mod-item .btn{margin:0}
+.mod-breve{font:400 1.6rem/1 var(--fd);color:var(--acc);letter-spacing:.06em;border:2px double var(--pur);padding:6px 12px;border-radius:6px}
+body.modal-aberto{overflow:hidden}

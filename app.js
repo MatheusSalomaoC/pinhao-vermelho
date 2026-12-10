@@ -293,6 +293,21 @@ app.innerHTML=h;
 app.querySelectorAll("[data-v]").forEach(function(b){b.onclick=function(){var m=document.getElementById("valor-msg");if(m)m.textContent="No aplicativo do seu banco, escolha Pix, cole a chave acima e digite R$ "+b.getAttribute("data-v")+"."}});
 var b=document.getElementById("cp");if(b)b.onclick=function(){var m=document.getElementById("cpm");try{navigator.clipboard.writeText(CFG.pix).then(function(){m.textContent=" Chave copiada."},function(){m.textContent=" Não deu para copiar. Toque na chave para selecionar."})}catch(e){m.textContent=" Não deu para copiar. Toque na chave para selecionar."}}}
 
+/* ---------- loja e janela de apoio ---------- */
+function loja(){document.title="Loja | Pinhão-Vermelho";app.innerHTML='<h1>Loja</h1><p>Aqui ficarão os produtos do Pinhão-Vermelho. A compra é feita em sites externos de pagamento, que já funcionam para isso; o nosso site não recebe dados de pagamento.</p>'+embreve("Os primeiros produtos chegam em breve.")}
+var APOIO_VISTO=false;
+function fecharApoio(){var m=document.getElementById("modal-apoio");if(m){m.remove();document.body.classList.remove("modal-aberto");if(m._foco&&m._foco.focus)try{m._foco.focus()}catch(e){}}}
+function janelaApoio(){if(APOIO_VISTO||document.getElementById("modal-apoio"))return;APOIO_VISTO=true;
+var m=document.createElement("div");m.id="modal-apoio";m._foco=document.activeElement;
+m.innerHTML='<div class="mod-fundo" data-fecha="1"></div><div class="mod-caixa" role="dialog" aria-modal="true" aria-labelledby="mod-t"><button type="button" class="mod-x" data-fecha="1">Fechar ✕</button><h2 id="mod-t">Ajude o Pinhão-Vermelho a continuar</h2><p>Somos um projeto coletivo, sem patrocínio de empresas. Quem sustenta o site é quem lê. Escolha como apoiar:</p>'
++'<div class="mod-item"><b>Apoio por Pix</b>'+(CFG.pix?'<span>Chave: <code>'+esc(CFG.pix)+'</code></span><button type="button" class="btn" id="mod-pix">Copiar chave Pix</button> <span class="mut" id="mod-pm" role="status"></span>':'<span>Em breve.</span>')+' <a href="#apoie" data-fecha="1">Ver QR code e valores</a></div>'
++(CFG.apoiase?'<div class="mod-item"><b>Apoio mensal no Apoia-se</b><span>Contribua todo mês, com o valor que couber no seu bolso.</span><a class="btn" href="'+esc(CFG.apoiase)+'" target="_blank" rel="noopener">Apoiar no Apoia-se</a></div>':'')
++'<div class="mod-item"><b>Loja</b><span class="mod-breve">EM BREVE</span><span>Produtos do Pinhão-Vermelho, com compra em sites externos.</span><a href="#loja" data-fecha="1">Conhecer a loja</a></div></div>';
+document.body.appendChild(m);document.body.classList.add("modal-aberto");
+m.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-fecha]"):null;if(t)fecharApoio()});
+m.addEventListener("keydown",function(e){if(e.key==="Escape")fecharApoio();if(e.key==="Tab"){var f=m.querySelectorAll("button,a[href]");if(!f.length)return;var a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+var bp=document.getElementById("mod-pix");if(bp)bp.onclick=function(){var p=document.getElementById("mod-pm");try{navigator.clipboard.writeText(CFG.pix).then(function(){p.textContent="Chave copiada."},function(){p.textContent="Não deu para copiar."})}catch(e){p.textContent="Não deu para copiar."}};
+var x=m.querySelector(".mod-x");if(x)x.focus()}
 /* ---------- concursos ---------- */
 function dBR(iso){if(!iso)return"";var p=iso.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 function hojeISO(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
@@ -313,7 +328,7 @@ h+='<article class="conc"><h2>'+esc(c.orgao)+'</h2><p class="ui"><b>'+esc(sel)+'
 h+='<p><a href="#pauta">Viu um concurso que não está aqui? Mande para a gente.</a></p>';app.innerHTML=h}
 
 /* ---------- rotas ---------- */
-function route(){var h=location.hash.slice(1)||"inicio",s="";repAtual=null;tip.style.display="none";pararVoz();sairFoco();document.title="Pinhão-Vermelho";
+function route(){var h=location.hash.slice(1)||"inicio",s="";if(h!=="inicio")fecharApoio();repAtual=null;tip.style.display="none";pararVoz();sairFoco();document.title="Pinhão-Vermelho";
 if(h==="formacao"){formacao();s="formacao"}
 else if(h.indexOf("coluna-")===0){col(h.slice(7));s="formacao"}
 else if(h.indexOf("texto-")===0){txt(h.slice(6));s="formacao"}
@@ -324,13 +339,14 @@ else if(h.indexOf("noticia-")===0){noticias("",h.slice(8));s="noticias"}
 else if(h==="reportagens"){reportagens();s="reportagens"}
 else if(h.indexOf("reportagem-")===0){reportagem(h.slice(11));s="reportagens"}
 else if(h==="concursos"){concursos();s="concursos"}
+else if(h==="loja"){loja();s="loja"}
 else if(h==="apoie"){apoie();s="apoie"}
 else if(h==="busca"){paginaBusca();s="busca"}
 else if(h==="comece"){comece();s="formacao"}
 else if(h==="privacidade"||h==="termos"){pagina(h)}
 else if(typeof CONTA_ROTAS!=="undefined"&&CONTA_ROTAS.indexOf(h)>-1){contaRota(h);s=(h==="avisos"||h==="pauta"||h==="sair-da-lista")?"":"conta"}
 else if(h==="quem-somos"||h==="como-financiamos"){pagina(h)}
-else home();
+else{home();janelaApoio()}
 document.querySelectorAll("#nav a").forEach(function(a){if(a.getAttribute("data-s")===s)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 if(!(h.indexOf("noticia-")===0))window.scrollTo(0,0);if(typeof contaVisita==="function")contaVisita(h)}
 

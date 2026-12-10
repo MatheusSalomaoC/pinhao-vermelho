@@ -59,7 +59,7 @@ return p.then(function(){var h=location.hash.slice(1);if(mudou&&(h===""||h==="in
 function contaLido(id,lido){if(!SESS)return;sb("/rest/v1/progresso",{method:"POST",prefer:"resolution=merge-duplicates,return=minimal",body:[{user_id:eu().sub,item:"texto:"+id,lido:!!lido,atualizado_em:new Date().toISOString()}]}).catch(function(){})}
 
 function atualizaNav(){var a=document.getElementById("nav-conta");if(!a)return;
-if(!sbCfg()){a.hidden=true;return}a.hidden=false;a.textContent=SESS?"Conta":"Entrar";a.setAttribute("href",SESS?"#conta":"#entrar")}
+if(!sbCfg()){a.hidden=true;return}a.hidden=false;a.setAttribute("aria-label",SESS?"Minha conta":"Entrar na conta");a.title=SESS?"Minha conta":"Entrar";a.setAttribute("href",SESS?"#conta":"#entrar")}
 function contaIniciar(){atualizaNav();
 if(SESS)carregarPerfil().then(function(){return sincronizar()}).then(function(){var h=location.hash.slice(1);if(h==="conta"||h==="equipe")route();else{app.querySelectorAll(".coment[data-ok]").forEach(function(e){e.removeAttribute("data-ok")});comentariosVarrer()}}).catch(function(){})}
 
