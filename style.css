@@ -376,3 +376,20 @@ body.modal-aberto{overflow:hidden}
 .cat .novo{position:static;align-self:flex-start;margin:0}
 
 .conc,.conc li,.conc span{overflow-wrap:anywhere;min-width:0}
+
+.dest{margin:20px 0}.dest h2{margin:.2em 0 .3em}
+.dest-it{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--fg)}
+.dest-it b{font:400 1.35rem/1.15 var(--fd);color:var(--pur)}.dest-it:hover b{text-decoration:underline}
+details.aviso summary{cursor:pointer;font-family:system-ui,sans-serif}details.aviso[open] summary{margin-bottom:6px}
+
+/* toque e leitura no celular */
+nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+@media (max-width:440px){
+nav a{font-size:12px;padding:14px 2px;min-height:44px;letter-spacing:0}
+nav a.lupa{flex-basis:32px;padding:10px 0}
+.btn{padding:12px 16px;min-height:44px}
+.local{padding:8px 12px;min-height:36px;margin-top:4px}
+.dest-it{min-height:44px}
+details.aviso summary{padding:8px 0}
+.mapa-barra select{min-height:44px;font-size:16px}
+}

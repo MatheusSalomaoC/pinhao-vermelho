@@ -135,9 +135,16 @@ if(!ids.length)h+='<div class="plan">'+D+'<span>A trilha está em preparação.<
 app.innerHTML=h}
 function pagina(slug){var p=PAG[slug];if(!p)return home();document.title=p.titulo+" | Pinhão-Vermelho";
 app.innerHTML='<h1>'+esc(p.titulo)+'</h1>'+paras(p.corpo)+'<div class="sep">'+D+'</div><p><a class="btn" href="#apoie">Apoie o site</a></p>'+redesBloco()}
+function numVagas(c){var m=String(c.vagas||"").match(/\d[\d.]*/);return m?parseInt(m[0].replace(/\./g,""),10):0}
+function homeDestaques(){var hj=hojeISO(),h="";
+var ult=NOT.slice().sort(function(a,b){return String(b.d).localeCompare(String(a.d))||b.i-a.i}).slice(0,3);
+if(ult.length){h+='<section class="dest"><h2>Últimas notícias</h2>'+ult.map(function(x){var c=cidadeValida(x);return'<a class="dest-it" href="'+(x.id?'#noticia/'+esc(x.id):'#noticias')+'"><span class="ui mut">'+fdata(x.d)+' · '+(c?esc(nomeCidade(c)):x.nac?'Nacional':'Estadual')+'</span><b>'+esc(x.t)+'</b></a>'}).join("")+'<p class="ui"><a href="#noticias">Ver todas as notícias →</a></p></section>'}
+var cs=CONC.filter(function(c){return c.inscricao_fim&&c.inscricao_fim>=hj&&(!c.inscricao_inicio||c.inscricao_inicio<=hj)}).sort(function(a,b){return numVagas(b)-numVagas(a)}).slice(0,3);
+if(cs.length){h+='<section class="dest"><h2>Concursos em destaque</h2><p class="ui mut">Os abertos com mais vagas. Inscrição até a data indicada.</p>'+cs.map(function(c){return'<a class="dest-it" href="#concursos"><span class="ui mut">'+esc(c.cidade||"Estado")+' · até '+dBR(c.inscricao_fim)+'</span><b>'+esc(c.orgao)+'</b><span class="ui">'+esc(c.vagas)+'</span></a>'}).join("")+'<p class="ui"><a href="#concursos">Ver todos os concursos →</a></p></section>'}
+return h}
 function home(){
 app.innerHTML='<section class="hero hero-foto" aria-label="Pinhão-Vermelho"><div class="hero-in"><h1>Pinhão-Vermelho</h1><p class="hero-sub">Notícias e formação do Espírito Santo, do ponto de vista de quem trabalha.</p><p class="hero-cta"><a class="hbtn" href="#noticias">Ler as notícias</a><a class="hbtn vazio" href="#formacao">Formação</a></p><blockquote class="lema">“A emancipação dos trabalhadores será obra dos próprios trabalhadores.”<cite>Marx</cite></blockquote></div></section>'
-+'<div class="busca-home">'+buscaHTML()+'</div><div id="portas"><div class="grid">'+homeExtras()
++'<div class="busca-home">'+buscaHTML()+'</div>'+homeDestaques()+'<div id="portas"><div class="grid">'+homeExtras()
 +'<a class="door" href="#noticias">'+D+'<div><b>Notícias</b><span>O que acontece no Espírito Santo, cidade por cidade, do ponto de vista de quem trabalha.</span></div></a>'
 +'<a class="door" href="#concursos">'+D+'<div><b>Concursos no ES</b><span>Concursos e seleções abertas no estado, com prazo, salário e link do edital.</span></div></a>'
 +'<a class="door" href="#formacao">'+D+'<div><b>Formação</b><span>'+(CFG.formacao_em_breve?'Textos curtos de formação marxista, em '+COLS.length+' colunas. Em breve.':'Textos curtos de formação marxista, em '+COLS.length+' colunas. '+nTexts()+' no ar, mais a cada semana.')+'</span></div></a>'
@@ -226,16 +233,16 @@ function noticias(slug,alvo){
 var cont={},ord=NOT.slice().sort(function(a,b){return String(b.d).localeCompare(String(a.d))});
 ord.forEach(function(n){var c=cidadeValida(n);if(c)cont[c]=(cont[c]||0)+1});
 if(slug&&slug!=="brasil"&&!nomeCidade(slug))slug="";
-var h='<h1>Notícias</h1><p class="mut">O Espírito Santo, cidade por cidade. Toque numa cidade do mapa para ver só as notícias dela, ou leia tudo o que acontece no estado.</p>'
-+'<div class="aviso" id="nt-sobre"><p><b>Para que serve esta página.</b> Reunir as principais e mais relevantes notícias para o povo trabalhador. Sempre indicamos a fonte original, com link, para você ler a reportagem completa. E estamos abertos ao diálogo com o público: comente nas notícias ou <a href="#pauta">mande uma pauta</a>.</p>'
-+'<p><b>Atenção.</b> O site usa inteligência artificial (IA) em diversos serviços, inclusive para buscar e resumir notícias. Por isso estamos sujeitos a erros. Se encontrar algum, avise pelos comentários ou pela pauta, e confira sempre a fonte original.</p></div>'+redesLinha("Acompanhe também nas redes:");
+var h='<h1>Notícias</h1><p class="mut">O Espírito Santo, cidade por cidade. Toque numa cidade do mapa para ver só as notícias dela, ou leia tudo o que acontece no estado.</p>';
+var sobre='<details class="aviso" id="nt-sobre"><summary><b>Sobre esta página e o uso de IA</b></summary><p><b>Para que serve.</b> Reunir as principais e mais relevantes notícias para o povo trabalhador. Sempre indicamos a fonte original, com link, para você ler a reportagem completa. E estamos abertos ao diálogo com o público: comente nas notícias ou <a href="#pauta">mande uma pauta</a>.</p>'
++'<p><b>Atenção.</b> O site usa inteligência artificial (IA) em diversos serviços, inclusive para buscar e resumir notícias. Por isso estamos sujeitos a erros. Se encontrar algum, avise pelos comentários ou pela pauta, e confira sempre a fonte original.</p></details>';
 if(MAPA){
 var op='<option value="">Todas as notícias ('+NOT.length+')</option><option value="brasil">Notícias nacionais ('+NOT.filter(function(n){return n.nac}).length+')</option>';
 MAPA.cidades.forEach(function(c){op+='<option value="'+c.slug+'">'+esc(c.nome)+(cont[c.slug]?' ('+cont[c.slug]+')':'')+'</option>'});
 h+='<div class="mapas"><div id="mapa"></div><button type="button" class="br" id="mapa-br" aria-label="Ver só as notícias nacionais">'+BR_SVG+'<span>Notícias Nacionais</span></button></div><div class="mapa-barra"><label for="cid-sel" class="ui">Cidade</label><select id="cid-sel">'+op+'</select></div>'
 +'<div class="legenda ui"><span><i class="sw tem"></i>Tem notícia</span><span><i class="sw sel"></i>Cidade escolhida</span><span class="mut">Dois dedos ou + e − para aproximar</span></div>'}
-h+='<div id="mande"></div>';
-h+='<div id="nt-lista"></div>';
+h+=sobre+'<div id="mande"></div>';
+h+='<div id="nt-lista"></div>'+redesLinha("Acompanhe também nas redes:");
 app.innerHTML=h;
 var lista=document.getElementById("nt-lista"),selEl=document.getElementById("cid-sel"),mapa=null;
 function mostra(sl,rolar){
@@ -243,8 +250,11 @@ var itens=sl==='brasil'?ord.filter(function(n){return n.nac}):sl?ord.filter(func
 var nome=sl==='brasil'?'Notícias nacionais':nomeCidade(sl),t='<div class="nt-cab"><h2>'+(sl?esc(nome):'Todas as notícias')+'</h2><span class="mut">'+itens.length+(itens.length===1?' notícia':' notícias')+'</span>'+(sl?'<button class="btn alt" type="button" id="nt-todo">Ver todas as notícias</button>':'')+'</div>';
 if(!NOT.length)t+='<div class="plan">'+D+'<span>Ainda não há notícias publicadas.</span></div>';
 else if(!itens.length)t+='<div class="plan">'+D+'<span>Ainda não há notícias de '+esc(nome)+'. Escolha outra cidade ou veja todas.</span></div>';
-itens.forEach(function(x){t+=cartaoNoticia(x)});
+var lim=12;if(alvo!=null&&alvo!==""){itens.forEach(function(x,ix){if(String(x.i)===String(alvo)&&ix+1>lim)lim=ix+1})}
+itens.slice(0,lim).forEach(function(x){t+=cartaoNoticia(x)});
+if(itens.length>lim)t+='<p class="ui" style="text-align:center"><button class="btn alt" type="button" id="nt-mais">Mostrar mais notícias ('+(itens.length-lim)+' restantes)</button></p>';
 lista.innerHTML=t;
+var bm=document.getElementById("nt-mais");if(bm)bm.onclick=function(){var ps=document.createElement("div"),h2="";itens.slice(lim,lim+12).forEach(function(x){h2+=cartaoNoticia(x)});ps.innerHTML=h2;var pai=bm.parentNode;while(ps.firstChild)lista.insertBefore(ps.firstChild,pai);lim+=12;if(itens.length>lim)bm.textContent="Mostrar mais notícias ("+(itens.length-lim)+" restantes)";else pai.remove()};
 var b=document.getElementById("nt-todo");if(b)b.onclick=function(){escolhe("",true)};
 if(rolar)lista.scrollIntoView({block:"start"})}
 function escolhe(sl,moverMapa,rolar){
@@ -338,15 +348,18 @@ var at=CONC.reduce(function(m,c){return c.atualizado>m?c.atualizado:m},"");
 var h='<h1>Concursos e seleções abertas no ES</h1><p>Vagas públicas no Espírito Santo, com prazo, salário e link da fonte. Concurso é caminho de trabalho com estabilidade e direitos, e muita gente perde o prazo por falta de informação.</p>'
 +'<div class="aviso"><p><b>Atenção:</b> o site usa inteligência artificial (IA) para reunir estas informações e pode errar. Confira sempre datas, taxas e requisitos no edital oficial antes de se inscrever.</p>'+(at?'<p>Última atualização: '+dBR(at)+'.</p>':'')+'</div>';
 if(!L.length)h+='<p class="mut">Nenhuma inscrição aberta ou prevista no momento. Volte em breve.</p>';
+var cids=[];L.forEach(function(c){var k=c.cidade||"Todo o estado";if(cids.indexOf(k)<0)cids.push(k)});cids.sort(function(a,b){return a.localeCompare(b,"pt")});
+if(cids.length>1)h+='<div class="mapa-barra"><label for="conc-cid" class="ui">Filtrar por cidade</label><select id="conc-cid"><option value="">Todas ('+L.length+')</option>'+cids.map(function(k){return'<option value="'+esc(k)+'">'+esc(k)+' ('+L.filter(function(c){return (c.cidade||"Todo o estado")===k}).length+')</option>'}).join("")+'</select></div>';
 L.forEach(function(c){var d=dias(c),sel=aberta(c)?(d===0?"Último dia de inscrição":d<=3?"Encerra em "+d+(d===1?" dia":" dias"):"Inscrições abertas"):"Abre em "+dBR(c.inscricao_inicio);
 var per=c.inscricao_inicio&&c.inscricao_fim?dBR(c.inscricao_inicio)+" a "+dBR(c.inscricao_fim):c.inscricao_fim?"Até "+dBR(c.inscricao_fim):"";
-h+='<article class="conc"><h2>'+esc(c.orgao)+'</h2><p class="ui"><b>'+esc(sel)+'</b> · '+esc(c.tipo)+(c.cidade?' · '+esc(c.cidade):'')+'</p><ul class="mk">'
+h+='<article class="conc" data-cid="'+esc(c.cidade||"Todo o estado")+'"><h2>'+esc(c.orgao)+'</h2><p class="ui"><b>'+esc(sel)+'</b> · '+esc(c.tipo)+(c.cidade?' · '+esc(c.cidade):'')+'</p><ul class="mk">'
 +[["Vagas",c.vagas],["Cargos",c.cargos],["Salário",c.salario],["Inscrição",per],["Como se inscrever",c.inscricao_forma],["Taxa",c.taxa],["Banca",c.banca],["Prova",c.prova]].filter(function(x){return x[1]}).map(function(x){return'<li>'+D+'<span><b>'+x[0]+':</b> '+esc(x[1])+'</span></li>'}).join("")+'</ul>'
 +'<p class="ui">'+(c.edital?'<a target="_blank" rel="noopener" href="'+esc(c.edital)+'">Edital oficial</a> · ':'')+'<a target="_blank" rel="noopener" href="'+esc(c.fonte)+'">Fonte: '+esc(c.fonte_nome||"link")+'</a></p></article>'});
-h+='<p><a href="#pauta">Viu um concurso que não está aqui? Mande para a gente.</a></p>';app.innerHTML=h}
+h+='<p><a href="#pauta">Viu um concurso que não está aqui? Mande para a gente.</a></p>';app.innerHTML=h;
+var fs=document.getElementById("conc-cid");if(fs)fs.onchange=function(){var v=fs.value;[].forEach.call(document.querySelectorAll("article.conc"),function(a){a.style.display=(!v||a.getAttribute("data-cid")===v)?"":"none"})}}
 
 /* ---------- rotas ---------- */
-function route(){var h=location.hash.slice(1)||"inicio",s="";if(h!=="inicio")fecharApoio();repAtual=null;tip.style.display="none";pararVoz();sairFoco();document.title="Pinhão-Vermelho";
+function route(){var h=location.hash.slice(1)||window.PV_PAGE||"inicio",s="";if(h!=="inicio")fecharApoio();repAtual=null;tip.style.display="none";pararVoz();sairFoco();document.title="Pinhão-Vermelho";
 if(h==="formacao"){formacao();s="formacao"}
 else if(h.indexOf("coluna-")===0){col(h.slice(7));s="formacao"}
 else if(h.indexOf("texto-")===0){txt(h.slice(6));s="formacao"}
