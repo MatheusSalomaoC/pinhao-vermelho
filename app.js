@@ -365,6 +365,7 @@ else if(h==="privacidade"||h==="termos"){pagina(h)}
 else if(typeof CONTA_ROTAS!=="undefined"&&CONTA_ROTAS.indexOf(h)>-1){contaRota(h);s=(h==="avisos"||h==="pauta"||h==="sair-da-lista")?"":"conta"}
 else if(h==="quem-somos"||h==="como-financiamos"){pagina(h)}
 else{home();janelaApoio()}
+if(h!=="inicio"&&document.title==="Pinhão-Vermelho"&&s){var na=document.querySelector('#nav a[data-s="'+s+'"]');var nt=na&&(na.getAttribute("aria-label")||na.textContent.trim());if(nt)document.title=nt+" | Pinhão-Vermelho"}
 document.querySelectorAll("#nav a").forEach(function(a){if(a.getAttribute("data-s")===s)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 if(!(h.indexOf("noticia-")===0))window.scrollTo(0,0);if(typeof contaVisita==="function")contaVisita(h)}
 

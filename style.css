@@ -374,3 +374,5 @@ body.modal-aberto{overflow:hidden}
 .migalhas{font-size:.9rem}
 .cat{min-width:0;overflow-wrap:anywhere}.cat b{font-size:1.1rem}
 .cat .novo{position:static;align-self:flex-start;margin:0}
+
+.conc,.conc li,.conc span{overflow-wrap:anywhere;min-width:0}
