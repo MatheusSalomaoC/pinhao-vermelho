@@ -354,3 +354,5 @@ nav a.lupa{flex:0 0 40px}nav a.lupa svg{width:21px;height:21px}
 .mod-item b{font:400 1.2rem/1.1 var(--fd);text-transform:uppercase}.mod-item code{word-break:break-all}.mod-item .btn{margin:0}
 .mod-breve{font:400 1.6rem/1 var(--fd);color:var(--acc);letter-spacing:.06em;border:2px double var(--pur);padding:6px 12px;border-radius:6px}
 body.modal-aberto{overflow:hidden}
+.prod{border:1px solid var(--line);border-radius:10px;padding:2px 16px 8px;margin:14px 0;background:var(--card)}.prod.dest{border:2px solid var(--pur)}.prod h3{margin:.6em 0 .1em}
+.loja-cats{display:flex;flex-wrap:wrap;gap:8px}.loja-cats .chip{padding:7px 12px;font-size:.85rem;text-decoration:none;color:var(--pur);border-color:var(--pur)}

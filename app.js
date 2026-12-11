@@ -1,6 +1,6 @@
 /* Pinhão-Vermelho: lê os arquivos de content/ e monta as telas. */
 var TRILHA=null,PAG={};
-var CONC=[],COLS=[],CBY={},FORM={},TEXTS={},TBY={},PAUTAS={},GL=[],NOT=[],REP=[],RBY={},MAPA=null,CFG={pix:"",titular:""};
+var LOJA={},CONC=[],COLS=[],CBY={},FORM={},TEXTS={},TBY={},PAUTAS={},GL=[],NOT=[],REP=[],RBY={},MAPA=null,CFG={pix:"",titular:""};
 var NOVO_DIAS={noticia:2,formacao:30,reportagem:7};
 var D='<svg class="dg" viewBox="0 0 48 48" aria-hidden="true"><use href="#adaga"/></svg>';
 var tip=document.getElementById("tip"),app=document.getElementById("app");
@@ -80,8 +80,8 @@ function shareUrl(id){return new URL("p/"+id+".html",document.baseURI).href}
 
 /* ---------- carregar conteúdo ---------- */
 function carregar(){
-return Promise.all([J("content/colunas.json"),J("content/pautas.json"),J("content/glossario.json"),J("content/noticias.json"),J("content/config.json"),J("content/textos/indice.json"),J("content/reportagens/indice.json").catch(function(){return[]}),J("content/mapa-es.json").catch(function(){return null}),J("content/formacao.json").catch(function(){return{}}),J("content/trilha.json").catch(function(){return null}),J("content/paginas.json").catch(function(){return{}}),J("content/concursos.json").catch(function(){return[]})]).then(function(r){
-FORM=r[8]||{};TRILHA=r[9]&&r[9].textos?r[9]:null;PAG=r[10]||{};CONC=r[11]||[];
+return Promise.all([J("content/colunas.json"),J("content/pautas.json"),J("content/glossario.json"),J("content/noticias.json"),J("content/config.json"),J("content/textos/indice.json"),J("content/reportagens/indice.json").catch(function(){return[]}),J("content/mapa-es.json").catch(function(){return null}),J("content/formacao.json").catch(function(){return{}}),J("content/trilha.json").catch(function(){return null}),J("content/paginas.json").catch(function(){return{}}),J("content/concursos.json").catch(function(){return[]}),J("content/loja.json").catch(function(){return{}})]).then(function(r){
+FORM=r[8]||{};TRILHA=r[9]&&r[9].textos?r[9]:null;PAG=r[10]||{};CONC=r[11]||[];LOJA=r[12]||{};
 MAPA=r[7];
 COLS=r[0].map(function(c){var o={s:c.slug,t:c.titulo,d:c.descricao};CBY[c.slug]=o;return o});PAUTAS=r[1];GL=r[2];CFG=r[4];
 NOT=r[3].map(function(n,i){var co=n.corpo||[];return{i:i,id:n.id||"",d:n.data,t:n.titulo,sub:n.subtitulo||"",co:co,pq:n.por_que||"",tema:n.tema||"",fn:n.fonte_nome||"",r:n.subtitulo?[n.subtitulo].concat(co,n.por_que?["Por que importa: "+n.por_que]:[]).join("\n\n"):n.resumo,f:n.fonte,ex:n.exemplo,c:n.capa||"",nac:n.abrangencia==="nacional",cid:n.cidade?slugify(n.cidade):""}});
@@ -294,7 +294,15 @@ app.querySelectorAll("[data-v]").forEach(function(b){b.onclick=function(){var m=
 var b=document.getElementById("cp");if(b)b.onclick=function(){var m=document.getElementById("cpm");try{navigator.clipboard.writeText(CFG.pix).then(function(){m.textContent=" Chave copiada."},function(){m.textContent=" Não deu para copiar. Toque na chave para selecionar."})}catch(e){m.textContent=" Não deu para copiar. Toque na chave para selecionar."}}}
 
 /* ---------- loja e janela de apoio ---------- */
-function loja(){document.title="Loja | Pinhão-Vermelho";app.innerHTML='<h1>Loja</h1><p>Aqui ficarão os produtos do Pinhão-Vermelho. A compra é feita em sites externos de pagamento, que já funcionam para isso; o nosso site não recebe dados de pagamento.</p>'+embreve("Os primeiros produtos chegam em breve.")}
+function loja(){document.title="Loja | Pinhão-Vermelho";var cs=LOJA.categorias||[];
+var h='<h1>Loja</h1>';
+if(!cs.length){app.innerHTML=h+'<p>Aqui ficarão os produtos do Pinhão-Vermelho. A compra é feita em sites externos de pagamento.</p>'+embreve("Os primeiros produtos chegam em breve.");return}
+h+='<p class="lead">'+esc(LOJA.titulo||"")+'</p><p>'+esc(LOJA.parceria||"")+'</p><div class="aviso"><p>A compra é feita na <b>Hotmart</b>, um site externo e seguro de pagamento. O Pinhão-Vermelho não recebe nem guarda dados de pagamento. O preço e as formas de pagamento aparecem na página de cada produto.</p></div>'
++'<p class="loja-cats ui">'+cs.map(function(c){return'<a class="chip" href="#loja" data-ir="lj-'+esc(c.id)+'">'+esc(c.titulo)+'</a>'}).join(" ")+'</p>';
+cs.forEach(function(c){h+='<section id="lj-'+esc(c.id)+'"><h2>'+esc(c.titulo)+'</h2><p>'+esc(c.descricao)+'</p>'
++(c.produtos||[]).map(function(p){return'<article class="prod'+(p.destaque?' dest':'')+'"><h3>'+esc(p.titulo)+'</h3><p class="ui"><b>'+esc(p.subtitulo)+'</b></p><p>'+esc(p.descricao)+'</p><p class="ui mut">'+esc(p.atividades)+' · '+esc(p.formato)+'</p><p class="ui"><a class="btn" href="'+esc(p.link)+'" target="_blank" rel="noopener noreferrer">Comprar na Hotmart</a></p></article>'}).join("")+'</section>'});
+h+='<p class="mut ui">Mais produtos chegam em breve.</p>';app.innerHTML=h;
+app.querySelectorAll("[data-ir]").forEach(function(a){a.onclick=function(e){e.preventDefault();var el=document.getElementById(a.getAttribute("data-ir"));if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}})}
 var APOIO_VISTO=false;
 function fecharApoio(){var m=document.getElementById("modal-apoio");if(m){m.remove();document.body.classList.remove("modal-aberto");if(m._foco&&m._foco.focus)try{m._foco.focus()}catch(e){}}}
 function janelaApoio(){if(APOIO_VISTO||document.getElementById("modal-apoio"))return;APOIO_VISTO=true;
@@ -302,7 +310,7 @@ var m=document.createElement("div");m.id="modal-apoio";m._foco=document.activeEl
 m.innerHTML='<div class="mod-fundo" data-fecha="1"></div><div class="mod-caixa" role="dialog" aria-modal="true" aria-labelledby="mod-t"><button type="button" class="mod-x" data-fecha="1">Fechar ✕</button><h2 id="mod-t">Ajude o Pinhão-Vermelho a continuar</h2><p>Somos um projeto coletivo, sem patrocínio de empresas. Quem sustenta o site é quem lê. Escolha como apoiar:</p>'
 +'<div class="mod-item"><b>Apoio por Pix</b>'+(CFG.pix?'<span>Chave: <code>'+esc(CFG.pix)+'</code></span><button type="button" class="btn" id="mod-pix">Copiar chave Pix</button> <span class="mut" id="mod-pm" role="status"></span>':'<span>Em breve.</span>')+' <a href="#apoie" data-fecha="1">Ver QR code e valores</a></div>'
 +(CFG.apoiase?'<div class="mod-item"><b>Apoio mensal no Apoia-se</b><span>Contribua todo mês, com o valor que couber no seu bolso.</span><a class="btn" href="'+esc(CFG.apoiase)+'" target="_blank" rel="noopener">Apoiar no Apoia-se</a></div>':'')
-+'<div class="mod-item"><b>Loja</b><span class="mod-breve">EM BREVE</span><span>Produtos do Pinhão-Vermelho, com compra em sites externos.</span><a href="#loja" data-fecha="1">Conhecer a loja</a></div></div>';
++'<div class="mod-item"><b>Loja</b><span>Material didático para escolas, professores e famílias, em parceria com a profª Letícia Lima.</span><a class="btn" href="#loja" data-fecha="1">Conhecer a loja</a></div></div>';
 document.body.appendChild(m);document.body.classList.add("modal-aberto");
 m.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-fecha]"):null;if(t)fecharApoio()});
 m.addEventListener("keydown",function(e){if(e.key==="Escape")fecharApoio();if(e.key==="Tab"){var f=m.querySelectorAll("button,a[href]");if(!f.length)return;var a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
