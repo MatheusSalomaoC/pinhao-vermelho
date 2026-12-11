@@ -108,3 +108,11 @@ A enquete e os comentários aparecem sozinhos na página de cada notícia; não 
 - Sempre que fizer sentido e a fonte permitir, explique no `corpo` ou no `por_que` como o assunto atinge o Espírito Santo (ex.: quantos capixabas recebem o benefício, qual categoria do estado é afetada). Não invente número estadual: se a fonte não traz, diga só o que for verificável, sem chutar.
 - Mesmo tom das demais: crítica e defesa da classe trabalhadora, só a partir dos fatos, fonte com link, palavras próprias, janela de 36 horas, conferir o alcance dos números (país x ES).
 - Use fontes nacionais confiáveis (Agência Brasil, Agência Senado, Agência Câmara, g1, Folha, Brasil de Fato, Valor, sites oficiais, DIEESE) e confirme na própria página da fonte.
+
+
+## NOVA REGRA DE QUANTIDADE (decisão do editor, 11/12/2026) — substitui as cotas anteriores
+
+- Publicar (ou, a partir de 14/12, deixar como rascunho) apenas as **5 notícias do dia mais relevantes, populares, chamativas e impactantes** para quem trabalha no ES. Nada de cota de 15, nem mínimo de 8 municipais, nem 1 a 2 nacionais obrigatórias: vale a força da notícia. Ao escolher, prefira as que mexem com salário, emprego, custo de vida, serviços públicos, dinheiro público e lutas, e as que mais pessoas vão querer ler e compartilhar.
+- Pode ser estadual, municipal ou nacional (com impacto explicado no ES). Cheque as 3 últimas notícias de cada categoria para não repetir assunto.
+- **Cobertura do mapa:** como são 5 por dia e 23 cidades, em caso de empate de relevância dê preferência a cidades sem notícia há mais tempo (confira a data mais recente de cada cidade em `content/noticias.json`). Meta: nenhuma cidade ficar mais de 3 dias sem notícia, SEM publicar notícia fraca só para cumprir. Se não houver nada relevante para a cidade, diga isso no e-mail.
+- Concursos continuam sendo atualizados todo dia.
