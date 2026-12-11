@@ -294,15 +294,25 @@ app.querySelectorAll("[data-v]").forEach(function(b){b.onclick=function(){var m=
 var b=document.getElementById("cp");if(b)b.onclick=function(){var m=document.getElementById("cpm");try{navigator.clipboard.writeText(CFG.pix).then(function(){m.textContent=" Chave copiada."},function(){m.textContent=" Não deu para copiar. Toque na chave para selecionar."})}catch(e){m.textContent=" Não deu para copiar. Toque na chave para selecionar."}}}
 
 /* ---------- loja e janela de apoio ---------- */
-function loja(){document.title="Loja | Pinhão-Vermelho";var cs=LOJA.categorias||[];
-var h='<h1>Loja</h1>';
-if(!cs.length){app.innerHTML=h+'<p>Aqui ficarão os produtos do Pinhão-Vermelho. A compra é feita em sites externos de pagamento.</p>'+embreve("Os primeiros produtos chegam em breve.");return}
-h+='<p class="lead">'+esc(LOJA.titulo||"")+'</p><p>'+esc(LOJA.parceria||"")+'</p><div class="aviso"><p>A compra é feita na <b>Hotmart</b>, um site externo e seguro de pagamento. O Pinhão-Vermelho não recebe nem guarda dados de pagamento. O preço e as formas de pagamento aparecem na página de cada produto.</p></div>'
-+'<p class="loja-cats ui">'+cs.map(function(c){return'<a class="chip" href="#loja" data-ir="lj-'+esc(c.id)+'">'+esc(c.titulo)+'</a>'}).join(" ")+'</p>';
-cs.forEach(function(c){h+='<section id="lj-'+esc(c.id)+'"><h2>'+esc(c.titulo)+'</h2><p>'+esc(c.descricao)+'</p>'
-+(c.produtos||[]).map(function(p){return'<article class="prod'+(p.destaque?' dest':'')+'"><h3>'+esc(p.titulo)+'</h3><p class="ui"><b>'+esc(p.subtitulo)+'</b></p><p>'+esc(p.descricao)+'</p><p class="ui mut">'+esc(p.atividades)+' · '+esc(p.formato)+'</p><p class="ui"><a class="btn" href="'+esc(p.link)+'" target="_blank" rel="noopener noreferrer">Comprar na Hotmart</a></p></article>'}).join("")+'</section>'});
-h+='<p class="mut ui">Mais produtos chegam em breve.</p>';app.innerHTML=h;
-app.querySelectorAll("[data-ir]").forEach(function(a){a.onclick=function(e){e.preventDefault();var el=document.getElementById(a.getAttribute("data-ir"));if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}})}
+var LJ_ICON={"lapis": "<path d=\"M14 50l4-12L44 12l8 8-26 26z\"/><path d=\"M40 16l8 8M18 38l8 8\"/>", "livro": "<path d=\"M32 18C24 12 14 12 8 14v32c6-2 16-2 24 4 8-6 18-6 24-4V14c-6-2-16-2-24 4z\"/><path d=\"M32 18v32\"/>", "capelo": "<path d=\"M32 14l26 12-26 12L6 26z\"/><path d=\"M16 32v12c8 6 24 6 32 0V32M58 26v14\"/>", "lousa": "<path d=\"M8 12h48v30H8z\"/><path d=\"M24 52h16M32 42v10M16 22h20M16 30h12\"/><path d=\"M44 24l2 4 4 .6-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.6z\"/>"};
+function ljIcone(n){return'<span class="cat-ic"><svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(LJ_ICON[n]||LJ_ICON.livro)+'</svg></span>'}
+function ljAcha(partes){var no={filhos:LOJA.categorias||[]},tr=[];for(var i=0;i<partes.length;i++){var f=(no.filhos||[]).filter(function(c){return c.id===partes[i]})[0];if(!f)return null;no=f;tr.push(f)}return{no:no,tr:tr}}
+function ljProduto(id){var ach=null;(function v(l,tr){(l||[]).forEach(function(c){(c.produtos||[]).forEach(function(p){if(p.id===id)ach={p:p,tr:tr.concat(c)}});v(c.filhos,tr.concat(c))})})(LOJA.categorias,[]);return ach}
+function ljCaminho(tr){return tr.map(function(c,i){return c.id}).join("/")}
+function ljMigalhas(tr,fim){var h='<p class="ui migalhas"><a href="#loja">Loja</a>',ac=[];tr.forEach(function(c){ac.push(c.id);h+=' › <a href="#loja/'+esc(ac.join("/"))+'">'+esc(c.titulo)+'</a>'});return h+(fim?' › '+esc(fim):'')+'</p>'}
+function ljCaixa(c,base){return'<a class="cat" href="#loja/'+esc(base?base+"/"+c.id:c.id)+'">'+ljIcone(c.icone)+'<b>'+esc(c.titulo)+'</b><span class="ds">'+esc(c.descricao||"")+'</span></a>'}
+function loja(path){document.title="Loja | Pinhão-Vermelho";var cs=LOJA.categorias||[];
+if(!cs.length){app.innerHTML='<h1>Loja</h1><p>Aqui ficarão os produtos do Pinhão-Vermelho.</p>'+embreve("Os primeiros produtos chegam em breve.");return}
+var P=(path||"").split("/").filter(Boolean),h;
+if(P[0]==="produto"){var q=ljProduto(P[1]);if(!q){location.hash="#loja";return}var p=q.p;document.title=p.titulo+" | Loja | Pinhão-Vermelho";
+h=ljMigalhas(q.tr,p.titulo)+'<img class="prod-foto" src="'+esc(p.imagem)+'" alt="Capa do material: '+esc(p.titulo)+', '+esc(q.tr[q.tr.length-1].titulo)+'" width="720" height="720"><h1>'+esc(p.titulo)+'</h1><p class="lead"><em>'+esc(p.subtitulo)+'</em></p><p>'+esc(p.descricao)+'</p><p class="ui mut">'+esc(p.atividades)+' · '+esc(p.formato)+'</p><p class="ui"><a class="btn" href="'+esc(p.link)+'" target="_blank" rel="noopener noreferrer">Comprar na Hotmart</a></p><p class="ui mut">Você será levado à Hotmart, site externo de pagamento. O preço e as formas de pagamento aparecem lá.</p>';app.innerHTML=h;return}
+var a=P.length?ljAcha(P):{no:{filhos:cs},tr:[]};if(!a){location.hash="#loja";return}
+var no=a.no;h=P.length?ljMigalhas(a.tr):"";h+='<h1>'+esc(P.length?no.titulo:"Loja")+'</h1>';
+if(!P.length)h+='<p>'+esc(LOJA.intro||"")+'</p>';else if(no.descricao&&!no.professora)h+='<p>'+esc(no.descricao)+'</p>';
+if(no.professora){var pr=no.professora;h+='<div class="prof"><img src="'+esc(pr.foto)+'" alt="Foto da '+esc(pr.nome)+'" width="400" height="375"><div><span class="chip">'+esc(pr.rotulo)+'</span><h2>'+esc(pr.nome)+'</h2><p>'+esc(pr.texto)+'</p><ul class="mk">'+(pr.pontos||[]).map(function(t){return'<li>'+D+'<span>'+esc(t)+'</span></li>'}).join("")+'</ul></div></div>'}
+if(no.filhos){h+='<div class="cats">'+no.filhos.map(function(c){return ljCaixa(c,ljCaminho(a.tr))}).join("")+(P.length?'':'<div class="cat off">'+ljIcone("livro")+'<span class="novo p em">EM BREVE</span><b>Mais categorias</b><span class="ds">Novos produtos chegam em breve.</span></div>')+'</div>'}
+if(no.produtos){h+='<div class="prods">'+no.produtos.map(function(p){return'<article class="prod"><a href="#loja/produto/'+esc(p.id)+'"><img src="'+esc(p.imagem)+'" alt="Capa do material: '+esc(p.titulo)+'" width="720" height="720" loading="lazy"></a><h3>'+esc(p.titulo)+'</h3><p>'+esc(p.breve)+'</p><p class="ui prod-bt"><a class="btn alt" href="#loja/produto/'+esc(p.id)+'">Saiba mais</a><a class="btn" href="'+esc(p.link)+'" target="_blank" rel="noopener noreferrer">Compre</a></p></article>'}).join("")+'</div>'}
+app.innerHTML=h}
 var APOIO_VISTO=false;
 function fecharApoio(){var m=document.getElementById("modal-apoio");if(m){m.remove();document.body.classList.remove("modal-aberto");if(m._foco&&m._foco.focus)try{m._foco.focus()}catch(e){}}}
 function janelaApoio(){if(APOIO_VISTO||document.getElementById("modal-apoio"))return;APOIO_VISTO=true;
@@ -347,7 +357,7 @@ else if(h.indexOf("noticia-")===0){noticias("",h.slice(8));s="noticias"}
 else if(h==="reportagens"){reportagens();s="reportagens"}
 else if(h.indexOf("reportagem-")===0){reportagem(h.slice(11));s="reportagens"}
 else if(h==="concursos"){concursos();s="concursos"}
-else if(h==="loja"){loja();s="loja"}
+else if(h==="loja"||h.indexOf("loja/")===0){loja(h.slice(5));s="loja"}
 else if(h==="apoie"){apoie();s="apoie"}
 else if(h==="busca"){paginaBusca();s="busca"}
 else if(h==="comece"){comece();s="formacao"}

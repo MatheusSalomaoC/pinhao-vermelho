@@ -1,105 +1,134 @@
 {
- "titulo": "Material didático para escolas, professores e famílias",
- "parceria": "Os primeiros produtos da loja são fruto de uma parceria com a professora Letícia Lima, pedagoga e especialista na elaboração e adaptação de materiais didáticos. Cada atividade vem em dois modelos de PDF: Livro e Caderno.",
+ "titulo": "Loja",
+ "intro": "Produtos do Pinhão-Vermelho. A compra é feita na Hotmart, site externo de pagamento: não recebemos dados de pagamento.",
  "categorias": [
   {
-   "id": "fundamental-1",
-   "titulo": "Ensino Fundamental 1 (1º ao 5º ano)",
-   "descricao": "Língua Portuguesa para alfabetização e anos iniciais, com textos de domínio público, gabarito e orientações ao professor.",
-   "produtos": [
+   "id": "leticia-lima",
+   "titulo": "Parceria com a professora Letícia Lima",
+   "descricao": "Material didático para escolas, professores e famílias",
+   "icone": "lousa",
+   "professora": {
+    "nome": "Profª Letícia Lima",
+    "rotulo": "Especialista em Materiais Didáticos",
+    "foto": "assets/loja/leticia-lima.jpg",
+    "texto": "Pedagoga, professora de língua portuguesa e história. Especialista em elaboração e adaptação de material didático.",
+    "pontos": [
+     "Foco em metodologias ativas e desenvolvimento leitor",
+     "Conteúdo validado para o contexto escolar brasileiro"
+    ]
+   },
+   "filhos": [
     {
-     "id": "f1-completo",
-     "titulo": "Fundamental 1: coleção completa",
-     "subtitulo": "100 atividades de Língua Portuguesa",
-     "descricao": "Do 1º ao 5º ano, com 20 atividades por ano, alinhadas à BNCC (Base Nacional Comum Curricular), textos de domínio público, gabarito e instruções ao professor. Para professores, famílias (homeschooling) e reforço escolar.",
-     "atividades": "100 atividades em 10 PDFs",
-     "formato": "PDF para imprimir, nos modelos Livro (apostila colorida) e Caderno (fundo branco, para colar no caderno)",
-     "link": "https://pinhaovermelho.hotmart.host/leitura-lingua-e-literatura-fundamental-1-1-ao-5-ano-100-atividades-de-lingua-portuguesa-3b26a5ba-ebfd-4729-a80a-3d049131b071",
-     "destaque": true
+     "id": "fundamental-1",
+     "titulo": "Fundamental 1",
+     "descricao": "1º ao 5º ano",
+     "icone": "lapis",
+     "produtos": [
+      {
+       "id": "f1-completo",
+       "titulo": "Fundamental 1: coleção completa",
+       "subtitulo": "100 atividades de Língua Portuguesa",
+       "descricao": "Do 1º ao 5º ano, com 20 atividades por ano, alinhadas à BNCC (Base Nacional Comum Curricular), textos de domínio público, gabarito e instruções ao professor. Para professores, famílias (homeschooling) e reforço escolar.",
+       "atividades": "100 atividades em 10 PDFs",
+       "formato": "PDF para imprimir, nos modelos Livro (apostila colorida) e Caderno (fundo branco, para colar no caderno)",
+       "link": "https://pinhaovermelho.hotmart.host/leitura-lingua-e-literatura-fundamental-1-1-ao-5-ano-100-atividades-de-lingua-portuguesa-3b26a5ba-ebfd-4729-a80a-3d049131b071",
+       "breve": "100 atividades de Língua Portuguesa, do 1º ao 5º ano.",
+       "imagem": "assets/loja/f1-completo.jpg"
+      },
+      {
+       "id": "f1-1ano",
+       "titulo": "1º ano",
+       "subtitulo": "20 atividades orais com parlendas, cantigas e trava-línguas",
+       "descricao": "Atividades orais de alfabetização com parlendas, cantigas, trava-línguas, quadrinhas e pequenas histórias. Trabalham rima, ritmo, sílabas e sons das letras, com habilidades da BNCC.",
+       "atividades": "20 atividades (80 questões)",
+       "formato": "E-book com 2 PDFs: Modelo Livro e Modelo Caderno",
+       "link": "https://go.hotmart.com/A108892450T",
+       "breve": "20 atividades orais com parlendas, cantigas e trava-línguas.",
+       "imagem": "assets/loja/f1-1ano.jpg"
+      },
+      {
+       "id": "f1-2ano",
+       "titulo": "2º ano",
+       "subtitulo": "20 atividades com fábulas, cantigas, adivinhas e contos",
+       "descricao": "Atividades prontas para imprimir, com fábulas, cantigas, adivinhas, contos e lendas. Cada uma traz 5 questões de interpretação, análise linguística, gênero textual e produção de texto.",
+       "atividades": "20 atividades",
+       "formato": "E-book com 2 PDFs: Modelo Livro e Modelo Caderno",
+       "link": "https://go.hotmart.com/H108892562A",
+       "breve": "20 atividades com fábulas, cantigas, adivinhas e contos.",
+       "imagem": "assets/loja/f1-2ano.jpg"
+      },
+      {
+       "id": "f1-3ano",
+       "titulo": "3º ano",
+       "subtitulo": "20 atividades com fábulas, contos de fadas, lendas e cartas",
+       "descricao": "Fábulas, contos de fadas, lendas brasileiras, cantigas e cartas, com vocabulário, quadro “Você sabia?” e habilidades da BNCC.",
+       "atividades": "20 atividades",
+       "formato": "E-book com 2 PDFs: Modelo Livro e Modelo Caderno",
+       "link": "https://go.hotmart.com/L108892639W",
+       "breve": "20 atividades com fábulas, contos de fadas, lendas e cartas.",
+       "imagem": "assets/loja/f1-3ano.jpg"
+      },
+      {
+       "id": "f1-4ano",
+       "titulo": "4º ano",
+       "subtitulo": "20 atividades com lendas, notícias, carta, entrevista e teatro",
+       "descricao": "Trabalha os principais gêneros textuais: contos, fábulas, poemas, notícias, cartas, entrevistas, lendas e textos de teatro.",
+       "atividades": "20 atividades",
+       "formato": "E-book com 2 PDFs: Modelo Livro e Modelo Caderno",
+       "link": "https://go.hotmart.com/Q108892684N",
+       "breve": "20 atividades com lendas, notícias, carta, entrevista e teatro.",
+       "imagem": "assets/loja/f1-4ano.jpg"
+      },
+      {
+       "id": "f1-5ano",
+       "titulo": "5º ano",
+       "subtitulo": "20 atividades com contos clássicos, crônica, resenha e texto argumentativo",
+       "descricao": "Prepara para o Fundamental 2, com textos mais longos, gêneros novos e produção de texto com planejamento: crônica, notícias, resenha, texto argumentativo, verbete, regras de jogo e texto teatral.",
+       "atividades": "20 atividades",
+       "formato": "E-book com 2 PDFs: Modelo Livro e Modelo Caderno",
+       "link": "https://go.hotmart.com/B108892742V",
+       "breve": "20 atividades com contos clássicos, crônica, resenha e texto argumentativo.",
+       "imagem": "assets/loja/f1-5ano.jpg"
+      }
+     ]
     },
     {
-     "id": "f1-1ano",
-     "titulo": "1º ano",
-     "subtitulo": "20 atividades orais com parlendas, cantigas e trava-línguas",
-     "descricao": "Atividades orais de alfabetização com parlendas, cantigas, trava-línguas, quadrinhas e pequenas histórias. Trabalham rima, ritmo, sílabas e sons das letras, com habilidades da BNCC.",
-     "atividades": "20 atividades (80 questões)",
-     "formato": "E-book com 2 PDFs: Modelo Livro e Modelo Caderno",
-     "link": "https://go.hotmart.com/A108892450T",
-     "destaque": false
+     "id": "fundamental-2",
+     "titulo": "Fundamental 2",
+     "descricao": "6º ao 9º ano",
+     "icone": "livro",
+     "produtos": [
+      {
+       "id": "f2-completo",
+       "titulo": "Fundamental 2: 80 atividades com grandes autores",
+       "subtitulo": "Do 6º ao 9º ano",
+       "descricao": "Textos de grandes autores, como Esopo, Machado de Assis, Shakespeare e Camões. Cada atividade traz biografia do autor, texto ou fragmento, vocabulário, 5 questões discursivas e habilidades da BNCC.",
+       "atividades": "80 atividades (20 por ano)",
+       "formato": "8 PDFs (Livro e Caderno para cada ano) e e-book de gabarito e instruções ao professor",
+       "link": "https://go.hotmart.com/G108880792V",
+       "breve": "80 atividades com textos de grandes autores, do 6º ao 9º ano.",
+       "imagem": "assets/loja/f2-completo.jpg"
+      }
+     ]
     },
     {
-     "id": "f1-2ano",
-     "titulo": "2º ano",
-     "subtitulo": "20 atividades com fábulas, cantigas, adivinhas e contos",
-     "descricao": "Atividades prontas para imprimir, com fábulas, cantigas, adivinhas, contos e lendas. Cada uma traz 5 questões de interpretação, análise linguística, gênero textual e produção de texto.",
-     "atividades": "20 atividades",
-     "formato": "E-book com 2 PDFs: Modelo Livro e Modelo Caderno",
-     "link": "https://go.hotmart.com/H108892562A",
-     "destaque": false
-    },
-    {
-     "id": "f1-3ano",
-     "titulo": "3º ano",
-     "subtitulo": "20 atividades com fábulas, contos de fadas, lendas e cartas",
-     "descricao": "Fábulas, contos de fadas, lendas brasileiras, cantigas e cartas, com vocabulário, quadro “Você sabia?” e habilidades da BNCC.",
-     "atividades": "20 atividades",
-     "formato": "E-book com 2 PDFs: Modelo Livro e Modelo Caderno",
-     "link": "https://go.hotmart.com/L108892639W",
-     "destaque": false
-    },
-    {
-     "id": "f1-4ano",
-     "titulo": "4º ano",
-     "subtitulo": "20 atividades com lendas, notícias, carta, entrevista e teatro",
-     "descricao": "Trabalha os principais gêneros textuais: contos, fábulas, poemas, notícias, cartas, entrevistas, lendas e textos de teatro.",
-     "atividades": "20 atividades",
-     "formato": "E-book com 2 PDFs: Modelo Livro e Modelo Caderno",
-     "link": "https://go.hotmart.com/Q108892684N",
-     "destaque": false
-    },
-    {
-     "id": "f1-5ano",
-     "titulo": "5º ano",
-     "subtitulo": "20 atividades com contos clássicos, crônica, resenha e texto argumentativo",
-     "descricao": "Prepara para o Fundamental 2, com textos mais longos, gêneros novos e produção de texto com planejamento: crônica, notícias, resenha, texto argumentativo, verbete, regras de jogo e texto teatral.",
-     "atividades": "20 atividades",
-     "formato": "E-book com 2 PDFs: Modelo Livro e Modelo Caderno",
-     "link": "https://go.hotmart.com/B108892742V",
-     "destaque": false
-    }
-   ]
-  },
-  {
-   "id": "fundamental-2",
-   "titulo": "Ensino Fundamental 2 (6º ao 9º ano)",
-   "descricao": "Textos de grandes autores para a sala de aula e para o reforço escolar.",
-   "produtos": [
-    {
-     "id": "f2-completo",
-     "titulo": "Fundamental 2: 80 atividades com grandes autores",
-     "subtitulo": "Do 6º ao 9º ano",
-     "descricao": "Textos de grandes autores, como Esopo, Machado de Assis, Shakespeare e Camões. Cada atividade traz biografia do autor, texto ou fragmento, vocabulário, 5 questões discursivas e habilidades da BNCC.",
-     "atividades": "80 atividades (20 por ano)",
-     "formato": "8 PDFs (Livro e Caderno para cada ano) e e-book de gabarito e instruções ao professor",
-     "link": "https://go.hotmart.com/G108880792V",
-     "destaque": true
-    }
-   ]
-  },
-  {
-   "id": "ensino-medio",
-   "titulo": "Ensino Médio",
-   "descricao": "Literatura, questões no estilo ENEM e redação, para professores, cursinhos e estudantes.",
-   "produtos": [
-    {
-     "id": "em-completo",
-     "titulo": "Ensino Médio: 75 atividades com questões de ENEM e guia de redação",
-     "subtitulo": "Do Trovadorismo à literatura contemporânea",
-     "descricao": "Percorre as escolas literárias ano a ano: 1º ano (Trovadorismo ao Arcadismo), 2º ano (Romantismo ao Simbolismo) e 3º ano (Pré-Modernismo ao Contemporâneo). Para professores, cursinhos, escolas e quem se prepara para o ENEM e os vestibulares.",
-     "atividades": "75 atividades (25 por ano)",
-     "formato": "6 PDFs (Livro e Caderno para cada ano) e e-book de gabarito e instruções ao professor",
-     "link": "https://go.hotmart.com/U108880915T?dp=1",
-     "destaque": true
+     "id": "ensino-medio",
+     "titulo": "Ensino Médio",
+     "descricao": "Literatura, ENEM e redação",
+     "icone": "capelo",
+     "produtos": [
+      {
+       "id": "em-completo",
+       "titulo": "Ensino Médio: 75 atividades com questões de ENEM e guia de redação",
+       "subtitulo": "Do Trovadorismo à literatura contemporânea",
+       "descricao": "Percorre as escolas literárias ano a ano: 1º ano (Trovadorismo ao Arcadismo), 2º ano (Romantismo ao Simbolismo) e 3º ano (Pré-Modernismo ao Contemporâneo). Para professores, cursinhos, escolas e quem se prepara para o ENEM e os vestibulares.",
+       "atividades": "75 atividades (25 por ano)",
+       "formato": "6 PDFs (Livro e Caderno para cada ano) e e-book de gabarito e instruções ao professor",
+       "link": "https://go.hotmart.com/U108880915T?dp=1",
+       "breve": "75 atividades com questões de ENEM e guia de redação.",
+       "imagem": "assets/loja/em-completo.jpg"
+      }
+     ]
     }
    ]
   }

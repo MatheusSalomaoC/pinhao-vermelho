@@ -356,3 +356,21 @@ nav a.lupa{flex:0 0 40px}nav a.lupa svg{width:21px;height:21px}
 body.modal-aberto{overflow:hidden}
 .prod{border:1px solid var(--line);border-radius:10px;padding:2px 16px 8px;margin:14px 0;background:var(--card)}.prod.dest{border:2px solid var(--pur)}.prod h3{margin:.6em 0 .1em}
 .loja-cats{display:flex;flex-wrap:wrap;gap:8px}.loja-cats .chip{padding:7px 12px;font-size:.85rem;text-decoration:none;color:var(--pur);border-color:var(--pur)}
+
+/* loja */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.cat{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border:2px solid var(--pur);border-radius:10px;background:var(--card);color:var(--fg);text-decoration:none}
+.cat.off{border-style:dashed;opacity:.75}.cat b{font:400 1.25rem/1.1 var(--fd);text-transform:uppercase;color:var(--pur)}.cat .ds{font:.85rem/1.3 system-ui,sans-serif;color:var(--mut)}
+.cat-ic{display:flex;align-items:center;justify-content:center;width:68px;height:68px;border-radius:12px;background:var(--yel);color:var(--pur);margin-bottom:4px}
+.cat:hover,.cat:focus-visible{background:var(--soft)}
+@media (min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}}
+.prof{display:flex;flex-wrap:wrap;gap:16px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:14px 0}
+.prof img{width:140px;height:auto;border-radius:10px;flex:none}.prof>div{flex:1 1 220px}.prof h2{margin:.3em 0 .1em;font-size:1.7rem}.prof p{margin:.3em 0;font-size:1rem}
+.prods{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.prod{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px 12px;margin:0}.prod img{width:100%;height:auto;border-radius:8px;display:block}.prod h3{margin:.5em 0 .1em;font-size:1.25rem;text-transform:uppercase}.prod p{margin:.3em 0;font-size:.92rem;line-height:1.35}
+.prod-bt{display:flex;flex-wrap:wrap;gap:6px}.prod-bt .btn{margin:0;padding:8px 12px;font-size:.85rem}
+@media (max-width:420px){.prods{grid-template-columns:1fr}}
+.prod-foto{width:100%;max-width:420px;height:auto;border-radius:10px;display:block;margin:10px 0}
+.migalhas{font-size:.9rem}
+.cat{min-width:0;overflow-wrap:anywhere}.cat b{font-size:1.1rem}
+.cat .novo{position:static;align-self:flex-start;margin:0}
