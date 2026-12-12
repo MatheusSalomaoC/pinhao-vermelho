@@ -176,7 +176,6 @@ Atualizado em 12/12/2026.
 **Adiados**
 
 **Futuramente**
-- CAPTCHA: código pronto (Cloudflare Turnstile no entrar, criar conta e esqueci a senha). Falta o editor criar o widget na Cloudflare, colocar a chave pública em `content/config.json` (`turnstile_chave`) e ligar "Enable CAPTCHA protection" no Supabase (Authentication > Attack Protection) com a chave secreta. Ligar o Supabase SÓ depois de publicar a chave pública no site.
 - Mapa de calor (Microsoft Clarity ou similar; exigiria atualizar Privacidade e aviso de cookies).
 
 **Bem futuramente**
@@ -205,3 +204,6 @@ Atualizado em 12/12/2026.
 
 ## Selo de revisão (14/12/2026)
 - Notícias de 14/12/2026 em diante mostram "✓ Revisada pela equipe" (`"revisada": true` em content/noticias.json) ou "Ainda sem revisão da equipe". Detalhes para a automação em automacao/roteiro.md.
+
+## CAPTCHA (12/12/2026)
+- Cloudflare Turnstile no entrar, criar conta e esqueci a senha (`conta.js`: tsMonta/tsBody). Chave pública em `content/config.json` (`turnstile_chave`); chave secreta só no Supabase (Authentication > Attack Protection). Ligado e testado pelo editor em 12/12. A Cloudflare tem o domínio adicionado como "Finish setup" (pendente): NÃO trocar nameservers.
