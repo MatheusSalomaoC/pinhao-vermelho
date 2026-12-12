@@ -52,12 +52,13 @@ def item(n, mostra_cidade):
             % (LINE, MUT, dbr(n["data"]) + ((" · " + E(onde)) if mostra_cidade else ""), BASE, E(n["id"]), SERIF, PUR, E(n["titulo"]), SERIF, FG, E(n.get("subtitulo", ""))))
 
 def bloco(titulo, linhas_html):
-    return ('<tr><td style="padding:18px 20px 0;"><table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="background:%s;border:1px solid %s;border-radius:8px;">'
+    return ('<tr><td style="padding:18px 20px 0;"><table role="presentation" width="100%%" cellpadding="0" cellspacing="0" bgcolor="%s" style="background-color:%s;border:1px solid %s;border-radius:8px;">'
             '<tr><td style="padding:12px 16px 8px;"><span style="%s font-size:22px;color:%s;">%s</span></td></tr>%s</table></td></tr>'
-            % (CARD, LINE, TITULO, PUR, E(titulo), linhas_html))
+            % (CARD, CARD, LINE, TITULO, PUR, E(titulo), linhas_html))
 
 def botao(href, rot, cor=RED):
-    return ('<a href="%s" style="display:inline-block;background:%s;color:#ffffff;font:bold 15px Arial,sans-serif;text-decoration:none;padding:12px 18px;border-radius:6px;margin:4px 6px 4px 0;">%s</a>' % (E(href), cor, E(rot)))
+    return ('<table role="presentation" cellpadding="0" cellspacing="0" style="display:inline-block;margin:4px 6px 4px 0;"><tr>'
+            '<td bgcolor="%s" style="background-color:%s;border-radius:6px;"><a href="%s" style="display:inline-block;color:#ffffff;font:bold 15px Arial,sans-serif;text-decoration:none;padding:12px 18px;"><font color="#ffffff">%s</font></a></td></tr></table>' % (cor, cor, E(href), E(rot)))
 
 def monta(u, hoje):
     cidade = u["cidade"]
@@ -84,9 +85,9 @@ def monta(u, hoje):
     cancel = "%s#cancelar-newsletter-%s" % (BASE, u["token"])
     ate = hoje.strftime("%d/%m")
     corpo = ('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pinhão-Vermelho da semana</title></head>'
-             '<body style="margin:0;padding:0;background:%s;"><table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="background:%s;"><tr><td align="center">'
+             '<body bgcolor="%s" style="margin:0;padding:0;background-color:%s;"><table role="presentation" width="100%%" cellpadding="0" cellspacing="0" bgcolor="%s" style="background-color:%s;"><tr><td align="center">'
              '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%%;max-width:600px;">'
-             '<tr><td style="background:%s;border-bottom:4px solid %s;padding:16px 20px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr>'
+             '<tr><td bgcolor="%s" style="background-color:%s;border-bottom:4px solid %s;padding:16px 20px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr>'
              '<td style="padding-right:12px;"><img src="%sassets/icons/icon-192.png" width="52" height="52" alt="" style="display:block;border-radius:10px;"></td>'
              '<td><div style="%s font-size:28px;font-weight:bold;color:%s;line-height:1;">Pinhão-Vermelho</div><div style="font:13px Arial,sans-serif;color:#3a0a16;margin-top:4px;">Notícias e formação do Espírito Santo, do ponto de vista de quem trabalha.</div></td></tr></table></td></tr>'
              '<tr><td style="padding:22px 20px 0;"><div style="%s font-size:30px;line-height:1.1;color:%s;">A semana em resumo</div>'
@@ -96,7 +97,7 @@ def monta(u, hoje):
              'O site usa inteligência artificial para buscar e resumir notícias e pode errar: confira sempre a fonte original, que está em cada notícia.<br><br>'
              '<a href="%s" style="color:%s;">Cancelar a newsletter</a> · <a href="%s#conta" style="color:%s;">Mudar minha cidade</a> · <a href="%s" style="color:%s;">Abrir o site</a></td></tr>'
              '</table></td></tr></table></body></html>'
-             % (BG, BG, YEL, PUR, BASE, TITULO, RED, TITULO, PUR, SERIF, FG, ate, E(cidade), "".join(partes), MUT, E(cidade), cancel, PUR, BASE, PUR, BASE, PUR))
+             % (BG, BG, BG, BG, YEL, YEL, PUR, BASE, TITULO, RED, TITULO, PUR, SERIF, FG, ate, E(cidade), "".join(partes), MUT, E(cidade), cancel, PUR, BASE, PUR, BASE, PUR))
     linhas = ["Pinhão-Vermelho: a semana em resumo (%s)" % ate, ""]
     for tit, L in (("Notícias de %s" % cidade, local), ("No estado", est), ("No Brasil", nac)):
         if L:
