@@ -163,7 +163,7 @@ Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pas
 
 ## Adiados (reler de tempos em tempos)
 
-Atualizado em 07/12/2026, 22h40.
+Atualizado em 12/12/2026.
 
 **Feito em 07/12/2026: coluna Concursos (#concursos), página de cada notícia (#noticia/<id>) com capa, botões de compartilhar e enquete. Em andamento (desde 07/12)**
 - Página própria para cada notícia (capa, subtítulo, corpo, fonte, compartilhar, enquete).
@@ -176,6 +176,8 @@ Atualizado em 07/12/2026, 22h40.
 **Adiados**
 - Resumo semanal por e-mail (Brevo), toda sexta.
 - "Minha cidade": o leitor escolhe a cidade e recebe aviso quando houver notícia nova.
+- Post em carrossel (várias imagens deslizáveis para Instagram, a partir de uma notícia ou concurso).
+- Compartilhamento em story (botão para compartilhar a notícia como story, no formato vertical).
 
 **Futuramente**
 - Revisão jurídica da Privacidade e dos Termos (não há advogado).
