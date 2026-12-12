@@ -174,7 +174,7 @@ Atualizado em 12/12/2026.
 - Revisão crítica das notícias, a partir de 14/12 (a semana de 07 a 13/12 é de prática, com publicação direta).
 
 **Adiados**
-- (nenhum no momento: newsletter semanal, carrossel e story foram feitos)
+- Migrar o envio da newsletter para a Brevo: quando passar de ~50 a 100 assinantes, ou quando quisermos remetente próprio do Pinhão-Vermelho (hoje sai pelo Gmail conectado ao Claude, que é a conta pessoal salomaoestudos@gmail.com). Passos: exportar os assinantes (e-mail e cidade) do Supabase em CSV, importar na Brevo (uma lista por cidade), verificar o remetente/domínio, criar a campanha semanal com o mesmo HTML de tools/newsletter.py e trocar a tarefa de sábado.
 
 **Futuramente**
 - Revisão jurídica da Privacidade e dos Termos (não há advogado).
