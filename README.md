@@ -178,10 +178,10 @@ Atualizado em 12/12/2026.
 **Futuramente**
 - Revisão jurídica da Privacidade e dos Termos (não há advogado).
 - Proteção contra robôs nos formulários (CAPTCHA).
-- Trilha "Comece aqui", quando houver formações.
 - Selo de revisão e mapa de calor.
 
 **Bem futuramente**
+- Trilha "Comece aqui", quando houver formações.
 - Editor de textos no estilo Blogspot (por ora tudo passa pelo Claude).
 
 ## Comentários, sugestões e redes (dezembro de 2026)
@@ -198,3 +198,7 @@ Atualizado em 12/12/2026.
 - Leitor liga a newsletter no perfil -> função `sincronizar-brevo` (Supabase) põe e-mail + CIDADE na lista "Newsletter semanal" da Brevo. Descadastro pela própria Brevo -> `brevo-webhook` desliga no perfil.
 - Toda sexta 18h a tarefa agendada gera `python3 tools/newsletter.py --brevo saida`, cria o rascunho "Newsletter semanal AAAA-MM-DD" na Brevo (remetente nao-responda@pinhaovermelho.com.br), envia teste ao editor e agenda o envio para sábado 8h pela função `agendar-campanha` (sem revisão manual, decisão do editor em 12/12/2026).
 - Configurado e testado em 12/12: segredos BREVO_API_KEY e WEBHOOK_SECRET no Supabase, webhook `site_pinhao_vermelho_descadastro` na Brevo, sincronização (lista "Newsletter semanal", atributo CIDADE) e blocos por cidade. Observação: no plano gratuito a Brevo coloca o selo "Sent with Brevo"; e-mail pode cair em Promoções do Gmail (decisão: manter o visual).
+
+## Loja: preços (12/12/2026)
+- Preços lidos nas páginas da Hotmart em 12/12/2026 e gravados em `content/loja.json` (`preco`, `preco_valor`, `preco_nota`): F1 completo R$ 97,90; cada ano do F1 R$ 24,90; F2 R$ 87,90; Ensino Médio R$ 74,90. Se mudarem na Hotmart, atualizar o JSON e rodar `python3 tools/gerar_noticias.py`.
+- Autoria: todos os e-books da loja são da profª Letícia Lima (confirmado pelo editor).

@@ -136,7 +136,7 @@ def loja_html(cats, nivel=2):
     for c in cats:
         out += "<h%d>%s</h%d><p>%s</p>" % (nivel, e(c["titulo"]), nivel, e(c.get("descricao", "")))
         if c.get("professora"): out += "<p>%s. %s</p>" % (e(c["professora"]["nome"]), e(c["professora"]["texto"]))
-        out += "".join('<p><b><a href="/loja/produto/%s/">%s</a></b>: %s</p>' % (p["id"], e(p["titulo"]), e(p["breve"])) for p in c.get("produtos", []))
+        out += "".join('<p><b><a href="/loja/produto/%s/">%s</a></b>: %s (%s)</p>' % (p["id"], e(p["titulo"]), e(p["breve"]), e(p["preco"])) for p in c.get("produtos", []))
         out += loja_html(c.get("filhos", []), nivel + 1)
     return out
 pagina("loja/index.html", "Loja: material didático para escolas, professores e famílias | " + SITE,
@@ -145,9 +145,9 @@ pagina("loja/index.html", "Loja: material didático para escolas, professores e 
 urls.append((base + "loja/", None))
 for p, c in prods(LJ.get("categorias", [])):
     u = base + "loja/produto/%s/" % p["id"]; img = base + p["imagem"]
-    main = ('<p class="ui"><a href="/loja/">← Loja</a></p><h1>%s</h1><p class="lead"><em>%s</em></p><img class="prod-foto" src="/%s" alt="Capa do material: %s" width="720" height="720"><p>%s</p><p class="ui mut">%s · %s</p><p><a class="btn" href="%s" rel="noopener noreferrer">Comprar na Hotmart</a></p>%s'
-            % (e(p["titulo"]), e(p["subtitulo"]), e(p["imagem"]), e(p["titulo"]), e(p["descricao"]), e(p["atividades"]), e(p["formato"]), e(p["link"]), MENU_EST))
-    ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": "Leitura, Língua e Literatura: " + p["titulo"], "description": p["descricao"], "image": [img], "brand": {"@type": "Brand", "name": SITE}}, ensure_ascii=False)
+    main = ('<p class="ui"><a href="/loja/">← Loja</a></p><h1>%s</h1><p class="lead"><em>%s</em></p><img class="prod-foto" src="/%s" alt="Capa do material: %s" width="720" height="720"><p class="prod-preco"><b>%s</b></p><p>%s</p><p class="ui mut">%s · %s</p><p><a class="btn" href="%s" rel="noopener noreferrer">Comprar na Hotmart</a></p>%s'
+            % (e(p["titulo"]), e(p["subtitulo"]), e(p["imagem"]), e(p["titulo"]), e(p["preco"]), e(p["descricao"]), e(p["atividades"]), e(p["formato"]), e(p["link"]), MENU_EST))
+    ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": "Leitura, Língua e Literatura: " + p["titulo"], "description": p["descricao"], "image": [img], "brand": {"@type": "Brand", "name": SITE}, "offers": {"@type": "Offer", "priceCurrency": "BRL", "price": p["preco_valor"], "url": p["link"], "availability": "https://schema.org/InStock"}}, ensure_ascii=False)
     pagina("loja/produto/%s/index.html" % p["id"], p["titulo"] + " | Loja | " + SITE, p["breve"], u, main, "loja/produto/" + p["id"], og=img,
            extra='<script type="application/ld+json">%s</script>' % ld)
     urls.append((u, None))

@@ -395,3 +395,5 @@ details.aviso summary{padding:8px 0}
 }
 [hidden]{display:none!important}
 .btn.perigo{background:var(--acc);border:2px solid var(--acc);color:var(--accfg)}.btn.perigo:disabled{opacity:.55}
+
+.prod-preco{margin:.2rem 0;font-size:1.15rem;color:var(--acc)}
