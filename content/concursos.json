@@ -492,5 +492,24 @@
   "fonte": "https://agenciasertao.com/concursos/noticias/concursos-espirito-santo-804-vagas/",
   "fonte_nome": "Agência Sertão",
   "atualizado": "2026-12-11"
+ },
+ {
+  "id": "viana-magisterio-2026",
+  "orgao": "Prefeitura de Viana (Secretaria de Educação)",
+  "cidade": "Viana",
+  "tipo": "Processo seletivo (edital 005/2026)",
+  "vagas": "Cadastro de reserva",
+  "cargos": "Professor de Educação Básica I e II e Pedagogo",
+  "salario": "R$ 3.344 (nível inicial, 25 horas semanais)",
+  "inscricao_inicio": "2026-12-15",
+  "inscricao_fim": "2026-12-21",
+  "inscricao_forma": "Pela internet, com envio de documentos",
+  "taxa": "",
+  "banca": "",
+  "prova": "Sem prova: classificação por experiência e formação",
+  "edital": "https://ioes.dio.es.gov.br/dom",
+  "fonte": "https://concursosnobrasil.com/concursos/es/2026/12/11/processo-seletivo-prefeitura-de-viana-es-edital-e-inscricoes",
+  "fonte_nome": "Concursos no Brasil",
+  "atualizado": "2026-12-12"
  }
 ]
