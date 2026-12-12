@@ -174,7 +174,6 @@ Atualizado em 12/12/2026.
 - Revisão crítica das notícias, a partir de 14/12 (a semana de 07 a 13/12 é de prática, com publicação direta).
 
 **Adiados**
-- Migrar o envio da newsletter para a Brevo: quando passar de ~50 a 100 assinantes, ou quando quisermos remetente próprio do Pinhão-Vermelho (hoje sai pelo Gmail conectado ao Claude, que é a conta pessoal salomaoestudos@gmail.com). Passos: exportar os assinantes (e-mail e cidade) do Supabase em CSV, importar na Brevo (uma lista por cidade), verificar o remetente/domínio, criar a campanha semanal com o mesmo HTML de tools/newsletter.py e trocar a tarefa de sábado.
 
 **Futuramente**
 - Revisão jurídica da Privacidade e dos Termos (não há advogado).
@@ -196,3 +195,8 @@ Atualizado em 12/12/2026.
 - Todo sábado (~8h) uma tarefa agendada roda `python3 tools/newsletter.py usuarios.json saida/` e envia cada e-mail pelo Gmail (cidade do leitor, estado, Brasil, concursos com mais vagas, 3 formas de apoio).
 - Acima de ~100 assinantes, migrar o envio para a Brevo (limite do Gmail).
 - Botão "Excluir minha conta" no perfil (RPC `excluir_minha_conta`; apaga progresso, votos e comentários; o único admin não pode se excluir).
+
+## Newsletter via Brevo (12/12/2026, substitui o envio pelo Gmail)
+- Leitor liga a newsletter no perfil -> função `sincronizar-brevo` (Supabase) põe e-mail + CIDADE na lista "Newsletter semanal" da Brevo. Descadastro pela própria Brevo -> `brevo-webhook` desliga no perfil.
+- Toda sexta 18h a tarefa agendada gera `python3 tools/newsletter.py --brevo saida`, cria RASCUNHO de campanha na Brevo (remetente nao-responda@pinhaovermelho.com.br) e envia teste ao editor. O editor agenda o envio para sábado 8h na Brevo.
+- Pendências do editor: criar a chave de API na Brevo e guardá-la no Supabase (segredo BREVO_API_KEY), definir WEBHOOK_SECRET e cadastrar o webhook na Brevo.
