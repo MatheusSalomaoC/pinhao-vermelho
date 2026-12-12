@@ -174,10 +174,7 @@ Atualizado em 12/12/2026.
 - Revisão crítica das notícias, a partir de 14/12 (a semana de 07 a 13/12 é de prática, com publicação direta).
 
 **Adiados**
-- Resumo semanal por e-mail (Brevo), toda sexta.
-- "Minha cidade": o leitor escolhe a cidade e recebe aviso quando houver notícia nova.
-- Post em carrossel (várias imagens deslizáveis para Instagram, a partir de uma notícia ou concurso).
-- Compartilhamento em story (botão para compartilhar a notícia como story, no formato vertical).
+- (nenhum no momento: newsletter semanal, carrossel e story foram feitos)
 
 **Futuramente**
 - Revisão jurídica da Privacidade e dos Termos (não há advogado).
@@ -193,3 +190,9 @@ Atualizado em 12/12/2026.
 - **Comentários** ao fim de cada texto e reportagem e (recolhidos) em cada notícia. Ler é livre; comentar, responder (um nível), mandar sugestão e responder a pergunta-relâmpago exigem conta. Sugestões não aparecem no site, só no painel da equipe. Tabela `comentarios` e funções `listar_comentarios`, `comentar`, `apagar_comentario`, `ocultar_comentario`, `comentarios_recentes`, `definir_apelido`. Limite de 10 envios por hora por conta. A equipe oculta ou apaga em `#equipe`. O nome mostrado é o apelido definido em Conta (padrão "Leitor xxxx", nunca o e-mail).
 - **Pautas** agora exigem conta (tabela `pautas.user_id`, limite de 5 por hora); para quem não quer conta, o e-mail pinhaovermelho@gmail.com.
 - **Redes sociais**: `redes` em `content/config.json` (links vazios não aparecem). Aparecem no rodapé, início, textos, reportagens, notícias, Em breve, Quem somos, Apoie e telas de agradecimento. Cliques são contados no painel como "Clicou na rede".
+
+## Newsletter semanal (12/12/2026)
+- No perfil (#conta) o leitor escolhe a cidade e liga "Newsletter semanal" (colunas `cidade`, `newsletter`, `token_newsletter` em `perfis`; RPC `definir_minha_newsletter`). Desliga ali ou pelo link no fim do e-mail (`#cancelar-newsletter-<token>`, RPC `cancelar_newsletter`).
+- Todo sábado (~8h) uma tarefa agendada roda `python3 tools/newsletter.py usuarios.json saida/` e envia cada e-mail pelo Gmail (cidade do leitor, estado, Brasil, concursos com mais vagas, 3 formas de apoio).
+- Acima de ~100 assinantes, migrar o envio para a Brevo (limite do Gmail).
+- Botão "Excluir minha conta" no perfil (RPC `excluir_minha_conta`; apaga progresso, votos e comentários; o único admin não pode se excluir).

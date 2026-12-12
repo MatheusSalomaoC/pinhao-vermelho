@@ -375,6 +375,7 @@ else if(h==="apoie"){apoie();s="apoie"}
 else if(h==="busca"){paginaBusca();s="busca"}
 else if(h==="comece"){comece();s="formacao"}
 else if(h==="privacidade"||h==="termos"){pagina(h)}
+else if(h.indexOf("cancelar-newsletter-")===0&&typeof paginaCancelaNews==="function"){paginaCancelaNews(h.slice(20));s=""}
 else if(typeof CONTA_ROTAS!=="undefined"&&CONTA_ROTAS.indexOf(h)>-1){contaRota(h);s=(h==="avisos"||h==="pauta"||h==="sair-da-lista")?"":"conta"}
 else if(h==="quem-somos"||h==="como-financiamos"){pagina(h)}
 else{home();janelaApoio()}

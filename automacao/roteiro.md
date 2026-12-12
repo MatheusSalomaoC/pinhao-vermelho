@@ -116,3 +116,6 @@ A enquete e os comentários aparecem sozinhos na página de cada notícia; não 
 - Pode ser estadual, municipal ou nacional (com impacto explicado no ES). Cheque as 3 últimas notícias de cada categoria para não repetir assunto.
 - **Cobertura do mapa:** como são 5 por dia e 23 cidades, em caso de empate de relevância dê preferência a cidades sem notícia há mais tempo (confira a data mais recente de cada cidade em `content/noticias.json`). Meta: nenhuma cidade ficar mais de 3 dias sem notícia, SEM publicar notícia fraca só para cumprir. Se não houver nada relevante para a cidade, diga isso no e-mail.
 - Concursos continuam sendo atualizados todo dia.
+
+## Newsletter semanal (sábado)
+Tarefa agendada própria ("Newsletter semanal Pinhão-Vermelho"). Não faz parte da tarefa das 5h. Usa tools/newsletter.py; não alterar o formato dos e-mails sem o editor.

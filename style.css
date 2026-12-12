@@ -393,3 +393,4 @@ nav a.lupa{flex-basis:32px;padding:10px 0}
 details.aviso summary{padding:8px 0}
 .mapa-barra select{min-height:44px;font-size:16px}
 }
+[hidden]{display:none!important}
