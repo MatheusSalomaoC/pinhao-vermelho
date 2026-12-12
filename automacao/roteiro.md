@@ -119,3 +119,8 @@ A enquete e os comentários aparecem sozinhos na página de cada notícia; não 
 
 ## Newsletter semanal (sábado)
 Tarefa agendada própria ("Newsletter semanal Pinhão-Vermelho"). Não faz parte da tarefa das 5h. Usa tools/newsletter.py; não alterar o formato dos e-mails sem o editor.
+
+
+## Selo de revisão (a partir de 14/12/2026)
+- Toda notícia com data a partir de 14/12/2026 mostra um selo: "✓ Revisada pela equipe" se o item tiver `"revisada": true` em content/noticias.json, ou "Ainda sem revisão da equipe" se não tiver. Notícias anteriores a 14/12 não mostram selo.
+- Ao publicar uma notícia que o editor APROVOU ou EDITOU, o agente grava `"revisada": true` no item. Nunca gravar `revisada: true` em item que o editor não aprovou.

@@ -24,6 +24,18 @@ return fetch(c.url+"/auth/v1/token?grant_type=refresh_token",{method:"POST",head
 .then(function(r){return r.json().then(function(j){if(!r.ok||!j.access_token){guardaSessao(null);return null}guardaSessao(j);return SESS.access_token})},function(){return SESS?SESS.access_token:null})}
 function tokenAtual(){if(!SESS)return Promise.resolve(null);return SESS.expires_at-agora()>60?Promise.resolve(SESS.access_token):renovar()}
 
+/* CAPTCHA (Cloudflare Turnstile): só aparece se config.json tiver "turnstile_chave". O Supabase confere o token no servidor. */
+var TS={id:null,tok:""};
+function tsAtivo(){return !!(CFG&&CFG.turnstile_chave)}
+function tsMonta(idCaixa){TS.tok="";TS.id=null;if(!tsAtivo())return;var cx=document.getElementById(idCaixa);if(!cx)return;
+function rende(){if(!window.turnstile||!document.getElementById(idCaixa))return;TS.id=window.turnstile.render("#"+idCaixa,{sitekey:CFG.turnstile_chave,language:"pt-br",callback:function(t){TS.tok=t},"expired-callback":function(){TS.tok=""},"error-callback":function(){TS.tok=""}})}
+if(window.turnstile){rende();return}
+if(!document.getElementById("ts-js")){var sc=document.createElement("script");sc.id="ts-js";sc.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";sc.async=true;document.head.appendChild(sc)}
+var n=0,iv=setInterval(function(){n++;if(window.turnstile){clearInterval(iv);rende()}else if(n>100)clearInterval(iv)},100)}
+function tsCaixa(id){return tsAtivo()?'<div id="'+id+'" class="ts-caixa"></div>':''}
+function tsBody(b){if(tsAtivo())b.gotrue_meta_security={captcha_token:TS.tok};return b}
+function tsFalta(m){if(tsAtivo()&&!TS.tok){m.textContent="Marque a caixa \u201cn\u00e3o sou um rob\u00f4\u201d antes de continuar.";return true}return false}
+function tsReset(){TS.tok="";try{if(window.turnstile&&TS.id!==null)window.turnstile.reset(TS.id)}catch(x){}}
 function sb(path,o,anonimo){o=o||{};var c=sbCfg();if(!c)return Promise.reject(new Error("As contas ainda não estão disponíveis."));
 return (anonimo?Promise.resolve(null):tokenAtual()).then(function(tk){
 var h={apikey:c.chave,"Content-Type":"application/json"};if(tk)h.Authorization="Bearer "+tk;if(o.prefer)h.Prefer=o.prefer;
@@ -99,26 +111,26 @@ h+='<form id="f-conta" class="form" novalidate>'+campo("c-email","E-mail","email
 +campo("c-senha","Senha"+(modo==="criar"?" (mínimo de 8 caracteres)":""),"password",'autocomplete="'+(modo==="criar"?"new-password":"current-password")+'" minlength="8" required');
 if(modo==="criar")h+=campo("c-senha2","Repita a senha","password",'autocomplete="new-password" minlength="8" required');h+=ckVer("c-ver");
 if(modo==="criar")h+=campo("c-cod","Código de convite (opcional)","text",'autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"')+'<p class="mut ui peq">Sem código, a conta é criada normalmente e você pode usar um código depois, na tela Conta.</p>';
-h+='<button class="btn" type="submit" id="c-ok">'+(modo==="criar"?"Criar conta":"Entrar")+'</button><p id="c-msg" class="ui" role="status"></p></form>';
+h+=tsCaixa("ts-c")+'<button class="btn" type="submit" id="c-ok">'+(modo==="criar"?"Criar conta":"Entrar")+'</button><p id="c-msg" class="ui" role="status"></p></form>';
 if(modo==="entrar")h+='<p class="ui"><a href="#esqueci">Esqueci minha senha</a></p><p class="ui">Ainda não tem conta? <a href="#criar-conta">Criar conta</a></p>';
 else h+='<p class="ui">Já tem conta? <a href="#entrar">Entrar</a></p><p class="mut ui peq">Ao criar a conta, você concorda com os <a href="#termos">Termos de uso</a> e a <a href="#privacidade">Política de privacidade</a>. Guardamos o seu e-mail para o login e o progresso, e você escolhe depois se quer receber avisos. Não vendemos os seus dados.</p>';
-app.innerHTML=h;verSenha("c-ver",["c-senha","c-senha2"]);
+app.innerHTML=h;tsMonta("ts-c");verSenha("c-ver",["c-senha","c-senha2"]);
 document.getElementById("f-conta").onsubmit=function(e){e.preventDefault();var em=document.getElementById("c-email").value.trim(),se=document.getElementById("c-senha").value,m=document.getElementById("c-msg"),b=document.getElementById("c-ok");
 if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.textContent="Digite um e-mail válido.";return}
 if(se.length<8){m.textContent="A senha precisa ter pelo menos 8 caracteres.";return}
 if(modo==="criar"&&document.getElementById("c-senha2").value!==se){m.textContent="As duas senhas não são iguais.";return}
-b.disabled=true;m.textContent=modo==="criar"?"Criando a conta…":"Entrando…";
+if(tsFalta(m))return;b.disabled=true;m.textContent=modo==="criar"?"Criando a conta…":"Entrando…";
 if(modo==="criar"){var cod=document.getElementById("c-cod").value.trim();
-sb("/auth/v1/signup?redirect_to="+encodeURIComponent(CFG.url_base||location.origin+"/"),{method:"POST",body:{email:em,password:se,data:cod?{convite:cod}:{}}},true).then(function(){
-app.innerHTML='<h1>Quase lá</h1><p>Enviamos uma mensagem para <b>'+esc(em)+'</b>. Abra o e-mail e clique no link para confirmar a conta. Se não achar, olhe o spam.</p>'+(cod?'<p class="mut">O código de convite que você digitou será aplicado à conta. Se ele for inválido ou já tiver sido usado, você poderá digitar outro depois, na tela Conta.</p>':'')+'<p><a class="btn" href="#entrar">Ir para Entrar</a></p>'},function(er){b.disabled=false;m.textContent=er.message})}
-else sb("/auth/v1/token?grant_type=password",{method:"POST",body:{email:em,password:se}},true).then(function(j){guardaSessao(j);atualizaNav();return carregarPerfil().then(sincronizar)}).then(function(){var v=sessionStorage.getItem("voltar");sessionStorage.removeItem("voltar");location.hash=v||"#conta"},function(er){b.disabled=false;m.textContent=er.message})};
+sb("/auth/v1/signup?redirect_to="+encodeURIComponent(CFG.url_base||location.origin+"/"),{method:"POST",body:tsBody({email:em,password:se,data:cod?{convite:cod}:{}})},true).then(function(){
+app.innerHTML='<h1>Quase lá</h1><p>Enviamos uma mensagem para <b>'+esc(em)+'</b>. Abra o e-mail e clique no link para confirmar a conta. Se não achar, olhe o spam.</p>'+(cod?'<p class="mut">O código de convite que você digitou será aplicado à conta. Se ele for inválido ou já tiver sido usado, você poderá digitar outro depois, na tela Conta.</p>':'')+'<p><a class="btn" href="#entrar">Ir para Entrar</a></p>'},function(er){b.disabled=false;tsReset();m.textContent=er.message})}
+else sb("/auth/v1/token?grant_type=password",{method:"POST",body:tsBody({email:em,password:se})},true).then(function(j){guardaSessao(j);atualizaNav();return carregarPerfil().then(sincronizar)}).then(function(){var v=sessionStorage.getItem("voltar");sessionStorage.removeItem("voltar");location.hash=v||"#conta"},function(er){b.disabled=false;tsReset();m.textContent=er.message})};
 document.getElementById("c-email").focus()}
 
 function paginaEsqueci(){if(!sbCfg()||SESS){location.hash="#conta";return}
-app.innerHTML='<h1>Esqueci minha senha</h1><p class="mut">Digite o e-mail da conta. Enviaremos um link para você escolher uma senha nova.</p><form id="f-esq" class="form" novalidate>'+campo("e-email","E-mail","email",'autocomplete="email" inputmode="email" required')+'<button class="btn" type="submit" id="e-ok">Enviar link</button><p id="e-msg" class="ui" role="status"></p></form><p class="ui"><a href="#entrar">Voltar</a></p>';
+app.innerHTML='<h1>Esqueci minha senha</h1><p class="mut">Digite o e-mail da conta. Enviaremos um link para você escolher uma senha nova.</p><form id="f-esq" class="form" novalidate>'+campo("e-email","E-mail","email",'autocomplete="email" inputmode="email" required')+''+tsCaixa("ts-e")+'<button class="btn" type="submit" id="e-ok">Enviar link</button><p id="e-msg" class="ui" role="status"></p></form><p class="ui"><a href="#entrar">Voltar</a></p>';tsMonta("ts-e");
 document.getElementById("f-esq").onsubmit=function(e){e.preventDefault();var em=document.getElementById("e-email").value.trim(),m=document.getElementById("e-msg"),b=document.getElementById("e-ok");
-if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.textContent="Digite um e-mail válido.";return}b.disabled=true;m.textContent="Enviando…";
-sb("/auth/v1/recover?redirect_to="+encodeURIComponent(CFG.url_base||location.origin+"/"),{method:"POST",body:{email:em}},true).then(function(){m.textContent="Se este e-mail tem conta, o link está a caminho. Olhe também o spam."},function(er){b.disabled=false;m.textContent=er.message})};
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.textContent="Digite um e-mail válido.";return}if(tsFalta(m))return;b.disabled=true;m.textContent="Enviando…";
+sb("/auth/v1/recover?redirect_to="+encodeURIComponent(CFG.url_base||location.origin+"/"),{method:"POST",body:tsBody({email:em})},true).then(function(){m.textContent="Se este e-mail tem conta, o link está a caminho. Olhe também o spam.";tsReset()},function(er){b.disabled=false;tsReset();m.textContent=er.message})};
 document.getElementById("e-email").focus()}
 
 function paginaNovaSenha(){if(!SESS){location.hash="#entrar";return}

@@ -94,9 +94,10 @@ for n in N:
     url = base + "n/" + n["id"] + ".html"
     corpo = "".join("<p>%s</p>" % e(p) for p in n["corpo"])
     onde = n.get("cidade") or ("Brasil" if n.get("abrangencia") == "nacional" else "Espírito Santo")
-    main = ('<p class="ui"><a href="/noticias/">← Todas as notícias</a></p><article><p class="ui mut">%s · %s</p><h1>%s</h1><p class="lead"><em>%s</em></p>%s'
+    selo = ("" if n["data"] < "2026-12-14" else (' · <span class="selo rev">✓ Revisada pela equipe</span>' if n.get("revisada") is True else ' · <span class="selo">Ainda sem revisão da equipe</span>'))
+    main = ('<p class="ui"><a href="/noticias/">← Todas as notícias</a></p><article><p class="ui mut">%s · %s%s</p><h1>%s</h1><p class="lead"><em>%s</em></p>%s'
             '<div class="aviso pqi"><p><b>Por que importa.</b> %s</p></div><p>Fonte original: <a href="%s" rel="noopener">%s</a>. Resumo com palavras próprias; o site usa IA e pode errar, confira a fonte.</p></article>%s'
-            % (datapt(n["data"]), e(onde), e(n["titulo"]), e(n["subtitulo"]), corpo, e(n["por_que"]), e(n["fonte"]), e(n["fonte_nome"]), MENU_EST))
+            % (datapt(n["data"]), e(onde), selo, e(n["titulo"]), e(n["subtitulo"]), corpo, e(n["por_que"]), e(n["fonte"]), e(n["fonte_nome"]), MENU_EST))
     ld = json.dumps({"@context": "https://schema.org", "@type": "NewsArticle", "headline": n["titulo"], "datePublished": n["data"],
                      "image": [img], "description": n["subtitulo"], "mainEntityOfPage": url, "articleSection": onde,
                      "author": {"@type": "Organization", "name": SITE}, "publisher": {"@type": "Organization", "name": SITE}}, ensure_ascii=False)

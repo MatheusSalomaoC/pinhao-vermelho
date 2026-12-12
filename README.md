@@ -176,11 +176,11 @@ Atualizado em 12/12/2026.
 **Adiados**
 
 **Futuramente**
-- Revisão jurídica da Privacidade e dos Termos (não há advogado).
-- Proteção contra robôs nos formulários (CAPTCHA).
-- Selo de revisão e mapa de calor.
+- CAPTCHA: código pronto (Cloudflare Turnstile no entrar, criar conta e esqueci a senha). Falta o editor criar o widget na Cloudflare, colocar a chave pública em `content/config.json` (`turnstile_chave`) e ligar "Enable CAPTCHA protection" no Supabase (Authentication > Attack Protection) com a chave secreta. Ligar o Supabase SÓ depois de publicar a chave pública no site.
+- Mapa de calor (Microsoft Clarity ou similar; exigiria atualizar Privacidade e aviso de cookies).
 
 **Bem futuramente**
+- Revisão jurídica da Privacidade e dos Termos (não há advogado).
 - Trilha "Comece aqui", quando houver formações.
 - Editor de textos no estilo Blogspot (por ora tudo passa pelo Claude).
 
@@ -202,3 +202,6 @@ Atualizado em 12/12/2026.
 ## Loja: preços (12/12/2026)
 - Preços lidos nas páginas da Hotmart em 12/12/2026 e gravados em `content/loja.json` (`preco`, `preco_valor`, `preco_nota`): F1 completo R$ 97,90; cada ano do F1 R$ 24,90; F2 R$ 87,90; Ensino Médio R$ 74,90. Se mudarem na Hotmart, atualizar o JSON e rodar `python3 tools/gerar_noticias.py`.
 - Autoria: todos os e-books da loja são da profª Letícia Lima (confirmado pelo editor).
+
+## Selo de revisão (14/12/2026)
+- Notícias de 14/12/2026 em diante mostram "✓ Revisada pela equipe" (`"revisada": true` em content/noticias.json) ou "Ainda sem revisão da equipe". Detalhes para a automação em automacao/roteiro.md.
