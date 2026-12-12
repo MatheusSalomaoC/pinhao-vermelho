@@ -191,12 +191,10 @@ Atualizado em 12/12/2026.
 - **Redes sociais**: `redes` em `content/config.json` (links vazios não aparecem). Aparecem no rodapé, início, textos, reportagens, notícias, Em breve, Quem somos, Apoie e telas de agradecimento. Cliques são contados no painel como "Clicou na rede".
 
 ## Newsletter semanal (12/12/2026)
-- No perfil (#conta) o leitor escolhe a cidade e liga "Newsletter semanal" (colunas `cidade`, `newsletter`, `token_newsletter` em `perfis`; RPC `definir_minha_newsletter`). Desliga ali ou pelo link no fim do e-mail (`#cancelar-newsletter-<token>`, RPC `cancelar_newsletter`).
-- Todo sábado (~8h) uma tarefa agendada roda `python3 tools/newsletter.py usuarios.json saida/` e envia cada e-mail pelo Gmail (cidade do leitor, estado, Brasil, concursos com mais vagas, 3 formas de apoio).
-- Acima de ~100 assinantes, migrar o envio para a Brevo (limite do Gmail).
+- No perfil (#conta) o leitor escolhe a cidade e liga "Newsletter semanal" (colunas `cidade`, `newsletter`, `token_newsletter` em `perfis`; RPC `definir_minha_newsletter`). Desliga ali ou pelo descadastro da Brevo.
 - Botão "Excluir minha conta" no perfil (RPC `excluir_minha_conta`; apaga progresso, votos e comentários; o único admin não pode se excluir).
 
 ## Newsletter via Brevo (12/12/2026, substitui o envio pelo Gmail)
 - Leitor liga a newsletter no perfil -> função `sincronizar-brevo` (Supabase) põe e-mail + CIDADE na lista "Newsletter semanal" da Brevo. Descadastro pela própria Brevo -> `brevo-webhook` desliga no perfil.
-- Toda sexta 18h a tarefa agendada gera `python3 tools/newsletter.py --brevo saida`, cria RASCUNHO de campanha na Brevo (remetente nao-responda@pinhaovermelho.com.br) e envia teste ao editor. O editor agenda o envio para sábado 8h na Brevo.
-- Pendências do editor: criar a chave de API na Brevo e guardá-la no Supabase (segredo BREVO_API_KEY), definir WEBHOOK_SECRET e cadastrar o webhook na Brevo.
+- Toda sexta 18h a tarefa agendada gera `python3 tools/newsletter.py --brevo saida`, cria o rascunho "Newsletter semanal AAAA-MM-DD" na Brevo (remetente nao-responda@pinhaovermelho.com.br), envia teste ao editor e agenda o envio para sábado 8h pela função `agendar-campanha` (sem revisão manual, decisão do editor em 12/12/2026).
+- Configurado e testado em 12/12: segredos BREVO_API_KEY e WEBHOOK_SECRET no Supabase, webhook `site_pinhao_vermelho_descadastro` na Brevo, sincronização (lista "Newsletter semanal", atributo CIDADE) e blocos por cidade. Observação: no plano gratuito a Brevo coloca o selo "Sent with Brevo"; e-mail pode cair em Promoções do Gmail (decisão: manter o visual).
