@@ -244,7 +244,7 @@ ord.forEach(function(n){var c=cidadeValida(n);if(c)cont[c]=(cont[c]||0)+1});
 if(slug&&slug!=="brasil"&&!nomeCidade(slug))slug="";
 var h='<h1>Notícias</h1><p class="mut">O Espírito Santo, cidade por cidade. Toque numa cidade do mapa para ver só as notícias dela, ou leia tudo o que acontece no estado.</p>';
 var sobre='<details class="aviso" id="nt-sobre"><summary><b>Sobre esta página e o uso de IA</b></summary><p><b>Para que serve.</b> Reunir as principais e mais relevantes notícias para o povo trabalhador. Sempre indicamos a fonte original, com link, para você ler a reportagem completa. E estamos abertos ao diálogo com o público: comente nas notícias ou <a href="#pauta">mande uma pauta</a>.</p>'
-+'<p><b>Atenção.</b> O site usa inteligência artificial (IA) em diversos serviços, inclusive para buscar e resumir notícias. Por isso estamos sujeitos a erros. Se encontrar algum, avise pelos comentários ou pela pauta, e confira sempre a fonte original.</p></details>';
++'<p><b>Atenção.</b> O site usa inteligência artificial (IA) para buscar e resumir notícias. Tudo passa por revisão dos nossos membros, mas estamos sujeitos a erros. Se encontrar algum, avise pelos comentários ou pela pauta, e confira sempre a fonte original creditada.</p></details>';
 if(MAPA){
 var op='<option value="">Todas as notícias ('+NOT.length+')</option><option value="brasil">Notícias nacionais ('+NOT.filter(function(n){return n.nac}).length+')</option>';
 MAPA.cidades.forEach(function(c){op+='<option value="'+c.slug+'">'+esc(c.nome)+(cont[c.slug]?' ('+cont[c.slug]+')':'')+'</option>'});
