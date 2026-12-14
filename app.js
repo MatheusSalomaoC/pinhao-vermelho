@@ -262,7 +262,7 @@ function escolhe(sl,moverMapa,rolar){
 if(mapa){if(sl&&sl!=="brasil")mapa.selecionar(sl,moverMapa);else mapa.mostrarTudo()}
 var bb=document.getElementById("mapa-br");if(bb)bb.classList.toggle("on",sl==="brasil");
 if(selEl)selEl.value=sl||"";
-try{history.replaceState(null,"",sl?"#noticias-"+sl:"#noticias")}catch(e){}
+try{history.replaceState(null,"",location.pathname+(sl?"#noticias-"+sl:"#noticias"))}catch(e){}
 document.title=(sl==="brasil"?"Notícias nacionais":sl?"Notícias de "+nomeCidade(sl):"Notícias")+" | Pinhão-Vermelho";
 mostra(sl,rolar);mande(sl)}
 if(MAPA){mapa=criarMapa(document.getElementById("mapa"),MAPA,{contagem:cont,aoEscolher:function(sl){escolhe(sl,false)}});

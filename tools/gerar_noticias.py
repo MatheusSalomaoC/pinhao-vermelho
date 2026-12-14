@@ -177,8 +177,7 @@ open(os.path.join(R, "index.html"), "w", encoding="utf-8").write(idx)
 urls.insert(0, (base, N[0]["data"] if N else None))
 
 # --- sitemap, robots, feed
-if os.path.isdir(os.path.join(R, "p")):
-    urls += [(base + "p/" + f, None) for f in sorted(os.listdir(os.path.join(R, "p"))) if f.endswith(".html")]
+# as páginas p/ só redirecionam para #texto-... (servem à prévia do WhatsApp): ficam fora do sitemap
 open(os.path.join(R, "sitemap.xml"), "w", encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join("<url><loc>%s</loc>%s</url>\n" % (html.escape(u), ("<lastmod>%s</lastmod>" % d) if d else "") for u, d in urls) + "</urlset>\n")
 open(os.path.join(R, "robots.txt"), "w").write("User-agent: *\nAllow: /\nSitemap: %ssitemap.xml\n" % base)
 def rfc(d): return datetime.datetime.strptime(d, "%Y-%m-%d").replace(hour=12).strftime("%a, %d %b %Y %H:%M:%S -0300")
