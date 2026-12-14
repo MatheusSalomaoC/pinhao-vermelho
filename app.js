@@ -1,6 +1,6 @@
 /* Pinhão-Vermelho: lê os arquivos de content/ e monta as telas. */
 var TRILHA=null,PAG={};
-var LOJA={},CONC=[],COLS=[],CBY={},FORM={},TEXTS={},TBY={},PAUTAS={},GL=[],NOT=[],VIDEO=null,REP=[],RBY={},MAPA=null,CFG={pix:"",titular:""};
+var LOJA={},CONC=[],COLS=[],CBY={},FORM={},TEXTS={},TBY={},PAUTAS={},GL=[],NOT=[],VIDEO=null,PIL=[],REP=[],RBY={},MAPA=null,CFG={pix:"",titular:""};
 var NOVO_DIAS={noticia:2,formacao:30,reportagem:7};
 var D='<svg class="dg" viewBox="0 0 48 48" aria-hidden="true"><use href="#adaga"/></svg>';
 var tip=document.getElementById("tip"),app=document.getElementById("app");
@@ -80,8 +80,8 @@ function shareUrl(id){return new URL("p/"+id+".html",document.baseURI).href}
 
 /* ---------- carregar conteúdo ---------- */
 function carregar(){
-return Promise.all([J("content/colunas.json"),J("content/pautas.json"),J("content/glossario.json"),J("content/noticias.json"),J("content/config.json"),J("content/textos/indice.json"),J("content/reportagens/indice.json").catch(function(){return[]}),J("content/mapa-es.json").catch(function(){return null}),J("content/formacao.json").catch(function(){return{}}),J("content/trilha.json").catch(function(){return null}),J("content/paginas.json").catch(function(){return{}}),J("content/concursos.json").catch(function(){return[]}),J("content/loja.json").catch(function(){return{}}),J("content/video.json").catch(function(){return null})]).then(function(r){
-FORM=r[8]||{};TRILHA=r[9]&&r[9].textos?r[9]:null;PAG=r[10]||{};CONC=r[11]||[];LOJA=r[12]||{};VIDEO=r[13];
+return Promise.all([J("content/colunas.json"),J("content/pautas.json"),J("content/glossario.json"),J("content/noticias.json"),J("content/config.json"),J("content/textos/indice.json"),J("content/reportagens/indice.json").catch(function(){return[]}),J("content/mapa-es.json").catch(function(){return null}),J("content/formacao.json").catch(function(){return{}}),J("content/trilha.json").catch(function(){return null}),J("content/paginas.json").catch(function(){return{}}),J("content/concursos.json").catch(function(){return[]}),J("content/loja.json").catch(function(){return{}}),J("content/video.json").catch(function(){return null}),J("content/pilulas.json").catch(function(){return[]})]).then(function(r){
+FORM=r[8]||{};TRILHA=r[9]&&r[9].textos?r[9]:null;PAG=r[10]||{};CONC=r[11]||[];LOJA=r[12]||{};VIDEO=r[13];PIL=r[14]||[];
 MAPA=r[7];
 COLS=r[0].map(function(c){var o={s:c.slug,t:c.titulo,d:c.descricao};CBY[c.slug]=o;return o});PAUTAS=r[1];GL=r[2];CFG=r[4];
 NOT=r[3].map(function(n,i){var co=n.corpo||[];return{i:i,id:n.id||"",d:n.data,t:n.titulo,sub:n.subtitulo||"",co:co,pq:n.por_que||"",tema:n.tema||"",fn:n.fonte_nome||"",r:n.subtitulo?[n.subtitulo].concat(co,n.por_que?["Por que importa: "+n.por_que]:[]).join("\n\n"):n.resumo,f:n.fonte,ex:n.exemplo,c:n.capa||"",nac:n.abrangencia==="nacional",rv:n.revisada===true,cid:n.cidade?slugify(n.cidade):""}});
@@ -161,9 +161,11 @@ function citacoes(){var h='<div class="abertura">';
 if(FORM.lema)h+='<p class="lema-form">'+esc(FORM.lema)+'</p>';
 return h+'</div>'}
 function embreve(msg){return '<div class="embreve" role="status"><b>EM BREVE</b>'+(msg?'<span>'+esc(msg)+'</span>':'')+redesLinha("Enquanto isso, acompanhe nas redes:")+'</div>'}
-function formacao(){if(CFG.formacao_em_breve){var q='<h1>Formação</h1>'+citacoes()+embreve("Os textos de formação estão sendo preparados.")+'<div class="temas">';
+function pilulasBloco(){var l=PIL.filter(function(p){return/^[\w-]{11}$/.test(p.id)&&capaOk(p.capa)});if(!l.length)return"";
+return'<section class="pilulas" aria-label="Série Pílula Vermelha"><h2>Pílula Vermelha</h2><p class="ui mut">Série em vídeos curtos. Toque para assistir no YouTube.</p><div class="pil-fila">'+l.map(function(p){return'<a href="https://www.youtube.com/watch?v='+p.id+'" target="_blank" rel="noopener"><img src="'+esc(p.capa)+'" alt="" width="270" height="480" loading="lazy"><span>'+esc(p.titulo)+'</span></a>'}).join("")+'</div></section>'}
+function formacao(){if(CFG.formacao_em_breve){var q='<h1>Formação</h1>'+citacoes()+pilulasBloco()+embreve("Os textos de formação estão sendo preparados.")+'<div class="temas">';
 COLS.forEach(function(c){q+='<div class="tema off"><span class="novo p em">EM BREVE</span><b>'+esc(c.t)+'</b><span class="ds">'+esc(c.d)+'</span></div>'});app.innerHTML=q+'</div>';return}
-var h='<h1>Formação</h1>'+citacoes()+'<p class="mut">Escolha um tema e comece por onde fizer sentido.</p><div class="temas">';
+var h='<h1>Formação</h1>'+citacoes()+pilulasBloco()+'<p class="mut">Escolha um tema e comece por onde fizer sentido.</p><div class="temas">';
 COLS.forEach(function(c){var ts=TEXTS[c.s]||[],n=ts.length,p=PAUTAS[c.s]?PAUTAS[c.s].length:0,r=ts.filter(function(t){return lidos.indexOf(t.id)>-1}).length,nv=ts.some(function(t){return isNovo(t.d,NOVO_DIAS.formacao)});
 h+='<a class="tema" href="#coluna-'+esc(c.s)+'">'+(nv?'<span class="novo p">NOVO</span>':'')+'<b>'+esc(c.t)+'</b><span class="ds">'+esc(c.d)+'</span>'+(n?'<span class="pr"><span class="bar"><i style="width:'+Math.round(r/n*100)+'%"></i></span>'+r+' de '+n+' lidos</span>':'<span class="pr">'+(p?'Em preparação':'Em breve')+'</span>')+'</a>'});
 app.innerHTML=h+'</div>'}

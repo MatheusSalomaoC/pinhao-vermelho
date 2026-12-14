@@ -116,6 +116,9 @@ O site pode ser instalado na tela inicial do celular e abre sem internet depois 
 ## Último vídeo na página inicial
 A capa e o link vêm de `content/video.json`. Quem atualiza é a tarefa `.github/workflows/ultimo-video.yml` (GitHub Actions), a cada hora, rodando `tools/ultimo_video.py`. Vale só vídeo longo (Shorts ficam de fora). Para atualizar na hora: aba Actions do GitHub → "Último vídeo do canal" → "Run workflow".
 
+## Pílula Vermelha na Formação
+A mesma tarefa guarda em `content/pilulas.json` todo vídeo do canal com "Pílula Vermelha" no título (Short ou longo) e a capa em `assets/pilulas/`. Vídeo apagado ou tirado do ar no YouTube precisa ser removido à mão desse arquivo.
+
 ## Publicação
 
 Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pasta raiz. A cada alteração enviada, o site é atualizado em cerca de um minuto.
