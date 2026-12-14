@@ -430,3 +430,4 @@ details.aviso summary{padding:8px 0}
 @media (min-width:800px){.selo-cursos{width:168px;height:168px;top:28px;right:36px}.selo-cursos b{font-size:2.2rem}.selo-cursos span{font-size:.9rem;max-width:126px}.selo-cursos i{font-size:.8rem}}
 @keyframes selo-pulso{0%,100%{transform:rotate(9deg) scale(1)}50%{transform:rotate(9deg) scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.selo-cursos{animation:none}}
+.cursos small{display:block;font-weight:400;font-size:.88rem;color:var(--mut)}
