@@ -333,7 +333,7 @@ if(no.filhos){h+='<div class="cats">'+no.filhos.map(function(c){return ljCaixa(c
 if(no.produtos){h+='<div class="prods">'+no.produtos.map(function(p){return'<article class="prod"><a href="#loja/produto/'+esc(p.id)+'"><img src="'+esc(p.imagem)+'" alt="Capa do material: '+esc(p.titulo)+'" width="720" height="720" loading="lazy"></a><h3>'+esc(p.titulo)+'</h3><p>'+esc(p.breve)+'</p><p class="prod-preco"><b>'+esc(p.preco)+'</b></p><p class="ui prod-bt"><a class="btn alt" href="#loja/produto/'+esc(p.id)+'">Saiba mais</a><a class="btn" href="'+esc(p.link)+'" target="_blank" rel="noopener noreferrer">Compre</a></p></article>'}).join("")+'</div>'}
 app.innerHTML=h}
 var APOIO_VISTO=false;
-function fecharApoio(){var m=document.getElementById("modal-apoio");if(m){m.remove();document.body.classList.remove("modal-aberto");if(m._foco&&m._foco.focus)try{m._foco.focus()}catch(e){}}}
+function fecharApoio(){var m=document.getElementById("modal-apoio");if(m&&!m.classList.contains("saindo")){m.classList.add("saindo");var lento=!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);setTimeout(function(){m.remove()},lento?210:0);document.body.classList.remove("modal-aberto");if(m._foco&&m._foco.focus)try{m._foco.focus()}catch(e){}}}
 function janelaApoio(){if(APOIO_VISTO||document.getElementById("modal-apoio"))return;APOIO_VISTO=true;
 var m=document.createElement("div");m.id="modal-apoio";m._foco=document.activeElement;
 m.innerHTML='<div class="mod-fundo" data-fecha="1"></div><div class="mod-caixa" role="dialog" aria-modal="true" aria-labelledby="mod-t"><button type="button" class="mod-x" data-fecha="1">Fechar ✕</button><h2 id="mod-t">Ajude o Pinhão-Vermelho a continuar</h2><p>Somos um projeto coletivo, sem patrocínio de empresas. Quem sustenta o site é quem lê. Escolha como apoiar:</p>'
@@ -390,7 +390,7 @@ else if(h==="quem-somos"||h==="como-financiamos"){pagina(h)}
 else{home();janelaApoio()}
 if(h!=="inicio"&&document.title==="Pinhão-Vermelho"&&s){var na=document.querySelector('#nav a[data-s="'+s+'"]');var nt=na&&(na.getAttribute("aria-label")||na.textContent.trim());if(nt)document.title=nt+" | Pinhão-Vermelho"}
 document.querySelectorAll("#nav a").forEach(function(a){if(a.getAttribute("data-s")===s)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-if(!(h.indexOf("noticia-")===0))window.scrollTo(0,0);if(typeof contaVisita==="function")contaVisita(h)}
+app.classList.remove("entra");void app.offsetWidth;app.classList.add("entra");if(!(h.indexOf("noticia-")===0))window.scrollTo(0,0);if(typeof contaVisita==="function")contaVisita(h)}
 
 /* ---------- tema e tamanho da letra ---------- */
 var TEMAS=["claro","escuro","pb"],NOMES={claro:"Claro",escuro:"Escuro",pb:"P&B"},FONTES=[85,100,115,130,150];
