@@ -159,20 +159,20 @@ function paginaBusca(){app.innerHTML='<h1>Buscar</h1><p class="mut">Procure por 
 
 function citacoes(){var h='<div class="abertura">';
 (FORM.citacoes||[]).forEach(function(c){h+='<blockquote class="cit"><p>“'+esc(c.texto)+'”</p><cite>'+esc(c.autor)+'</cite></blockquote>'});
-if(FORM.lema)h+='<p class="lema-form">'+esc(FORM.lema)+'</p>';
 return h+'</div>'}
+function lemaForm(){return FORM.lema?'<p class="lema-form">'+esc(FORM.lema)+'</p>':''}
 function embreve(msg){return '<div class="embreve" role="status"><b>EM BREVE</b>'+(msg?'<span>'+esc(msg)+'</span>':'')+redesLinha("Enquanto isso, acompanhe nas redes:")+'</div>'}
 function pilulasBloco(){var l=PIL.filter(function(p){return/^[\w-]{11}$/.test(p.id)&&capaOk(p.capa)});if(!l.length)return"";
 return'<section class="pilulas" aria-label="Série Pílula Vermelha"><h2>Pílula Vermelha</h2><p class="ui mut">Série em vídeos curtos. Toque para assistir no YouTube.</p><div class="pil-fila">'+l.map(function(p){return'<a href="https://www.youtube.com/watch?v='+p.id+'" target="_blank" rel="noopener"><img src="'+esc(p.capa)+'" alt="" width="270" height="480" loading="lazy"><span>'+esc(p.titulo)+'</span></a>'}).join("")+'</div></section>'}
 function colsOrdem(){return COLS.slice().sort(function(a,b){return(b.cursos||[]).length-(a.cursos||[]).length})}
 function cursosHTML(c){return c.cursos&&c.cursos.length?'<ul class="cursos">'+c.cursos.map(function(n){return'<li>'+esc(n)+'</li>'}).join("")+'</ul>':''}
 function planejando(){return'<div class="embreve plano" role="status"><b>AJUDE A FINANCIAR AS FORMAÇÕES</b><span>Os primeiros cursos estão sendo pensados com calma. Para gravar, ainda faltam câmera e microfone.</span>'+(CFG.apoiase?'<a class="btn" href="'+esc(CFG.apoiase)+'" target="_blank" rel="noopener">Ajude a comprar os equipamentos no Apoia-se</a>':'')+redesLinha("Enquanto isso, acompanhe nas redes:")+'</div>'}
-function formacao(){if(CFG.formacao_em_breve){var q='<h1>Formação</h1>'+pilulasBloco()+planejando()+'<div class="temas">';
-colsOrdem().forEach(function(c){var k=c.cursos&&c.cursos.length;q+='<div class="tema off'+(k?' com-curso':'')+'"><span class="novo p em">'+(k?'EM PLANEJAMENTO':'EM BREVE')+'</span><b>'+esc(c.t)+'</b><span class="ds">'+esc(c.d)+'</span>'+cursosHTML(c)+'</div>'});app.innerHTML=q+'</div>'+citacoes();return}
-var h='<h1>Formação</h1>'+pilulasBloco()+'<p class="mut">Escolha um tema e comece por onde fizer sentido.</p><div class="temas">';
+function formacao(){if(CFG.formacao_em_breve){var q='<h1>Formação</h1>'+lemaForm()+planejando()+'<div class="temas">';
+colsOrdem().forEach(function(c){var k=c.cursos&&c.cursos.length;q+='<div class="tema off'+(k?' com-curso':'')+'"><span class="novo p em">'+(k?'EM PLANEJAMENTO':'EM BREVE')+'</span><b>'+esc(c.t)+'</b><span class="ds">'+esc(c.d)+'</span>'+cursosHTML(c)+'</div>'});app.innerHTML=q+'</div>'+pilulasBloco()+citacoes();return}
+var h='<h1>Formação</h1>'+lemaForm()+'<p class="mut">Escolha um tema e comece por onde fizer sentido.</p><div class="temas">';
 colsOrdem().forEach(function(c){var ts=TEXTS[c.s]||[],n=ts.length,p=PAUTAS[c.s]?PAUTAS[c.s].length:0,r=ts.filter(function(t){return lidos.indexOf(t.id)>-1}).length,nv=ts.some(function(t){return isNovo(t.d,NOVO_DIAS.formacao)});
 h+='<a class="tema" href="#coluna-'+esc(c.s)+'">'+(nv?'<span class="novo p">NOVO</span>':'')+'<b>'+esc(c.t)+'</b><span class="ds">'+esc(c.d)+'</span>'+cursosHTML(c)+(n?'<span class="pr"><span class="bar"><i style="width:'+Math.round(r/n*100)+'%"></i></span>'+r+' de '+n+' lidos</span>':'<span class="pr">'+(p?'Em preparação':c.cursos.length?'Em planejamento':'Em breve')+'</span>')+'</a>'});
-app.innerHTML=h+'</div>'+citacoes()}
+app.innerHTML=h+'</div>'+pilulasBloco()+citacoes()}
 function col(sl){var c=CBY[sl];if(!c||CFG.formacao_em_breve)return formacao();var h='<a class="back" href="#formacao">Voltar aos temas</a><h1>'+esc(c.t)+'</h1><p class="mut">'+esc(c.d)+'</p>';
 (TEXTS[sl]||[]).forEach(function(t){h+=itemTexto(t)});
 if(PAUTAS[sl]){h+='<h2>Em preparação</h2>';PAUTAS[sl].forEach(function(p){h+='<div class="plan">'+D+'<span>'+esc(p)+'</span></div>'})}
