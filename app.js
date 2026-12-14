@@ -428,3 +428,5 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
 lidos=lsGet("lidos2",[]);
 window.addEventListener("hashchange",route);
 carregar().then(function(){var rr=document.getElementById("rodape-redes");if(rr)rr.innerHTML=redesLinha("Siga nas redes:");contaIniciar();route()},function(){app.innerHTML='<h1>Não foi possível carregar o conteúdo</h1><p>Abra o site pelo endereço publicado. Abrir o arquivo index.html direto do computador não funciona.</p>'});
+/* boneco do Marx (mascote): carregado aqui para valer em todas as páginas */
+(function(){var m=document.createElement("script");m.src="mascote.js";document.body.appendChild(m)})();
