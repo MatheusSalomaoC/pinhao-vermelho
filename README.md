@@ -113,6 +113,9 @@ e abra `http://localhost:8000`.
 
 O site pode ser instalado na tela inicial do celular e abre sem internet depois da primeira visita. O `sw.js` busca sempre a versão mais nova quando há conexão e usa a cópia guardada quando não há. Se um dia for preciso forçar a limpeza das cópias antigas nos aparelhos, troque o número de `VERSAO` no começo do `sw.js`. Ao mudar o endereço do site (por exemplo, para um domínio próprio), confira `start_url` e `scope` no `manifest.webmanifest`: eles usam caminhos relativos e normalmente não precisam de ajuste.
 
+## Último vídeo na página inicial
+A capa e o link vêm de `content/video.json`. Quem atualiza é a tarefa `.github/workflows/ultimo-video.yml` (GitHub Actions), a cada hora, rodando `tools/ultimo_video.py`. Vale só vídeo longo (Shorts ficam de fora). Para atualizar na hora: aba Actions do GitHub → "Último vídeo do canal" → "Run workflow".
+
 ## Publicação
 
 Pensado para o GitHub Pages: em Settings, Pages, escolha a branch `main` e a pasta raiz. A cada alteração enviada, o site é atualizado em cerca de um minuto.

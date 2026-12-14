@@ -1,6 +1,6 @@
 /* Pinhão-Vermelho: lê os arquivos de content/ e monta as telas. */
 var TRILHA=null,PAG={};
-var LOJA={},CONC=[],COLS=[],CBY={},FORM={},TEXTS={},TBY={},PAUTAS={},GL=[],NOT=[],REP=[],RBY={},MAPA=null,CFG={pix:"",titular:""};
+var LOJA={},CONC=[],COLS=[],CBY={},FORM={},TEXTS={},TBY={},PAUTAS={},GL=[],NOT=[],VIDEO=null,REP=[],RBY={},MAPA=null,CFG={pix:"",titular:""};
 var NOVO_DIAS={noticia:2,formacao:30,reportagem:7};
 var D='<svg class="dg" viewBox="0 0 48 48" aria-hidden="true"><use href="#adaga"/></svg>';
 var tip=document.getElementById("tip"),app=document.getElementById("app");
@@ -80,8 +80,8 @@ function shareUrl(id){return new URL("p/"+id+".html",document.baseURI).href}
 
 /* ---------- carregar conteúdo ---------- */
 function carregar(){
-return Promise.all([J("content/colunas.json"),J("content/pautas.json"),J("content/glossario.json"),J("content/noticias.json"),J("content/config.json"),J("content/textos/indice.json"),J("content/reportagens/indice.json").catch(function(){return[]}),J("content/mapa-es.json").catch(function(){return null}),J("content/formacao.json").catch(function(){return{}}),J("content/trilha.json").catch(function(){return null}),J("content/paginas.json").catch(function(){return{}}),J("content/concursos.json").catch(function(){return[]}),J("content/loja.json").catch(function(){return{}})]).then(function(r){
-FORM=r[8]||{};TRILHA=r[9]&&r[9].textos?r[9]:null;PAG=r[10]||{};CONC=r[11]||[];LOJA=r[12]||{};
+return Promise.all([J("content/colunas.json"),J("content/pautas.json"),J("content/glossario.json"),J("content/noticias.json"),J("content/config.json"),J("content/textos/indice.json"),J("content/reportagens/indice.json").catch(function(){return[]}),J("content/mapa-es.json").catch(function(){return null}),J("content/formacao.json").catch(function(){return{}}),J("content/trilha.json").catch(function(){return null}),J("content/paginas.json").catch(function(){return{}}),J("content/concursos.json").catch(function(){return[]}),J("content/loja.json").catch(function(){return{}}),J("content/video.json").catch(function(){return null})]).then(function(r){
+FORM=r[8]||{};TRILHA=r[9]&&r[9].textos?r[9]:null;PAG=r[10]||{};CONC=r[11]||[];LOJA=r[12]||{};VIDEO=r[13];
 MAPA=r[7];
 COLS=r[0].map(function(c){var o={s:c.slug,t:c.titulo,d:c.descricao};CBY[c.slug]=o;return o});PAUTAS=r[1];GL=r[2];CFG=r[4];
 NOT=r[3].map(function(n,i){var co=n.corpo||[];return{i:i,id:n.id||"",d:n.data,t:n.titulo,sub:n.subtitulo||"",co:co,pq:n.por_que||"",tema:n.tema||"",fn:n.fonte_nome||"",r:n.subtitulo?[n.subtitulo].concat(co,n.por_que?["Por que importa: "+n.por_que]:[]).join("\n\n"):n.resumo,f:n.fonte,ex:n.exemplo,c:n.capa||"",nac:n.abrangencia==="nacional",rv:n.revisada===true,cid:n.cidade?slugify(n.cidade):""}});
@@ -142,9 +142,11 @@ if(ult.length){h+='<section class="dest"><h2>Últimas notícias</h2>'+ult.map(fu
 var cs=CONC.filter(function(c){return c.inscricao_fim&&c.inscricao_fim>=hj&&(!c.inscricao_inicio||c.inscricao_inicio<=hj)}).sort(function(a,b){return numVagas(b)-numVagas(a)}).slice(0,3);
 if(cs.length){h+='<section class="dest"><h2>Concursos em destaque</h2><p class="ui mut">Os abertos com mais vagas. Inscrição até a data indicada.</p>'+cs.map(function(c){return'<a class="dest-it" href="#concursos"><span class="ui mut">'+esc(c.cidade||"Estado")+' · até '+dBR(c.inscricao_fim)+'</span><b>'+esc(c.orgao)+'</b><span class="ui">'+esc(c.vagas)+'</span></a>'}).join("")+'<p class="ui"><a href="#concursos">Ver todos os concursos →</a></p></section>'}
 return h}
+function videoBloco(){var v=VIDEO;if(!v||!v.url||!capaOk(v.capa)||v.url.indexOf("https://www.youtube.com/")!==0)return"";
+return'<section class="dest video-home"><h2>Último vídeo</h2><a href="'+esc(v.url)+'" target="_blank" rel="noopener"><span class="vcapa"><img src="'+esc(v.capa)+'" alt="" width="1280" height="720"><i aria-hidden="true"></i></span><b>'+esc(v.titulo)+'</b><span class="ui mut">'+fdata(v.data)+' · Assistir no YouTube</span></a></section>'}
 function home(){
 app.innerHTML='<section class="hero hero-foto" aria-label="Pinhão-Vermelho"><div class="hero-in"><h1>Pinhão-Vermelho</h1><p class="hero-sub">Notícias e formação do Espírito Santo, do ponto de vista de quem trabalha.</p><p class="hero-cta"><a class="hbtn" href="#noticias">Ler as notícias</a><a class="hbtn vazio" href="#formacao">Formação</a></p><blockquote class="lema">“A emancipação dos trabalhadores será obra dos próprios trabalhadores.”<cite>Marx</cite></blockquote></div></section>'
-+'<div class="busca-home">'+buscaHTML()+'</div>'+homeDestaques()+'<div id="portas"><div class="grid">'+homeExtras()
++'<div class="busca-home">'+buscaHTML()+'</div>'+videoBloco()+homeDestaques()+'<div id="portas"><div class="grid">'+homeExtras()
 +'<a class="door" href="#noticias">'+D+'<div><b>Notícias</b><span>O que acontece no Espírito Santo, cidade por cidade, do ponto de vista de quem trabalha.</span></div></a>'
 +'<a class="door" href="#concursos">'+D+'<div><b>Concursos no ES</b><span>Concursos e seleções abertas no estado, com prazo, salário e link do edital.</span></div></a>'
 +'<a class="door" href="#formacao">'+D+'<div><b>Formação</b><span>'+(CFG.formacao_em_breve?'Textos curtos de formação marxista, em '+COLS.length+' colunas. Em breve.':'Textos curtos de formação marxista, em '+COLS.length+' colunas. '+nTexts()+' no ar, mais a cada semana.')+'</span></div></a>'
