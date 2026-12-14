@@ -419,7 +419,14 @@ details.aviso summary{padding:8px 0}
 .tema.off.com-curso{opacity:1}
 .cursos{margin:4px 0 0;padding-left:18px;font-weight:700;line-height:1.35}
 .cursos li{margin:2px 0}
-.embreve.plano b{font-size:clamp(1.9rem,8vw,3.2rem)}
+.embreve.plano b{font-size:clamp(1.8rem,7vw,3rem);line-height:1.1}
 .embreve.plano .btn{margin:16px 0 0}
-.aviso-cursos{display:block;margin:14px 0;color:inherit;text-decoration:none}
-.aviso-cursos span{font-weight:700;color:var(--acc);white-space:nowrap}
+.selo-cursos{position:absolute;top:16px;right:14px;z-index:2;width:132px;height:132px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;background:#F5C400;color:#4a0712;text-decoration:none;border:3px solid #9B1228;outline:5px solid #F5C400;box-shadow:0 8px 22px rgba(0,0,0,.45);transform:rotate(9deg);animation:selo-pulso 2.6s ease-in-out infinite}
+.selo-cursos::before{content:"";position:absolute;inset:6px;border:1.5px dashed #9B1228;border-radius:50%}
+.selo-cursos b{font:400 1.7rem/1 var(--fd);text-transform:uppercase;letter-spacing:.03em}
+.selo-cursos span{font:700 .72rem/1.15 system-ui,sans-serif;text-transform:uppercase;max-width:96px}
+.selo-cursos i{font:700 .68rem/1 system-ui,sans-serif;font-style:normal;background:#9B1228;color:#fff;border-radius:99px;padding:4px 8px;margin-top:4px}
+.selo-cursos:hover,.selo-cursos:focus-visible{transform:rotate(0) scale(1.06);animation:none}
+@media (min-width:800px){.selo-cursos{width:168px;height:168px;top:28px;right:36px}.selo-cursos b{font-size:2.2rem}.selo-cursos span{font-size:.9rem;max-width:126px}.selo-cursos i{font-size:.8rem}}
+@keyframes selo-pulso{0%,100%{transform:rotate(9deg) scale(1)}50%{transform:rotate(9deg) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.selo-cursos{animation:none}}
