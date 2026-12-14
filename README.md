@@ -62,7 +62,7 @@ tools/gerar_paginas.py   gera as páginas de p/
 
 ## Temas da Formação
 
-Os temas ficam em `content/colunas.json`, na ordem em que aparecem. Cada um tem `slug` (nome curto sem acento, usado nos links e nos arquivos), `titulo` e `descricao`. Para reordenar, mude a ordem da lista. Para criar um tema, acrescente um bloco novo. Os textos se ligam ao tema pelo `slug`, então reordenar não quebra nada. As citações do topo da página estão em `content/formacao.json`.
+Os temas ficam em `content/colunas.json`. Na página, os que têm cursos (campo `cursos`, lista de títulos) sobem para o topo; os demais seguem a ordem do arquivo. Cada um tem `slug` (nome curto sem acento, usado nos links e nos arquivos), `titulo` e `descricao`. Para reordenar, mude a ordem da lista. Para criar um tema, acrescente um bloco novo. Os textos se ligam ao tema pelo `slug`, então reordenar não quebra nada. As citações do topo da página estão em `content/formacao.json`.
 
 ## Notícias, Pix e glossário
 

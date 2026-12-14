@@ -12,7 +12,8 @@
   {
     "slug": "luta-de-classes",
     "titulo": "Luta de Classes",
-    "descricao": "Salário, jornada e poder: o que é classe social e por que patrão e trabalhador têm interesses opostos."
+    "descricao": "Salário, jornada e poder: o que é classe social e por que patrão e trabalhador têm interesses opostos.",
+    "cursos": ["Por que eu trabalho tanto e ganho pouco?", "Quem manda?"]
   },
   {
     "slug": "imperialismo",
@@ -47,7 +48,8 @@
   {
     "slug": "luta-ambiental",
     "titulo": "Luta Ambiental",
-    "descricao": "Quem paga a conta da crise do clima e o que está em disputa na transição."
+    "descricao": "Quem paga a conta da crise do clima e o que está em disputa na transição.",
+    "cursos": ["De quem é a cidade?"]
   },
   {
     "slug": "moradia",
