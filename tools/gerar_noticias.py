@@ -15,7 +15,7 @@ TEMAS = {"trabalho": ("Trabalho e salário", (143, 16, 36), (255, 255, 255)),
          "servicos": ("Serviços e custo de vida", (245, 196, 0), (43, 10, 20)),
          "poder": ("Poder e dinheiro público", (43, 10, 20), (245, 196, 0))}
 FP = os.path.join(R, "assets/fonts/PirataOne-Regular.ttf")
-FS = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FS = next((f for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "C:/Windows/Fonts/arialbd.ttf") if os.path.exists(f)), "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
 os.makedirs(os.path.join(R, "assets/noticias"), exist_ok=True)
 os.makedirs(os.path.join(R, "n"), exist_ok=True)
 for f in os.listdir(os.path.join(R, "n")):
