@@ -1,5 +1,75 @@
 [
  {
+  "id": "20261214-pec-do-governo-sobe-o-teto-salarial-do-executivo-d",
+  "data": "2026-12-14",
+  "cidade": "",
+  "tema": "poder",
+  "titulo": "PEC do governo sobe o teto salarial do Executivo do ES para R$ 41,8 mil",
+  "subtitulo": "A proposta iguala o teto de todos os Poderes ao subsídio dos desembargadores; o presidente da Assembleia prometeu votar em urgência nesta terça (15/12).",
+  "corpo": [
+   "O governador Ricardo Ferraço (MDB) enviou à Assembleia Legislativa, na segunda-feira (14/12), uma proposta de emenda à Constituição estadual (PEC) que iguala o teto salarial de todos os Poderes ao subsídio dos desembargadores do Tribunal de Justiça. O teto, hoje de R$ 36.165,63 (o subsídio do governador), passaria a R$ 41.845,49, uma alta de R$ 5.679,86.",
+   "Segundo a coluna de Vitor Vogas, de A Gazeta, estão entre os mais beneficiados coronéis da Polícia Militar e do Corpo de Bombeiros e delegados da Polícia Civil, que têm os maiores rendimentos e sofrem mais com o abate-teto, o corte do que passa do limite.",
+   "O presidente da Assembleia, Marcelo Santos (União), se comprometeu a colocar a PEC em votação, em regime de urgência, na terça-feira (15/12).",
+   "Os secretários de Planejamento, Fazenda e Gestão de Recursos Humanos afirmam que não haverá aumento de despesa. A coluna registra que não houve estimativa formal de impacto e questiona essa avaliação, já que o menor desconto pode elevar a remuneração bruta dessas categorias."
+  ],
+  "por_que": "O teto do Executivo sobe R$ 5.679,86 e a mudança alcança quem já está no topo do serviço público. O governo diz que não aumenta a despesa, mas a própria coluna registra que não houve estimativa de impacto financeiro.",
+  "fonte": "https://www.agazeta.com.br/colunas/vitor-vogas/servidores-de-alta-patente-do-estado-poderao-ganhar-mais-1226",
+  "fonte_nome": "A Gazeta (coluna Vitor Vogas)",
+  "revisada": true
+ },
+ {
+  "id": "20261214-aposentados-do-inss-acima-do-minimo-ficam-sem-ganh",
+  "data": "2026-12-14",
+  "cidade": "",
+  "tema": "trabalho",
+  "titulo": "Aposentados do INSS acima do mínimo ficam sem ganho real em 2027; piso sobe 7,5%",
+  "subtitulo": "Quem ganha acima do piso terá só a reposição da inflação; a estimativa de reajuste ainda não é oficial.",
+  "corpo": [
+   "O salário mínimo deve passar de R$ 1.621 para R$ 1.743 em 1º de janeiro de 2027, alta de 7,5%, segundo o Portal 6. O valor ainda depende de decreto presidencial, que não havia sido publicado até a data da reportagem (14/12).",
+   "Quase 30 milhões de pessoas que recebem o piso do INSS terão ganho acima da inflação. Já os mais de 12,2 milhões de aposentados e pensionistas que ganham acima do mínimo terão só a reposição da inflação, medida pelo INPC (índice de preços usado no reajuste do INSS).",
+   "Numa estimativa da fonte, com INPC de 4,89%, um benefício de R$ 3 mil iria a cerca de R$ 3.146,70, e não a R$ 3.225, que seria o valor com os 7,5% do piso. Esse número não é oficial: o INPC acumulado até novembro é de 4,67% e o percentual final depende da inflação de dezembro, que sai em janeiro."
+  ],
+  "por_que": "A regra deixa de fora do ganho real quem recebe acima do piso. A fonte não informa quantos são no ES, e o valor exato depende da inflação de dezembro.",
+  "fonte": "https://portal6.com.br/2026/12/14/salario-minimo-deve-subir-75-em-2027-mas-grupo-de-aposentados-do-inss-ficara-de-fora-do-aumento-acima-da-inflacao/",
+  "fonte_nome": "Portal 6",
+  "revisada": true,
+  "abrangencia": "nacional"
+ },
+ {
+  "id": "20261214-prefeitura-de-viana-nao-vai-pagar-abono-de-natal-a",
+  "data": "2026-12-14",
+  "cidade": "Viana",
+  "tema": "trabalho",
+  "titulo": "Prefeitura de Viana não vai pagar abono de Natal aos servidores e cita prudência fiscal",
+  "subtitulo": "A gestão diz que o orçamento foi para reajustes e carreira; a nota não traz valor nem posição de sindicato.",
+  "corpo": [
+   "Os servidores da Prefeitura de Viana ficam sem abono natalino neste ano, informou a própria prefeitura, segundo A Gazeta, em 14/12. A gestão diz que o orçamento foi direcionado a reajustes salariais, desenvolvimento de carreiras e melhores condições de trabalho, medidas que, nas palavras da prefeitura, \"permanecem no contracheque\".",
+   "A prefeitura também afirma que a decisão reflete prudência fiscal diante do cenário econômico e permite manter a folha em dia e os investimentos essenciais.",
+   "A reportagem não informa o valor que deixaria de ser pago, quantos servidores são atingidos nem a posição de sindicatos ou entidades de classe."
+  ],
+  "por_que": "Servidores de Viana fecham o ano sem o extra que o governo do ES e a Prefeitura de Vitória, por exemplo, já anunciaram. A prefeitura troca o abono por reajustes que a nota não detalha, e a fonte não traz a voz dos servidores.",
+  "fonte": "https://www.agazeta.com.br/agora/prefeitura-de-viana-nao-vai-pagar-abono-natalino-aos-servidores-1226",
+  "fonte_nome": "A Gazeta",
+  "revisada": true
+ },
+ {
+  "id": "20261214-guarapari-esta-ha-uma-semana-sem-coleta-de-lixo-po",
+  "data": "2026-12-14",
+  "cidade": "Guarapari",
+  "tema": "trabalho",
+  "titulo": "Guarapari está há uma semana sem coleta de lixo por greve de garis com salário atrasado",
+  "subtitulo": "Segundo a prefeitura, o prazo de 48 horas dado pela Justiça do Trabalho para regularizar os pagamentos venceu em 14/12.",
+  "corpo": [
+   "Os coletores da empresa Limpar Ambiental estão parados há cerca de uma semana em Guarapari. Segundo o Sindilimpe, sindicato da categoria, o motivo são atrasos de salário e do tíquete-alimentação. O sindicato diz que a categoria só volta ao trabalho quando os pagamentos forem depositados.",
+   "A Justiça do Trabalho deu 48 horas para a regularização. Segundo a prefeitura, o prazo venceu na segunda-feira (14/12) sem pagamento.",
+   "A prefeitura afirma que a obrigação trabalhista é da empresa contratada e diz ter repassado R$ 75,2 milhões à Codeg, companhia municipal, até 1º/12. Segundo o Sindilimpe, a Limpar Ambiental alega não ter recebido os repasses. A empresa ainda não se manifestou à reportagem de A Gazeta."
+  ],
+  "por_que": "Quem recolhe o lixo está sem salário e sem tíquete, e os bairros acumulam resíduos. Cada lado aponta o outro: a prefeitura diz que repassou o dinheiro e a empresa, segundo o sindicato, alega não ter recebido.",
+  "fonte": "https://www.agazeta.com.br/es/cotidiano/guarapari-esta-ha-uma-semana-sem-coleta-de-lixo-devido-a-greve-de-garis-1226",
+  "fonte_nome": "A Gazeta",
+  "revisada": true
+ },
+ {
   "id": "20261214-orcamento-do-es-corta-1-8-de-secretarias-e-eleva-e",
   "data": "2026-12-14",
   "cidade": "",
