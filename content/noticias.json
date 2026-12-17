@@ -1,5 +1,76 @@
 [
  {
+  "id": "20261215-hospital-de-venda-nova-do-imigrante-vai-ganhar-30",
+  "data": "2026-12-15",
+  "cidade": "Venda Nova do Imigrante",
+  "tema": "servicos",
+  "titulo": "Hospital de Venda Nova do Imigrante vai ganhar 30 leitos e chegar a 102",
+  "subtitulo": "Os novos leitos de clínica médica para adultos no Hospital Padre Máximo têm previsão de abrir na segunda (21).",
+  "corpo": [
+   "O governador Ricardo Ferraço anunciou na terça-feira (15) 30 novos leitos de clínica médica para adultos no Hospital Padre Máximo, em Venda Nova do Imigrante. O hospital passa de 72 para 102 leitos pactuados, dentro da rede do SUS, segundo A Gazeta.",
+   "A Secretaria de Estado da Saúde prevê que as vagas estejam disponíveis a partir de segunda-feira (21).",
+   "A reportagem não informa o custo da ampliação nem se haverá contratação de profissionais para atender os novos leitos."
+  ],
+  "por_que": "Leito perto de casa poupa viagem de quem adoece na região serrana. Mas leito sem equipe suficiente vira sobrecarga para quem trabalha no hospital.",
+  "fonte": "https://www.agazeta.com.br/es/cotidiano/hospital-de-venda-nova-do-imigrante-tera-30-novos-leitos-1226",
+  "fonte_nome": "A Gazeta",
+  "revisada": true
+ },
+ {
+  "id": "20261216-familias-ganham-ate-30-de-abril-para-regularizar-c",
+  "data": "2026-12-16",
+  "cidade": "",
+  "tema": "servicos",
+  "titulo": "Famílias ganham até 30 de abril para regularizar cadastro e não perder a Tarifa Social",
+  "subtitulo": "A Aneel adiou de 31/12 para 30/04/2027 o prazo para acertar titularidade e endereço da conta de luz com desconto.",
+  "corpo": [
+   "Uma resolução da Aneel (Agência Nacional de Energia Elétrica) publicada no Diário Oficial em 16/12 adiou de 31 de dezembro para 30 de abril de 2027 o prazo para as famílias da Tarifa Social regularizarem a titularidade e o endereço cadastrados na conta de luz, segundo o Atlas Público.",
+   "Segundo a Aneel, cerca de 2,7 milhões de famílias no país ainda precisavam regularizar os dados. Quem não acertar o cadastro até o novo prazo perde o benefício: a distribuidora deve retirar o desconto.",
+   "Pela lei em vigor, a Tarifa Social zera a conta de energia dos primeiros 80 kWh consumidos no mês por famílias de baixa renda inscritas no CadÚnico e por quem recebe o BPC, conforme as regras da lei."
+  ],
+  "por_que": "Uma diferença de nome ou de endereço pode fazer a família pobre voltar a pagar a luz cheia. Vale conferir a conta agora, sem esperar abril.",
+  "fonte": "https://atlaspublico.com.br/noticias/aneel-prorroga-ate-30-de-abril-de-2027-o-prazo-para-111596",
+  "fonte_nome": "Atlas Público",
+  "revisada": true,
+  "abrangencia": "nacional"
+ },
+ {
+  "id": "20261216-governo-propoe-tirar-r-1-bi-do-farmacia-popular-e",
+  "data": "2026-12-16",
+  "cidade": "",
+  "tema": "servicos",
+  "titulo": "Governo propõe tirar R$ 1 bi do Farmácia Popular e R$ 2 bi do Pé-de-Meia Universitário",
+  "subtitulo": "Ofício do Ministério do Planejamento ao relator do Orçamento de 2027 reduz a previsão dos dois programas. O texto ainda depende do Congresso.",
+  "corpo": [
+   "O Ministério do Planejamento enviou ao relator-geral do Orçamento de 2027, senador Eduardo Braga (MDB-AM), um ofício que reduz a previsão de gastos de dois programas sociais, segundo o NC News.",
+   "A previsão do Farmácia Popular cai de R$ 8 bilhões para R$ 7 bilhões, um corte de 12,5%. O valor ainda fica acima dos R$ 6,5 bilhões de 2026. A reserva para o Pé-de-Meia Universitário, que ainda depende de lei própria para ser criado, cai de R$ 3,75 bilhões para R$ 1,75 bilhão. Os R$ 2 bilhões retirados iriam para o Fundo de Investimentos Estruturantes.",
+   "O governo afirma que parte dos recursos será reorganizada, que a saúde seguirá o mínimo exigido pela Constituição e que os programas não serão encerrados.",
+   "A proposta ainda depende da votação do Orçamento no Congresso, e os valores podem mudar."
+  ],
+  "por_que": "Remédio barato ou de graça pesa no orçamento de muitas famílias capixabas que trabalham ou já se aposentaram. O ajuste para caber na regra fiscal mira justamente um programa social.",
+  "fonte": "https://ncnews.com.br/2026/12/16/governo-cortes-farmacia-popular-pe-de-meia-orcamento-2027/",
+  "fonte_nome": "NC News",
+  "revisada": true,
+  "abrangencia": "nacional"
+ },
+ {
+  "id": "20261216-garis-de-guarapari-voltam-ao-trabalho-apos-mais-de",
+  "data": "2026-12-16",
+  "cidade": "Guarapari",
+  "tema": "lutas",
+  "titulo": "Garis de Guarapari voltam ao trabalho após mais de uma semana de greve por salário atrasado",
+  "subtitulo": "A coleta de lixo foi retomada na noite de quarta (16), depois que a prefeitura pagou na Justiça as verbas trabalhistas dos coletores.",
+  "corpo": [
+   "A coleta de lixo voltou em Guarapari na noite de quarta-feira (16), com o retorno dos trabalhadores do turno da noite, segundo a prefeitura. A paralisação dos coletores da empresa Limpar Ambiental durou mais de uma semana.",
+   "De acordo com A Gazeta, a prefeitura pagou, pela via judicial, valores para quitar as verbas trabalhistas dos funcionários da empresa. O valor não foi divulgado. Os trabalhadores relatam atrasos recorrentes nos salários e no tíquete-alimentação.",
+   "A Limpar cobra cerca de R$ 5 milhões da prefeitura. O município abriu uma sindicância para analisar os valores cobrados, conferir a documentação e apurar as divergências."
+  ],
+  "por_que": "O pagamento só saiu depois de mais de uma semana de greve. A disputa entre a empresa e a prefeitura sobre a conta continua, e quem recolhe o lixo é quem fica sem salário quando ela trava.",
+  "fonte": "https://www.agazeta.com.br/es/cotidiano/greve-de-garis-chega-ao-fim-e-coleta-de-lixo-e-retomada-em-guarapari-1226",
+  "fonte_nome": "A Gazeta",
+  "revisada": true
+ },
+ {
   "id": "20261216-supermercados-do-es-voltam-a-abrir-aos-domingos-a",
   "data": "2026-12-16",
   "cidade": "",
