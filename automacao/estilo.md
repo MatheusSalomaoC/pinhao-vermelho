@@ -39,3 +39,5 @@ Esporte, celebridade, horóscopo, propaganda disfarçada, matéria paga, boato s
 ## Aprendido com as revisões do editor
 
 (vazio por enquanto; o Claude acrescenta aqui uma regra a cada correção do editor, com a data)
+
+- 17/12/2026: todo dado do resumo precisa estar na fonte creditada (ou vir com "segundo <outro veículo>"). Na conferência caíram: o domingo 02/05 dos supermercados (não estava na Tribuna nem no ES Hoje), a promessa da Codeg e o aviso prévio dos garis de Guarapari, e "nove dias" (a fonte diz "mais de uma semana"). Não escrever "não haverá corte" quando a fonte diz só que o programa não será encerrado.
