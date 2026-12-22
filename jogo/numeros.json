@@ -1,0 +1,251 @@
+{
+ "_leia": "Todos os números do jogo. O jogo e a simulação (simular.py) usam este mesmo arquivo: para ajustar o equilíbrio, mude aqui.",
+ "inicio": {
+  "militantes": 4,
+  "fundos": 20,
+  "lugares": 10,
+  "horas_fora": 1
+ },
+ "conversa": {
+  "espera_segundos": 45,
+  "ouviu": 1,
+  "nao_ouviu": 0
+ },
+ "consciencia": {
+  "acerto": 10,
+  "erro": 5,
+  "espera_erro_minutos": 10,
+  "niveis": [
+   0,
+   40,
+   120,
+   240,
+   400,
+   600,
+   850,
+   1150,
+   1500,
+   1900
+  ]
+ },
+ "meta_diaria": {
+  "perguntas": 5,
+  "acerto": 2,
+  "bonus_cotizacao": 2,
+  "bonus_cotizacoes": 2
+ },
+ "rifas": [
+  {
+   "nome": "Cesta básica",
+   "custo": 20,
+   "minutos": 5,
+   "arrecada": 60,
+   "militantes": 4
+  },
+  {
+   "nome": "Camisa do time",
+   "custo": 60,
+   "minutos": 15,
+   "arrecada": 180,
+   "militantes": 12
+  },
+  {
+   "nome": "Churrasco",
+   "custo": 300,
+   "minutos": 60,
+   "arrecada": 800,
+   "militantes": 30
+  }
+ ],
+ "melhorias": {
+  "mural": {
+   "nome": "Mural com boletim",
+   "custo": [
+    20,
+    100,
+    500,
+    4000,
+    25000
+   ],
+   "nivel": [
+    1,
+    2,
+    3,
+    5,
+    7
+   ],
+   "panfletagem_pessoas_por_dia": 2
+  },
+  "caixinha": {
+   "nome": "Caixinha",
+   "custo": [
+    40,
+    150,
+    800,
+    6000,
+    35000
+   ],
+   "nivel": [
+    1,
+    2,
+    3,
+    5,
+    7
+   ],
+   "cotizacao": 0.25
+  },
+  "estudo": {
+   "nome": "Grupo de estudo",
+   "custo": [
+    60,
+    300,
+    1500,
+    12000
+   ],
+   "nivel": [
+    2,
+    3,
+    4,
+    6
+   ],
+   "consciencia": 0.1
+  },
+  "canto": {
+   "nome": "Canto de reunião",
+   "custo": [
+    60,
+    300,
+    1500,
+    12000,
+    40000
+   ],
+   "nivel": [
+    2,
+    3,
+    4,
+    6,
+    7
+   ],
+   "lugares": [
+    25,
+    50,
+    90,
+    140,
+    200
+   ],
+   "horas_fora": [
+    2,
+    3,
+    4,
+    6,
+    8
+   ]
+  }
+ },
+ "escolha_do_modelo": {
+  "nivel": 2,
+  "militantes": 8
+ },
+ "modelos": {
+  "leninista": {
+   "consciencia": 1.2,
+   "recrutamento": 1.0,
+   "cotizacao": 1.0,
+   "melhoria": {
+    "nome": "Jornal do comitê",
+    "custo": [
+     400,
+     5000,
+     30000
+    ],
+    "nivel": [
+     3,
+     5,
+     7
+    ],
+    "recrutamento": 0.15
+   },
+   "queda_felicidade": 1.4,
+   "chance_inspiracao": 0.1
+  },
+  "anarquista": {
+   "consciencia": 1.0,
+   "recrutamento": 1.0,
+   "cotizacao": 0.85,
+   "melhoria": {
+    "nome": "Caixa de apoio mútuo",
+    "custo": [
+     400,
+     5000,
+     30000
+    ],
+    "nivel": [
+     3,
+     5,
+     7
+    ],
+    "horas_fora": 1
+   },
+   "queda_felicidade": 1.0,
+   "chance_inspiracao": 0.25
+  },
+  "social-democrata": {
+   "consciencia": 1.0,
+   "recrutamento": 0.85,
+   "cotizacao": 1.2,
+   "melhoria": {
+    "nome": "Assessoria jurídica",
+    "custo": [
+     400,
+     5000,
+     30000
+    ],
+    "nivel": [
+     3,
+     5,
+     7
+    ],
+    "comissao_desconto": 0.1
+   },
+   "queda_felicidade": 1.0,
+   "chance_inspiracao": 0.1
+  }
+ },
+ "comissao": {
+  "teste": {
+   "trechos": 5,
+   "nivel": 3,
+   "militantes": 40,
+   "fundos": 3000
+  },
+  "completo": {
+   "trechos": 33,
+   "nivel": 8,
+   "militantes": 150,
+   "fundos": 150000
+  }
+ },
+ "dia": {
+  "minutos_dia": 10,
+  "minutos_noite": 10
+ },
+ "cotizacao_por_dia": 2,
+ "panfletagem_pessoas_por_dia": 2,
+ "felicidade": {
+  "inicio": 60,
+  "minimo": 30,
+  "queda_por_dia": 5,
+  "conversa": 4,
+  "rifa": 5,
+  "acerto": 1
+ },
+ "inspiracao": {
+  "chance_por_dia": 0.1,
+  "multiplicador": 2,
+  "tarefa_mais_rapida": 0.5
+ },
+ "fase": "teste",
+ "abre": {
+  "biblioteca_nivel": 3
+ }
+}

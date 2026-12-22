@@ -1,0 +1,208 @@
+/* Luta de Classes: regras e contas do jogo, sem tela nenhuma.
+   O navegador e a simulação (node) usam este mesmo arquivo. Os números ficam em numeros.json.
+   Tempo sempre em milissegundos do relógio do servidor. */
+(function (raiz, fabrica) {
+  if (typeof module === "object" && module.exports) module.exports = fabrica();
+  else raiz.Motor = fabrica();
+})(this, function () {
+  "use strict";
+  var MIN = 60000;
+
+  return function Motor(N) {
+    var DIA = (N.dia.minutos_dia + N.dia.minutos_noite) * MIN;
+
+    function novo(agora, semente) {
+      return {
+        v: 1, inicio: agora, ultimo: agora, semente: semente,
+        militantes: N.inicio.militantes, fundos: N.inicio.fundos, felicidade: N.felicidade.inicio, consciencia: 0,
+        resto: 0, up: { mural: 0, caixinha: 0, estudo: 0, canto: 0, exclusiva: 0 },
+        modelo: null, nome: "", simbolo: null, panfletagem: false, rifa: null, conversa_em: 0, conversas: 0,
+        trechos: {}, hist: {}, revisao: { dia: "", feitas: 0, acertos: 0, vistas: [] }, dobro: 0,
+        vistas: {}, comissao: 0, total: { recrutados: 0, arrecadado: 0, acertos: 0, erros: 0 }
+      };
+    }
+
+    function modelo(s) { return s.modelo ? N.modelos[s.modelo] : null; }
+    function mult(s, campo) { var m = modelo(s); return m ? m[campo] : 1; }
+    function exclusiva(s, campo) { var m = modelo(s); return m && m.melhoria[campo] ? m.melhoria[campo] * s.up.exclusiva : 0; }
+
+    /* ---- Consciência: é um nível, nunca se gasta ---- */
+    function nivel(s) { return N.consciencia.niveis.filter(function (x) { return s.consciencia >= x; }).length; }
+    function progressoNivel(s) {
+      var n = nivel(s), a = N.consciencia.niveis[n - 1], b = N.consciencia.niveis[n];
+      return b == null ? 1 : (s.consciencia - a) / (b - a);
+    }
+    function ganhoAcerto(s) { return Math.round(N.consciencia.acerto * mult(s, "consciencia") * (1 + s.up.estudo * N.melhorias.estudo.consciencia)); }
+
+    /* ---- Dias do jogo ---- */
+    function dia(s, t) { return Math.floor((t - s.inicio) / DIA); }
+    function fase(s, t) { return ((t - s.inicio) % DIA) / DIA; }      /* 0 = amanhecer; 0,5 = anoitecer */
+    function sorteio(a, b) {                                         /* número fixo de 0 a 1 para cada dia de cada partida */
+      var x = (a ^ Math.imul(b + 1, 0x9E3779B1)) >>> 0;
+      x = Math.imul(x ^ (x >>> 16), 0x45D9F3B); x = Math.imul(x ^ (x >>> 16), 0x45D9F3B);
+      return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+    }
+    function inspirado(s, d) {
+      var m = modelo(s);
+      return d > 0 && sorteio(s.semente, d) < (m ? m.chance_inspiracao : N.inspiracao.chance_por_dia);
+    }
+
+    /* ---- Quanto o grupo rende ---- */
+    function lugares(s) { return s.up.canto ? N.melhorias.canto.lugares[s.up.canto - 1] : N.inicio.lugares; }
+    function horasFora(s) { return (s.up.canto ? N.melhorias.canto.horas_fora[s.up.canto - 1] : N.inicio.horas_fora) + exclusiva(s, "horas_fora"); }
+    function cotizacao(s) {                                          /* por dia do jogo, sem inspiração nem bônus */
+      return s.militantes * N.cotizacao_por_dia * (0.5 + s.felicidade / 100) *
+        (1 + s.up.caixinha * N.melhorias.caixinha.cotizacao) * mult(s, "cotizacao");
+    }
+    function panfletagem(s) {
+      return (N.panfletagem_pessoas_por_dia + s.up.mural * N.melhorias.mural.panfletagem_pessoas_por_dia) *
+        (mult(s, "recrutamento") + exclusiva(s, "recrutamento"));
+    }
+    function alegrar(s, n) { s.felicidade = Math.min(100, s.felicidade + n); }
+    function recrutar(s, n) {
+      var antes = s.militantes;
+      s.militantes = Math.max(antes, Math.min(lugares(s), antes + n));
+      s.total.recrutados += s.militantes - antes;
+      return s.militantes - antes;
+    }
+
+    /* ---- Passagem do tempo. Devolve o que aconteceu. ---- */
+    function avancar(s, agora) {
+      var r = { dias: 0, fundos: 0, militantes: 0, rifa: null, inspirados: 0, cheio: false, fora: Math.max(0, agora - s.ultimo), contado: 0 };
+      if (agora <= s.ultimo) return r;
+      r.contado = Math.min(r.fora, horasFora(s) * 60 * MIN);
+      var fim = s.ultimo + r.contado, k;
+      for (k = dia(s, s.ultimo) + 1; k <= dia(s, fim); k++) {
+        var insp = inspirado(s, k - 1) ? N.inspiracao.multiplicador : 1;
+        var bonus = s.dobro > 0 ? N.meta_diaria.bonus_cotizacao : 1;
+        var ganho = Math.round(cotizacao(s) * insp * bonus);
+        if (s.dobro > 0) s.dobro--;
+        s.fundos += ganho; s.total.arrecadado += ganho; r.fundos += ganho; r.dias++;
+        if (insp > 1) r.inspirados++;
+        if (s.panfletagem) {
+          s.resto += panfletagem(s) * insp;
+          var gente = Math.floor(s.resto + 1e-9); s.resto -= gente;
+          var entrou = recrutar(s, gente); r.militantes += entrou;
+          if (entrou < gente) r.cheio = true;
+        }
+        s.felicidade = Math.max(N.felicidade.minimo, s.felicidade - N.felicidade.queda_por_dia * mult(s, "queda_felicidade"));
+      }
+      if (s.rifa && agora >= s.rifa.fim) {
+        var v = N.rifas[s.rifa.i].arrecada;
+        s.fundos += v; s.total.arrecadado += v; r.rifa = { nome: N.rifas[s.rifa.i].nome, valor: v };
+        s.rifa = null; alegrar(s, N.felicidade.rifa);
+      }
+      s.ultimo = agora;
+      return r;
+    }
+
+    /* ---- Ações ---- */
+    function conversar(s, bom, agora) {
+      if (agora < s.conversa_em) return null;
+      s.conversa_em = agora + N.conversa.espera_segundos * 1000; s.conversas++;
+      if (!bom) return { entrou: 0 };
+      alegrar(s, N.felicidade.conversa);
+      return { entrou: recrutar(s, N.conversa.ouviu) };
+    }
+    function podeRifa(s, i) {
+      var x = N.rifas[i];
+      if (s.rifa) return "andando";
+      if (!s.up.mural) return "mural";
+      if (s.militantes < x.militantes) return "militantes";
+      return s.fundos < x.custo ? "fundos" : "";
+    }
+    function minutosRifa(s, i, agora) { return N.rifas[i].minutos * (inspirado(s, dia(s, agora)) ? N.inspiracao.tarefa_mais_rapida : 1); }
+    function rifar(s, i, agora) {
+      if (podeRifa(s, i)) return false;
+      s.fundos -= N.rifas[i].custo;
+      s.rifa = { i: i, comeco: agora, fim: agora + minutosRifa(s, i, agora) * MIN };
+      return true;
+    }
+    function melhoria(s, k) {
+      var d = k === "exclusiva" ? (modelo(s) || {}).melhoria : N.melhorias[k], n = s.up[k];
+      if (!d) return null;
+      var max = n >= d.custo.length;
+      var x = { nome: d.nome, nivel: n, maximo: d.custo.length, custo: max ? null : d.custo[n], pede: max ? null : d.nivel[n] };
+      x.falta = max ? "max" : nivel(s) < x.pede ? "nivel" : s.fundos < x.custo ? "fundos" : "";
+      return x;
+    }
+    function comprar(s, k) {
+      var x = melhoria(s, k);
+      if (!x || x.falta) return false;
+      s.fundos -= x.custo; s.up[k]++;
+      return true;
+    }
+
+    /* ---- Estudo ---- */
+    function trecho(s, id) { return s.trechos[id] || (s.trechos[id] = { certas: [], trava: 0, lido: 0, pronto: 0 }); }
+    function historico(s, qid, certo, agora) {
+      var h = s.hist[qid] || (s.hist[qid] = { e: 0, u: 0 });
+      if (certo) { h.e = Math.max(0, h.e - 1); s.total.acertos++; } else { h.e += 2; s.total.erros++; }
+      h.u = agora;
+    }
+    function responder(s, id, qid, certo, totalPerguntas, agora) {
+      var t = trecho(s, id), antes = nivel(s), r = { ganho: 0, subiu: false, pronto: false };
+      if (agora < t.trava || t.certas.indexOf(qid) >= 0) return null;
+      historico(s, qid, certo, agora);
+      if (certo) {
+        r.ganho = ganhoAcerto(s); s.consciencia += r.ganho; t.certas.push(qid); alegrar(s, N.felicidade.acerto);
+        if (t.certas.length >= totalPerguntas) { t.pronto = agora; r.pronto = true; }
+      } else {
+        var chao = N.consciencia.niveis[antes - 1], c = s.consciencia;
+        s.consciencia = Math.max(chao, c - N.consciencia.erro); r.ganho = s.consciencia - c;
+        t.trava = agora + N.consciencia.espera_erro_minutos * MIN;
+      }
+      r.subiu = nivel(s) > antes;
+      return r;
+    }
+    /* Revisão diária: não trava e não tira pontos. Vira à meia-noite do Brasil (UTC-3). */
+    function hoje(agora) { return new Date(agora - 3 * 60 * MIN).toISOString().slice(0, 10); }
+    function revisao(s, agora) {
+      if (s.revisao.dia !== hoje(agora)) s.revisao = { dia: hoje(agora), feitas: 0, acertos: 0, vistas: [] };
+      return s.revisao;
+    }
+    function filaRevisao(s) {                                        /* o que já caiu hoje vai para o fim; antes, o que errou e o mais antigo */
+    var ja = s.revisao.vistas || [], fim = function (q) { return ja.indexOf(q) >= 0 ? 1 : 0; };
+      return Object.keys(s.hist).filter(function (q) { return s.trechos["t" + q.split(".")[0]] && s.trechos["t" + q.split(".")[0]].pronto; })
+        .sort(function (a, b) { return fim(a) - fim(b) || s.hist[b].e - s.hist[a].e || s.hist[a].u - s.hist[b].u; });
+    }
+    function revisar(s, qid, certo, agora) {
+      var v = revisao(s, agora), antes = nivel(s);
+      if (v.feitas >= N.meta_diaria.perguntas) return null;
+      historico(s, qid, certo, agora); v.feitas++; v.vistas.push(qid);
+      if (certo) { v.acertos++; s.consciencia += N.meta_diaria.acerto; alegrar(s, N.felicidade.acerto); }
+      var fim = v.feitas === N.meta_diaria.perguntas;
+      if (fim) s.dobro = N.meta_diaria.bonus_cotizacoes;
+      return { ganho: certo ? N.meta_diaria.acerto : 0, fim: fim, subiu: nivel(s) > antes };
+    }
+
+    /* ---- Marcos da história ---- */
+    function podeAssembleia(s) { return !s.modelo && nivel(s) >= N.escolha_do_modelo.nivel && s.militantes >= N.escolha_do_modelo.militantes; }
+    function bibliotecaAberta(s) { return nivel(s) >= N.abre.biblioteca_nivel; }
+    function comissao(s) {
+      var a = N.comissao[N.fase], prontos = Object.keys(s.trechos).filter(function (k) { return s.trechos[k].pronto; }).length;
+      var custo = Math.round(a.fundos * (1 - exclusiva(s, "comissao_desconto")));
+      var itens = [
+        { nome: "Trechos estudados", tem: prontos, pede: a.trechos },
+        { nome: "Nível de Consciência", tem: nivel(s), pede: a.nivel },
+        { nome: "Militantes", tem: Math.floor(s.militantes), pede: a.militantes },
+        { nome: "Fundo de greve", tem: Math.floor(s.fundos), pede: custo, dinheiro: true }
+      ];
+      return { itens: itens, custo: custo, pronta: !!s.modelo && itens.every(function (i) { return i.tem >= i.pede; }) };
+    }
+    function formarComissao(s, agora) {
+      var c = comissao(s);
+      if (s.comissao || !c.pronta) return false;
+      s.fundos -= c.custo; s.comissao = agora;
+      return true;
+    }
+
+    return {
+      N: N, DIA: DIA, novo: novo, modelo: modelo, nivel: nivel, progressoNivel: progressoNivel, ganhoAcerto: ganhoAcerto, dia: dia, fase: fase, inspirado: inspirado,
+      lugares: lugares, horasFora: horasFora, cotizacao: cotizacao, panfletagem: panfletagem, avancar: avancar, conversar: conversar,
+      podeRifa: podeRifa, minutosRifa: minutosRifa, rifar: rifar, melhoria: melhoria, comprar: comprar, trecho: trecho, responder: responder,
+      revisao: revisao, filaRevisao: filaRevisao, revisar: revisar, podeAssembleia: podeAssembleia, bibliotecaAberta: bibliotecaAberta,
+      comissao: comissao, formarComissao: formarComissao
+    };
+  };
+});

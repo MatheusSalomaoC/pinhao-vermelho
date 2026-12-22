@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Pinhão-Vermelho</title>
+<meta name="theme-color" content="#1b0a25">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="jogo.css?v=1">
+</head>
+<body>
+<div id="espera" role="status"><span class="roda" aria-hidden="true"></span><p>Carregando…</p></div>
+<div id="negado" hidden>
+  <h1>Página não encontrada</h1>
+  <p>O endereço não existe ou mudou de lugar.</p>
+  <p><a href="/">Voltar ao início</a> · <a href="/#entrar">Entrar</a></p>
+</div>
+<div id="falha" hidden>
+  <h1>Sem conexão</h1>
+  <p id="falha-texto">Não consegui carregar agora.</p>
+  <button class="btn" id="falha-de-novo" type="button">Tentar de novo</button>
+</div>
+<div id="jogo" hidden>
+  <div id="fundo" aria-hidden="true"></div>
+  <header id="barra"></header>
+  <main id="palco"></main>
+  <footer id="rodape"></footer>
+  <div id="camada"></div>
+  <div id="avisos" aria-live="polite"></div>
+</div>
+<script src="motor.js?v=1"></script>
+<script src="nuvem.js?v=1"></script>
+<script src="desenhos.js?v=1"></script>
+<script src="telas.js?v=1"></script>
+</body>
+</html>
