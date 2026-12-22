@@ -12,6 +12,7 @@ var Ator = (function () {
     [1, 2, 3].forEach(function (n) { d.appendChild(img(b + "corpo-" + n, "corpo c" + n + (n === 1 ? " on" : ""))); });
     var c = document.createElement("div"); c.className = "cabeca"; c.style.transformOrigin = p[0] / 7.2 + "% " + p[1] / 8 + "%";
     c.appendChild(img(b + "cabeca", "")); [1, 2, 3].forEach(function (n) { c.appendChild(img(b + "boca-" + n, "boca b" + n)); }); c.appendChild(img(b + "olhos", "olhos"));
+    var rb = img(b + "boca-ruim", "r-boca"); rb.onerror = function () { rb.remove(); }; c.appendChild(rb);     /* boca fechada de desagrado */
     d.appendChild(c); return d;
   }
   function troca(d, classe, n) { d.querySelectorAll("." + classe).forEach(function (e, i) { e.classList.toggle("on", i + 1 === n); }); }
@@ -34,5 +35,12 @@ var Ator = (function () {
       requestAnimationFrame(quadro);
     })();
   }
-  return { preparar: preparar, criar: criar, falar: falar, nomes: function () { return Object.keys(F); } };
+  /* resposta ruim: troca cabeça, bocas e olhos pelas versões de cara fechada */
+  function humor(d, ruim) {
+    var id = d.dataset.id; if (!F[id] || !ruim) return;
+    d.classList.add("ruim");
+    function troca(seletor, nome) { var e = d.querySelector(seletor); if (!e) return; var bom = e.src; e.onerror = function () { e.onerror = null; e.src = bom; }; e.src = ARTE + "fala-" + id + "-" + nome + V; }
+    troca(".cabeca > img", "cabeca-ruim"); [1, 2, 3].forEach(function (n) { troca(".boca.b" + n, "boca-ruim-" + n); }); troca(".olhos", "olhos-ruim");
+  }
+  return { preparar: preparar, criar: criar, humor: humor, falar: falar, nomes: function () { return Object.keys(F); } };
 })();

@@ -260,5 +260,16 @@
   "fabrica-2": "dia",
   "padaria": "dia",
   "prefeitura": "dia"
- }
+ },
+ "tarefas": {
+  "_leia": "militantes ocupados por tarefa; voltam quando ela termina",
+  "rifa": 2,
+  "panfletagem": 2
+ },
+ "satisfacao": {
+  "_leia": "abaixo de \"incomodado\" o grupo reclama; abaixo de \"insatisfeito\" não cumpre tarefa",
+  "incomodado": 50,
+  "insatisfeito": 35
+ },
+ "troca_identidade": 2500
 }

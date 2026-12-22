@@ -282,3 +282,67 @@ h1,h2,h3,.an{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.1
 .painel{scrollbar-width:thin;scrollbar-color:#b9a77a transparent}
 #jogo:has(.fala) #rodape{visibility:hidden}
 .btn{--furo:var(--verm)}.btn.am{--furo:var(--am)}.btn.cl,#meta{--furo:#fff}
+
+/* ---- Cartas ---- */
+.carta{position:relative;aspect-ratio:720/1040;width:100%}
+.carta>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.carta .jan{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+#jogo .carta .jan>.quem{position:absolute;left:9.03%;top:18.17%;width:81.94%;height:63.08%;max-width:none;margin:0;animation:none;filter:none}
+.carta .cm{z-index:1}
+.carta .oculta{position:absolute;left:38%;top:36%;width:24%;color:#fff}.carta .oculta .ic{width:100%;height:auto}
+.carta.fechada>img{filter:grayscale(.85) brightness(.7)}
+#jogo .fala .carta.quem{aspect-ratio:720/1040;height:min(47vh,calc(var(--larg)*.98));width:auto;margin-top:auto;margin-bottom:4px}
+#jogo.larga .fala .carta.quem{grid-column:1;grid-row:1/3;height:auto;width:100%;max-width:min(100%,62vh);align-self:center;justify-self:center}
+#jogo.larga .fala .carta .jan>.quem,#jogo .fala .carta .jan>.quem{height:63.08%;width:81.94%;grid-column:auto}
+.album{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;margin-bottom:14px}
+.album button{background:none;border:0;padding:0;display:flex;flex-direction:column;gap:4px;align-items:center;color:var(--tinta);font:600 12px/1.2 "Segoe UI",system-ui,sans-serif;text-align:center;cursor:pointer}
+.grandona{width:min(78%,300px);margin:0 auto 10px}
+.premio{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:radial-gradient(circle at 50% 45%,#5a1f82,#1b0a25 70%);color:#fff;text-align:center}
+.premio h2{font:400 2.2em Anton,Impact,sans-serif;color:var(--am)}
+.premio .carta{width:auto;height:min(58vh,420px);animation:chega .7s cubic-bezier(.2,.9,.3,1.25)}
+.premio .btn{max-width:340px}
+
+/* ---- Tela inicial ---- */
+.inicio-tela{position:absolute;inset:0;background:linear-gradient(#f5c400,#9b1228 55%,#1b0a25);overflow:hidden}
+.inicio-tela .arte{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.inicio-tela h1{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 4%);text-align:center;font:400 clamp(40px,11vmin,86px)/1 Anton,Impact,sans-serif;color:var(--papel);-webkit-text-stroke:8px var(--tinta);paint-order:stroke fill;text-transform:uppercase}
+.inicio-tela .botoes{position:absolute;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 5%);width:min(86vw,360px);display:flex;flex-direction:column;gap:6px;align-items:center}
+.inicio-tela .botoes .btn{width:100%}
+
+/* ---- Criar o boneco ---- */
+.criador{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,38%) minmax(0,1fr);background:linear-gradient(#5a1f82,#1b0a25);padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px);gap:8px;width:min(100vw,620px);left:50%;translate:-50% 0}
+.criador header{display:flex;align-items:center;gap:10px;color:var(--am)}.criador h2{flex:1;font:400 1.5em Anton,Impact,sans-serif}
+.vitrine-b{min-height:0;display:flex;justify-content:center}.vitrine-b svg{height:100%;width:auto;filter:drop-shadow(0 6px 10px #0008)}
+.criador .painel-b{min-height:0;display:flex;flex-direction:column;gap:8px;background:var(--papel);border-radius:20px;padding:8px}
+.abas-b{display:flex;gap:6px;overflow-x:auto;flex:none;scrollbar-width:thin;padding-bottom:4px}
+.abas-b button{flex:none;border:2px solid var(--roxo);border-radius:20px;background:#fff;padding:6px 12px;font:700 13px "Segoe UI",sans-serif;color:var(--roxo)}
+.abas-b button[aria-selected="true"]{background:var(--roxo);color:#fff}
+.opcoes-b{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+.itens-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
+.itens-b button{border:3px solid #e4d690;border-radius:14px;background:#fff;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--tinta)}
+.itens-b button[aria-pressed="true"]{border-color:var(--verm);background:#ffe9a8}
+.mini-b{height:78px;display:flex;justify-content:center}.mini-b svg{height:100%;width:auto;max-width:100%}
+.itens-b small{font-size:11px;line-height:1.15;text-align:center}
+.criador footer{display:grid;grid-template-columns:1fr 2fr;gap:8px;flex:none}.criador footer .btn{margin:0}
+.larga .criador{width:min(1100px,96vw);grid-template-columns:minmax(0,38%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.larga .criador header{grid-column:1/3}
+
+/* ---- Abertura com mapas ---- */
+.mapas{position:absolute;inset:0;background:#0d0a25;overflow:hidden}
+.planos,.plano{position:absolute;inset:0;width:100%;height:100%}.plano{object-fit:cover}
+.plano.vai{animation:aproxima 1.05s ease-in forwards;z-index:1}.plano.vem{animation:surge 1.05s ease-out}
+.calmo .plano.vai,.calmo .plano.vem{animation-duration:.01s}
+@keyframes aproxima{to{transform:scale(4);opacity:0}}@keyframes surge{from{transform:scale(.8);opacity:0}}
+#jogo .mapas .guia.baixo{bottom:calc(env(safe-area-inset-bottom) + 12px)}
+
+/* ---- Boneco do jogador ---- */
+.eu{position:absolute;pointer-events:auto;background:none;border:0;padding:0;display:flex;justify-content:center;filter:drop-shadow(0 6px 8px #0008)}.eu svg{height:100%;width:auto}
+.c-casa .eu{left:49%;top:46%;width:22%;height:22%}.larga .c-casa .eu{left:48%;top:43%;width:12%;height:42%}
+.eu-fala{align-self:flex-start;display:flex;align-items:center;gap:8px;margin-bottom:6px;color:#fff;font-size:.85em;font-weight:700}
+.eu-fala svg{width:52px;height:52px;border-radius:50%;background:var(--roxo);border:2px solid var(--am)}
+
+/* ---- Emoções e confirmação ---- */
+.ator .r-boca{opacity:0}.ator.ruim .r-boca{opacity:1}.ator.ruim .cabeca:has(.boca.on) .r-boca{opacity:0}
+.fala .bolas i.r{background:#ff5a4a}
+.confirma{position:absolute;inset:0;z-index:5;background:#1b0a25d0;display:grid;place-items:center;padding:20px}
+.confirma>div{background:var(--papel);border-radius:20px;padding:18px;width:min(100%,420px);display:flex;flex-direction:column;gap:10px}
+.confirma h3{font:400 1.5em Anton,Impact,sans-serif;color:var(--verm)}

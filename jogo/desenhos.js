@@ -28,6 +28,7 @@ var Desenhos = (function () {
     casa: '<path d="M12 2.500L1.500 12H5v9.500h14V12h3.500z"/><path d="M9.700 14h4.600v7.500H9.700z" fill="var(--furo,#1b0a25)"/>',
     lapis: '<path d="M16.500 2.500l5 5L8 21l-6 1 1-6z"/><path d="M14 5l5 5" stroke="var(--furo,#1b0a25)" stroke-width="1.600"/>',
     porto: '<path d="M6 5h3v14h3v3H3v-3h3z"/><path d="M2 3h20v3H2zM18 6h1.600v5H18z"/><path d="M15 11h7.500v5H15z"/>',
+    album: '<rect x="4" y="2.500" width="16" height="19" rx="2.500"/><path d="M12 6.500l1.500 3.200 3.500.4-2.600 2.400.7 3.500-3.100-1.800-3.100 1.800.7-3.500-2.600-2.4 3.500-.4z" fill="var(--furo,#1b0a25)"/>',
     pauta: '<path d="M5 3h14v19H5z"/><path d="M9 1.500h6V5H9z" fill="#f5c400"/><path d="M8 10h8M8 14h8M8 18h5" stroke="#fff3bd" stroke-width="1.800" stroke-linecap="round"/>'
   };
   function icone(n, classe) { return '<svg class="ic ' + (classe || "") + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + T[n] + "</svg>"; }

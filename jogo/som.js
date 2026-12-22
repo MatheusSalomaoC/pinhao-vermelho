@@ -8,8 +8,8 @@ var Som = (function () {
   var DUR = { dia: 128, noite: 90 }, SOBRA = 0.5;                    /* o arquivo tem meio segundo de sobra em cada ponta */
   /* altura da voz (Hz), tamanho da boca (1 = voz grave comum), ritmo e aspereza */
   var GENTE = {
-    salomao: [128, 1, 1, 0.1], marx: [92, 0.94, 0.88, 0.3], engels: [116, 0.98, 1.05, 0.15], estivadora: [196, 1.13, 1.12, 0.12], operador: [104, 0.96, 0.92, 0.25],
-    conferente: [122, 0.97, 0.82, 0.4], analista: [212, 1.16, 1.05, 0.05], bibliotecaria: [184, 1.12, 0.9, 0.08], estudante: [236, 1.2, 1.2, 0.05]
+    salomao: [176, 1.1, 1, 0.05], marx: [142, 1.04, 0.9, 0.12], engels: [164, 1.08, 1.05, 0.07], estivadora: [252, 1.2, 1.1, 0.05], operador: [150, 1.05, 0.95, 0.1],
+    conferente: [166, 1.07, 0.86, 0.14], analista: [272, 1.23, 1.05, 0.03], bibliotecaria: [236, 1.19, 0.92, 0.04], estudante: [292, 1.27, 1.16, 0.03], bakunin: [146, 1.04, 0.95, 0.12]
   };
   var VOGAL = { a: [760, 1250, 2500, 2], e: [500, 1850, 2550, 1], i: [300, 2250, 2950, 1], o: [520, 880, 2450, 3], u: [330, 780, 2300, 3] }, VS = "aaaeeioou";
 
@@ -59,9 +59,12 @@ var Som = (function () {
     calar();
     if (!ctx || ctx.state !== "running" || cfg.mudo || !cfg.voz) return { silabas: l, fim: fim };
     var t0 = ctx.currentTime + 0.12, g = ctx.createGain(), osc = ctx.createOscillator(), osc2 = ctx.createOscillator(), ar = ctx.createBufferSource(), gAr = ctx.createGain(), fAr = ctx.createBiquadFilter(), corpo = ctx.createGain();
-    var F = [0, 1, 2].map(function (i) { var f = ctx.createBiquadFilter(), a = ctx.createGain(); f.type = "bandpass"; f.Q.value = [6, 10, 12][i]; a.gain.value = [1, 0.55, 0.22][i]; corpo.connect(f); f.connect(a); a.connect(g); return f; });
-    var grave = ctx.createBiquadFilter(), gr = ctx.createGain(); grave.type = "lowpass"; grave.frequency.value = 340; gr.gain.value = 0.35; corpo.connect(grave); grave.connect(gr); gr.connect(g);
-    osc.type = "sawtooth"; osc2.type = "triangle"; osc.connect(corpo); osc2.connect(corpo); corpo.gain.value = 0;
+    var F = [0, 1, 2].map(function (i) { var f = ctx.createBiquadFilter(), a = ctx.createGain(); f.type = "bandpass"; f.Q.value = [3.5, 6, 7][i]; a.gain.value = [1, 0.55, 0.22][i]; corpo.connect(f); f.connect(a); a.connect(g); return f; });
+    var grave = ctx.createBiquadFilter(), gr = ctx.createGain(); grave.type = "lowpass"; grave.frequency.value = 620; gr.gain.value = 0.5; corpo.connect(grave); grave.connect(gr); gr.connect(g);
+    /* onda mais macia que a serrilhada, com um leve tremor na altura, como numa voz de gente */
+    if (!falar.onda) { var re = new Float32Array(24), im = new Float32Array(24); for (var h = 1; h < 24; h++) im[h] = 1 / Math.pow(h, 1.55); falar.onda = ctx.createPeriodicWave(re, im); }
+    osc.setPeriodicWave(falar.onda); osc2.type = "sine"; osc.connect(corpo); osc2.connect(corpo); corpo.gain.value = 0;
+    var tremor = ctx.createOscillator(), quanto = ctx.createGain(); tremor.frequency.value = 5.3; quanto.gain.value = q[0] * 0.018; tremor.connect(quanto); quanto.connect(osc.frequency); quanto.connect(osc2.frequency);
     if (!falar.ruido) { var b = falar.ruido = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), x = b.getChannelData(0); for (var i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; }
     ar.buffer = falar.ruido; ar.loop = true; fAr.type = "bandpass"; fAr.Q.value = 0.9; gAr.gain.value = 0; ar.connect(fAr); fAr.connect(gAr); gAr.connect(g);
     var pergunta = /\?\s*$/.test(txt);
@@ -72,12 +75,12 @@ var Som = (function () {
       F.forEach(function (f, j) { f.frequency.setTargetAtTime(V[j] * q[1] * ("mnl".indexOf(s.c) >= 0 ? 0.7 : 1), t - 0.02, 0.012); f.frequency.setTargetAtTime(V[j] * q[1], t + 0.035, 0.02); });
       corpo.gain.setTargetAtTime("mnlrv".indexOf(s.c) >= 0 ? 0.35 : 0.0001, t - 0.03, 0.01); corpo.gain.setTargetAtTime(s.forte ? 1 : 0.75, t + 0.025, 0.014); corpo.gain.setTargetAtTime(0.0001, t + s.d * 0.82, 0.022);
       var chia = "sv".indexOf(s.c) >= 0, estala = "ptkbdg".indexOf(s.c) >= 0;
-      if (chia || estala) { fAr.frequency.setValueAtTime(s.c === "s" ? 5200 : "td".indexOf(s.c) >= 0 ? 3600 : s.c === "k" || s.c === "g" ? 1900 : 1100, t - 0.03); gAr.gain.setTargetAtTime(chia ? 0.16 : 0.28, t - (chia ? 0.04 : 0.008), 0.006); }
+      if (chia || estala) { fAr.frequency.setValueAtTime(s.c === "s" ? 5200 : "td".indexOf(s.c) >= 0 ? 3600 : s.c === "k" || s.c === "g" ? 1900 : 1100, t - 0.03); gAr.gain.setTargetAtTime(chia ? 0.07 : 0.12, t - (chia ? 0.04 : 0.008), 0.006); }
       gAr.gain.setTargetAtTime(q[3] * 0.09, t + 0.022, 0.012); gAr.gain.setTargetAtTime(0, t + s.d * 0.8, 0.02);
     });
-    g.gain.value = 0.9; g.connect(gVoz);
-    [osc, osc2, ar].forEach(function (f) { f.start(t0 - 0.05); f.stop(t0 + fim + 0.4); });
-    vozes.push({ g: g, fontes: [osc, osc2, ar] });
+    g.gain.value = 0.9; var macio = ctx.createBiquadFilter(); macio.type = "lowpass"; macio.frequency.value = 4200; g.connect(macio); macio.connect(gVoz);
+    [osc, osc2, ar, tremor].forEach(function (f) { f.start(t0 - 0.05); f.stop(t0 + fim + 0.4); });
+    vozes.push({ g: g, fontes: [osc, osc2, ar, tremor] });
     gMus.gain.setTargetAtTime(cfg.musica * 0.75 * 0.45, t0, 0.15); gMus.gain.setTargetAtTime(cfg.musica * 0.75, t0 + fim, 0.6);   /* a música abaixa enquanto alguém fala */
     return { silabas: l, fim: fim };
   }

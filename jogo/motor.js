@@ -17,13 +17,15 @@
         militantes: N.inicio.militantes, fundos: N.inicio.fundos, felicidade: N.felicidade.inicio, consciencia: 0,
         resto: 0, up: { mural: 0, caixinha: 0, estudo: 0, canto: 0, exclusiva: 0 },
         modelo: null, nome: "", bandeira: null, panfletagem: false, rifa: null, conversa_em: 0, conversas: 0, duvida: {}, diario: [], salto: 0,
-        trechos: {}, hist: {}, revisao: { dia: "", feitas: 0, acertos: 0, vistas: [] }, dobro: 0,
+        boneco: null, album: {}, trechos: {}, hist: {}, revisao: { dia: "", feitas: 0, acertos: 0, vistas: [] }, dobro: 0,
         vistas: {}, comissao: 0, total: { recrutados: 0, arrecadado: 0, acertos: 0, erros: 0 }
       };
     }
 
     /* Partidas da primeira versão ganham os campos novos, sem perder nada. */
     function migrar(s) {
+      if (!s.album) s.album = {};
+      if (s.boneco === undefined) s.boneco = null;
       if (s.v >= 2) return s;
       s.v = 2; s.duvida = {}; s.diario = []; s.salto = s.salto || 0;
       s.bandeira = s.simbolo ? { m: "lisa", c: [s.simbolo.cor], o: [{ i: s.simbolo.forma, c: s.simbolo.cor === "amarelo" ? "preto" : "creme", x: 50, y: 50, t: 3 }] } : null;
@@ -77,6 +79,15 @@
         (mult(s, "recrutamento") + exclusiva(s, "recrutamento"));
     }
     function alegrar(s, n) { s.felicidade = Math.min(100, s.felicidade + n); }
+    /* ---- Militantes em tarefa e satisfação ---- */
+    function satisfacao(s) { return s.felicidade < N.satisfacao.insatisfeito ? "insatisfeito" : s.felicidade < N.satisfacao.incomodado ? "incomodado" : "satisfeito"; }
+    function ocupados(s) { return (s.rifa ? N.tarefas.rifa : 0) + (s.panfletagem ? N.tarefas.panfletagem : 0); }
+    function disponiveis(s) { return Math.max(0, Math.floor(s.militantes) - ocupados(s)); }
+    function podePanfletar(s) {
+      if (s.panfletagem) return "";                                   /* parar sempre pode */
+      if (satisfacao(s) === "insatisfeito") return "satisfacao";
+      return disponiveis(s) < N.tarefas.panfletagem ? "ocupados" : "";
+    }
     function recrutar(s, n) {
       var antes = s.militantes;
       s.militantes = Math.max(antes, Math.min(lugares(s), antes + n));
@@ -97,7 +108,8 @@
         if (s.dobro > 0) s.dobro--;
         s.fundos += ganho; s.total.arrecadado += ganho; r.fundos += ganho; r.dias++;
         if (insp > 1) r.inspirados++;
-        if (s.panfletagem) {
+        if (s.panfletagem && satisfacao(s) === "insatisfeito") r.recusou = true;
+        else if (s.panfletagem) {
           s.resto += panfletagem(s) * insp;
           var gente = Math.floor(s.resto + 1e-9); s.resto -= gente;
           var entrou = recrutar(s, gente); r.militantes += entrou;
@@ -131,6 +143,8 @@
       if (s.rifa) return "andando";
       if (!s.up.mural) return "mural";
       if (s.militantes < x.militantes) return "militantes";
+      if (satisfacao(s) === "insatisfeito") return "satisfacao";
+      if (disponiveis(s) < N.tarefas.rifa) return "ocupados";
       return s.fundos < x.custo ? "fundos" : "";
     }
     function minutosRifa(s, i, agora) { return N.rifas[i].minutos * (inspirado(s, dia(s, agora)) ? N.inspiracao.tarefa_mais_rapida : 1); }
@@ -198,6 +212,13 @@
       return { ganho: certo ? N.meta_diaria.acerto : 0, fim: fim, subiu: nivel(s) > antes };
     }
 
+    /* ---- Bandeira, nome e linha são definitivos: trocar custa caro, em dinheiro do jogo ---- */
+    function trocarIdentidade(s) {
+      if (!s.nome || s.fundos < N.troca_identidade) return false;
+      s.fundos -= N.troca_identidade; return true;
+    }
+    function darCarta(s, id, agora) { if (s.album[id]) return false; s.album[id] = agora; return true; }
+
     /* ---- Marcos da história ---- */
     function podeAssembleia(s) { return !s.modelo && nivel(s) >= N.escolha_do_modelo.nivel && s.militantes >= N.escolha_do_modelo.militantes; }
     function bibliotecaAberta(s) { return nivel(s) >= N.abre.biblioteca_nivel; }
@@ -224,7 +245,8 @@
       lugares: lugares, horasFora: horasFora, cotizacao: cotizacao, panfletagem: panfletagem, avancar: avancar, conversar: conversar,
       podeRifa: podeRifa, minutosRifa: minutosRifa, rifar: rifar, melhoria: melhoria, comprar: comprar, trecho: trecho, responder: responder,
       revisao: revisao, filaRevisao: filaRevisao, revisar: revisar, podeAssembleia: podeAssembleia, bibliotecaAberta: bibliotecaAberta,
-      comissao: comissao, formarComissao: formarComissao
+      comissao: comissao, formarComissao: formarComissao,
+      satisfacao: satisfacao, ocupados: ocupados, disponiveis: disponiveis, podePanfletar: podePanfletar, trocarIdentidade: trocarIdentidade, darCarta: darCarta
     };
   };
 });
