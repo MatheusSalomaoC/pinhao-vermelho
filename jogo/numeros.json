@@ -1,5 +1,5 @@
 {
- "_leia": "Todos os números do jogo. O jogo e a simulação (simular.py) usam este mesmo arquivo: para ajustar o equilíbrio, mude aqui.",
+ "_leia": "Todos os números do jogo. O jogo e a simulação (simular.js) usam este mesmo arquivo: para ajustar o equilíbrio, mude aqui.",
  "inicio": {
   "militantes": 4,
   "fundos": 20,
@@ -7,14 +7,18 @@
   "horas_fora": 1
  },
  "conversa": {
+  "_leia": "convence e duvida: parte dos pontos. traz_perfeita: quando todas as respostas foram as melhores.",
   "espera_segundos": 45,
-  "ouviu": 1,
-  "nao_ouviu": 0
+  "espera_ruim_segundos": 90,
+  "convence": 0.75,
+  "duvida": 0.4,
+  "traz": 1,
+  "traz_perfeita": 2
  },
  "consciencia": {
   "acerto": 10,
   "erro": 5,
-  "espera_erro_minutos": 10,
+  "espera_erro_minutos": 1,
   "niveis": [
    0,
    40,
@@ -247,5 +251,14 @@
  "fase": "teste",
  "abre": {
   "biblioteca_nivel": 3
+ },
+ "horarios": {
+  "_leia": "dia = fecha à noite. O que não está aqui fica aberto sempre.",
+  "porto": "dia",
+  "escritorios": "dia",
+  "fabrica-1": "dia",
+  "fabrica-2": "dia",
+  "padaria": "dia",
+  "prefeitura": "dia"
  }
 }

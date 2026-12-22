@@ -13,13 +13,22 @@
 
     function novo(agora, semente) {
       return {
-        v: 1, inicio: agora, ultimo: agora, semente: semente,
+        v: 2, inicio: agora, ultimo: agora, semente: semente,
         militantes: N.inicio.militantes, fundos: N.inicio.fundos, felicidade: N.felicidade.inicio, consciencia: 0,
         resto: 0, up: { mural: 0, caixinha: 0, estudo: 0, canto: 0, exclusiva: 0 },
-        modelo: null, nome: "", simbolo: null, panfletagem: false, rifa: null, conversa_em: 0, conversas: 0,
+        modelo: null, nome: "", bandeira: null, panfletagem: false, rifa: null, conversa_em: 0, conversas: 0, duvida: {}, diario: [], salto: 0,
         trechos: {}, hist: {}, revisao: { dia: "", feitas: 0, acertos: 0, vistas: [] }, dobro: 0,
         vistas: {}, comissao: 0, total: { recrutados: 0, arrecadado: 0, acertos: 0, erros: 0 }
       };
+    }
+
+    /* Partidas da primeira versão ganham os campos novos, sem perder nada. */
+    function migrar(s) {
+      if (s.v >= 2) return s;
+      s.v = 2; s.duvida = {}; s.diario = []; s.salto = s.salto || 0;
+      s.bandeira = s.simbolo ? { m: "lisa", c: [s.simbolo.cor], o: [{ i: s.simbolo.forma, c: s.simbolo.cor === "amarelo" ? "preto" : "creme", x: 50, y: 50, t: 3 }] } : null;
+      delete s.simbolo;
+      return s;
     }
 
     function modelo(s) { return s.modelo ? N.modelos[s.modelo] : null; }
@@ -37,6 +46,15 @@
     /* ---- Dias do jogo ---- */
     function dia(s, t) { return Math.floor((t - s.inicio) / DIA); }
     function fase(s, t) { return ((t - s.inicio) % DIA) / DIA; }      /* 0 = amanhecer; 0,5 = anoitecer */
+    /* ---- Horários: o porto só abre de dia. "salto" é o tempo que o jogador pulou dormindo. ---- */
+    function noite(s, t) { return fase(s, t) >= 0.5; }
+    function funciona(s, lugar, t) { return N.horarios[lugar] !== "dia" || !noite(s, t); }
+    function dormir(s, t) {                                          /* pula para o amanhecer; quem chama roda avancar() depois */
+      if (!noite(s, t)) return 0;
+      var falta = Math.ceil((1 - fase(s, t)) * DIA) + 1000;
+      s.salto = (s.salto || 0) + falta;
+      return falta;
+    }
     function sorteio(a, b) {                                         /* número fixo de 0 a 1 para cada dia de cada partida */
       var x = (a ^ Math.imul(b + 1, 0x9E3779B1)) >>> 0;
       x = Math.imul(x ^ (x >>> 16), 0x45D9F3B); x = Math.imul(x ^ (x >>> 16), 0x45D9F3B);
@@ -68,7 +86,7 @@
 
     /* ---- Passagem do tempo. Devolve o que aconteceu. ---- */
     function avancar(s, agora) {
-      var r = { dias: 0, fundos: 0, militantes: 0, rifa: null, inspirados: 0, cheio: false, fora: Math.max(0, agora - s.ultimo), contado: 0 };
+      var r = { dias: 0, fundos: 0, militantes: 0, rifa: null, inspirados: 0, cheio: false, barrados: 0, fora: Math.max(0, agora - s.ultimo), contado: 0 };
       if (agora <= s.ultimo) return r;
       r.contado = Math.min(r.fora, horasFora(s) * 60 * MIN);
       var fim = s.ultimo + r.contado, k;
@@ -83,7 +101,7 @@
           s.resto += panfletagem(s) * insp;
           var gente = Math.floor(s.resto + 1e-9); s.resto -= gente;
           var entrou = recrutar(s, gente); r.militantes += entrou;
-          if (entrou < gente) r.cheio = true;
+          if (entrou < gente) { r.cheio = true; r.barrados += gente - entrou; }
         }
         s.felicidade = Math.max(N.felicidade.minimo, s.felicidade - N.felicidade.queda_por_dia * mult(s, "queda_felicidade"));
       }
@@ -97,12 +115,16 @@
     }
 
     /* ---- Ações ---- */
-    function conversar(s, bom, agora) {
+    /* Cada resposta vale 0, 1 ou 2. Quem ficou em dúvida na última conversa já começa com 1 ponto. */
+    function conversar(s, quem, pontos, maximo, agora) {
       if (agora < s.conversa_em) return null;
-      s.conversa_em = agora + N.conversa.espera_segundos * 1000; s.conversas++;
-      if (!bom) return { entrou: 0 };
-      alegrar(s, N.felicidade.conversa);
-      return { entrou: recrutar(s, N.conversa.ouviu) };
+      var c = N.conversa, total = Math.min(maximo, pontos + (s.duvida[quem] || 0)), parte = total / maximo;
+      var r = { resultado: parte >= c.convence ? "sim" : parte >= c.duvida ? "quase" : "nao", entrou: 0, veio: 0 };
+      s.conversas++; delete s.duvida[quem];
+      s.conversa_em = agora + (r.resultado === "nao" ? c.espera_ruim_segundos : c.espera_segundos) * 1000;
+      if (r.resultado === "sim") { alegrar(s, N.felicidade.conversa); r.veio = pontos >= maximo ? c.traz_perfeita : c.traz; r.entrou = recrutar(s, r.veio); }
+      else if (r.resultado === "quase") { alegrar(s, N.felicidade.conversa / 2); s.duvida[quem] = 1; }
+      return r;
     }
     function podeRifa(s, i) {
       var x = N.rifas[i];
@@ -156,13 +178,13 @@
       return r;
     }
     /* Revisão diária: não trava e não tira pontos. Vira à meia-noite do Brasil (UTC-3). */
-    function hoje(agora) { return new Date(agora - 3 * 60 * MIN).toISOString().slice(0, 10); }
+    function hoje(s, agora) { return new Date(agora - (s.salto || 0) - 3 * 60 * MIN).toISOString().slice(0, 10); }
     function revisao(s, agora) {
-      if (s.revisao.dia !== hoje(agora)) s.revisao = { dia: hoje(agora), feitas: 0, acertos: 0, vistas: [] };
+      if (s.revisao.dia !== hoje(s, agora)) s.revisao = { dia: hoje(s, agora), feitas: 0, acertos: 0, vistas: [] };
       return s.revisao;
     }
     function filaRevisao(s) {                                        /* o que já caiu hoje vai para o fim; antes, o que errou e o mais antigo */
-    var ja = s.revisao.vistas || [], fim = function (q) { return ja.indexOf(q) >= 0 ? 1 : 0; };
+      var ja = s.revisao.vistas || [], fim = function (q) { return ja.indexOf(q) >= 0 ? 1 : 0; };
       return Object.keys(s.hist).filter(function (q) { return s.trechos["t" + q.split(".")[0]] && s.trechos["t" + q.split(".")[0]].pronto; })
         .sort(function (a, b) { return fim(a) - fim(b) || s.hist[b].e - s.hist[a].e || s.hist[a].u - s.hist[b].u; });
     }
@@ -198,7 +220,7 @@
     }
 
     return {
-      N: N, DIA: DIA, novo: novo, modelo: modelo, nivel: nivel, progressoNivel: progressoNivel, ganhoAcerto: ganhoAcerto, dia: dia, fase: fase, inspirado: inspirado,
+      N: N, DIA: DIA, novo: novo, migrar: migrar, noite: noite, funciona: funciona, dormir: dormir, modelo: modelo, nivel: nivel, progressoNivel: progressoNivel, ganhoAcerto: ganhoAcerto, dia: dia, fase: fase, inspirado: inspirado,
       lugares: lugares, horasFora: horasFora, cotizacao: cotizacao, panfletagem: panfletagem, avancar: avancar, conversar: conversar,
       podeRifa: podeRifa, minutosRifa: minutosRifa, rifar: rifar, melhoria: melhoria, comprar: comprar, trecho: trecho, responder: responder,
       revisao: revisao, filaRevisao: filaRevisao, revisar: revisar, podeAssembleia: podeAssembleia, bibliotecaAberta: bibliotecaAberta,

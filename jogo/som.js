@@ -1,0 +1,99 @@
+/* Luta de Classes: som. Música de fundo (nossa), língua inventada das falas e pequenos efeitos.
+   A língua é feita na hora pelo navegador: um zumbido com altura de voz passa por três filtros que imitam a boca (vogais).
+   Nada toca antes do primeiro toque na tela: é regra dos navegadores. */
+var Som = (function () {
+  "use strict";
+  var ctx = null, gMus, gVoz, gEfe, trilhas = {}, atual = "", pedida = "dia", vozes = [], VERSAO = "?v=1";
+  var cfg = { musica: 0.6, voz: 0.7, mudo: false };
+  var DUR = { dia: 128, noite: 90 }, SOBRA = 0.5;                    /* o arquivo tem meio segundo de sobra em cada ponta */
+  /* altura da voz (Hz), tamanho da boca (1 = voz grave comum), ritmo e aspereza */
+  var GENTE = {
+    salomao: [128, 1, 1, 0.1], marx: [92, 0.94, 0.88, 0.3], engels: [116, 0.98, 1.05, 0.15], estivadora: [196, 1.13, 1.12, 0.12], operador: [104, 0.96, 0.92, 0.25],
+    conferente: [122, 0.97, 0.82, 0.4], analista: [212, 1.16, 1.05, 0.05], bibliotecaria: [184, 1.12, 0.9, 0.08], estudante: [236, 1.2, 1.2, 0.05]
+  };
+  var VOGAL = { a: [760, 1250, 2500, 2], e: [500, 1850, 2550, 1], i: [300, 2250, 2950, 1], o: [520, 880, 2450, 3], u: [330, 780, 2300, 3] }, VS = "aaaeeioou";
+
+  function vol(g, v) { if (g) g.gain.setTargetAtTime(v, ctx.currentTime, 0.08); }
+  function aplicar() { if (!ctx) return; vol(gMus, cfg.mudo ? 0 : cfg.musica * 0.75); vol(gVoz, cfg.mudo ? 0 : cfg.voz * 0.8); vol(gEfe, cfg.mudo ? 0 : cfg.voz * 0.6); }
+  function ligar() {
+    if (ctx) { if (ctx.state !== "running") ctx.resume(); return; }
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { ctx = new AC(); } catch (e) { return; }
+    var fim = ctx.createDynamicsCompressor(); fim.connect(ctx.destination);
+    gMus = ctx.createGain(); gVoz = ctx.createGain(); gEfe = ctx.createGain();
+    [gMus, gVoz, gEfe].forEach(function (g) { g.gain.value = 0; g.connect(fim); });
+    if (ctx.state !== "running") ctx.resume();
+    aplicar(); trilha(pedida);
+  }
+  /* Troca de trilha com passagem suave. Só baixa a da noite quando a noite chega. */
+  function trilha(qual) {
+    pedida = qual; if (!ctx || atual === qual) return;
+    if (!trilhas[qual]) {
+      trilhas[qual] = { pronta: false };
+      fetch("som/musica-" + qual + ".mp3" + VERSAO).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+        .then(function (b) { return new Promise(function (sim, nao) { ctx.decodeAudioData(b, sim, nao); }); })
+        .then(function (buf) { trilhas[qual] = { pronta: true, buf: buf }; if (pedida === qual) trilha(qual); })
+        .catch(function () { delete trilhas[qual]; setTimeout(function () { if (pedida === qual) trilha(qual); }, 15000); });   /* sem internet: a música atual continua */
+      return;
+    }
+    if (!trilhas[qual].pronta) return;
+    var t = ctx.currentTime, x = trilhas[qual], velha = trilhas[atual];
+    if (velha && velha.g) { velha.g.gain.setTargetAtTime(0, t, 1.2); velha.f.stop(t + 7); }
+    x.f = ctx.createBufferSource(); x.f.buffer = x.buf; x.f.loop = true; x.f.loopStart = SOBRA; x.f.loopEnd = SOBRA + DUR[qual];
+    x.g = ctx.createGain(); x.g.gain.value = 0; x.g.gain.setTargetAtTime(1, t, 1.2); x.f.connect(x.g); x.g.connect(gMus); x.f.start(t, SOBRA); atual = qual;
+  }
+
+  /* Inventa a fala: devolve [{t, d, b}] = começo, duração e desenho da boca (0 fechada a 3 redonda). */
+  function silabas(txt, ritmo) {
+    var n = Math.max(5, Math.min(26, Math.round(txt.length / 5))), l = [], t = 0.05, resta = 0;
+    for (var i = 0; i < n; i++) {
+      if (!resta) { resta = 1 + Math.floor(Math.random() * 3.4); if (i) t += (Math.random() < 0.22 ? 0.26 : 0.07) / ritmo; }
+      var v = VS[Math.floor(Math.random() * VS.length)], d = (0.12 + Math.random() * 0.07) / ritmo * (resta === 1 ? 1.3 : 1);
+      l.push({ t: t, d: d, v: v, b: VOGAL[v][3], c: "ptkbdgmnlsrv"[Math.floor(Math.random() * 12)], forte: resta === 1 }); t += d; resta--;
+    }
+    return l;
+  }
+  function calar() { vozes.forEach(function (v) { try { v.g.gain.cancelScheduledValues(ctx.currentTime); v.g.gain.setTargetAtTime(0, ctx.currentTime, 0.03); v.fontes.forEach(function (f) { f.stop(ctx.currentTime + 0.15); }); } catch (e) {} }); vozes = []; if (ctx) { gMus.gain.cancelScheduledValues(ctx.currentTime); aplicar(); } }
+  function falar(quem, txt) {
+    var q = GENTE[quem] || GENTE.salomao, l = silabas(txt, q[2]), fim = l[l.length - 1].t + l[l.length - 1].d;
+    calar();
+    if (!ctx || ctx.state !== "running" || cfg.mudo || !cfg.voz) return { silabas: l, fim: fim };
+    var t0 = ctx.currentTime + 0.12, g = ctx.createGain(), osc = ctx.createOscillator(), osc2 = ctx.createOscillator(), ar = ctx.createBufferSource(), gAr = ctx.createGain(), fAr = ctx.createBiquadFilter(), corpo = ctx.createGain();
+    var F = [0, 1, 2].map(function (i) { var f = ctx.createBiquadFilter(), a = ctx.createGain(); f.type = "bandpass"; f.Q.value = [6, 10, 12][i]; a.gain.value = [1, 0.55, 0.22][i]; corpo.connect(f); f.connect(a); a.connect(g); return f; });
+    var grave = ctx.createBiquadFilter(), gr = ctx.createGain(); grave.type = "lowpass"; grave.frequency.value = 340; gr.gain.value = 0.35; corpo.connect(grave); grave.connect(gr); gr.connect(g);
+    osc.type = "sawtooth"; osc2.type = "triangle"; osc.connect(corpo); osc2.connect(corpo); corpo.gain.value = 0;
+    if (!falar.ruido) { var b = falar.ruido = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), x = b.getChannelData(0); for (var i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; }
+    ar.buffer = falar.ruido; ar.loop = true; fAr.type = "bandpass"; fAr.Q.value = 0.9; gAr.gain.value = 0; ar.connect(fAr); fAr.connect(gAr); gAr.connect(g);
+    var pergunta = /\?\s*$/.test(txt);
+    l.forEach(function (s, i) {
+      var t = t0 + s.t, k = i / l.length, V = VOGAL[s.v];
+      var alt = q[0] * (1.12 - 0.2 * k + (s.forte ? 0.1 : 0) + (Math.random() - 0.5) * 0.16 + (pergunta && k > 0.75 ? 0.5 * (k - 0.7) * 3 : 0));
+      [osc, osc2].forEach(function (o) { o.frequency.setTargetAtTime(alt, t, 0.025); o.frequency.setTargetAtTime(alt * (pergunta && i === l.length - 1 ? 1.25 : 0.94), t + s.d * 0.5, 0.05); });
+      F.forEach(function (f, j) { f.frequency.setTargetAtTime(V[j] * q[1] * ("mnl".indexOf(s.c) >= 0 ? 0.7 : 1), t - 0.02, 0.012); f.frequency.setTargetAtTime(V[j] * q[1], t + 0.035, 0.02); });
+      corpo.gain.setTargetAtTime("mnlrv".indexOf(s.c) >= 0 ? 0.35 : 0.0001, t - 0.03, 0.01); corpo.gain.setTargetAtTime(s.forte ? 1 : 0.75, t + 0.025, 0.014); corpo.gain.setTargetAtTime(0.0001, t + s.d * 0.82, 0.022);
+      var chia = "sv".indexOf(s.c) >= 0, estala = "ptkbdg".indexOf(s.c) >= 0;
+      if (chia || estala) { fAr.frequency.setValueAtTime(s.c === "s" ? 5200 : "td".indexOf(s.c) >= 0 ? 3600 : s.c === "k" || s.c === "g" ? 1900 : 1100, t - 0.03); gAr.gain.setTargetAtTime(chia ? 0.16 : 0.28, t - (chia ? 0.04 : 0.008), 0.006); }
+      gAr.gain.setTargetAtTime(q[3] * 0.09, t + 0.022, 0.012); gAr.gain.setTargetAtTime(0, t + s.d * 0.8, 0.02);
+    });
+    g.gain.value = 0.9; g.connect(gVoz);
+    [osc, osc2, ar].forEach(function (f) { f.start(t0 - 0.05); f.stop(t0 + fim + 0.4); });
+    vozes.push({ g: g, fontes: [osc, osc2, ar] });
+    gMus.gain.setTargetAtTime(cfg.musica * 0.75 * 0.45, t0, 0.15); gMus.gain.setTargetAtTime(cfg.musica * 0.75, t0 + fim, 0.6);   /* a música abaixa enquanto alguém fala */
+    return { silabas: l, fim: fim };
+  }
+
+  /* Efeitos: notas curtas. [frequência, começo, duração, volume, tipo] */
+  var NOTAS = {
+    toque: [[520, 0, 0.05, 0.12, "triangle"]], moeda: [[1318, 0, 0.09, 0.2, "triangle"], [1760, 0.07, 0.28, 0.2, "triangle"]], gente: [[523, 0, 0.12, 0.2, "sine"], [659, 0.09, 0.12, 0.2, "sine"], [784, 0.18, 0.28, 0.22, "sine"]],
+    melhoria: [[392, 0, 0.14, 0.2, "triangle"], [523, 0.1, 0.14, 0.2, "triangle"], [659, 0.2, 0.14, 0.2, "triangle"], [1046, 0.3, 0.5, 0.22, "triangle"]], certo: [[659, 0, 0.1, 0.2, "sine"], [988, 0.1, 0.3, 0.2, "sine"]],
+    errado: [[262, 0, 0.16, 0.2, "triangle"], [208, 0.14, 0.3, 0.2, "triangle"]], manha: [[587, 0, 0.3, 0.13, "sine"], [740, 0.18, 0.3, 0.13, "sine"], [880, 0.36, 0.3, 0.13, "sine"], [1175, 0.54, 0.7, 0.13, "sine"]], noite: [[587, 0, 0.4, 0.12, "sine"], [494, 0.3, 0.4, 0.12, "sine"], [392, 0.6, 0.8, 0.12, "sine"]],
+    cheio: [[330, 0, 0.14, 0.18, "triangle"], [330, 0.2, 0.2, 0.18, "triangle"]]
+  };
+  function efeito(n) {
+    if (!ctx || ctx.state !== "running" || cfg.mudo || !cfg.voz || !NOTAS[n]) return;
+    NOTAS[n].forEach(function (x) { var t = ctx.currentTime + 0.01 + x[1], o = ctx.createOscillator(), g = ctx.createGain(); o.type = x[4]; o.frequency.value = x[0]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(x[3], t + 0.008); g.gain.exponentialRampToValueAtTime(0.0005, t + x[2]); o.connect(g); g.connect(gEfe); o.start(t); o.stop(t + x[2] + 0.02); });
+  }
+  ["pointerdown", "keydown", "touchend"].forEach(function (e) { document.addEventListener(e, ligar, { passive: true }); });
+  document.addEventListener("visibilitychange", function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
+  return { ajustar: function (c) { Object.keys(c).forEach(function (k) { cfg[k] = c[k]; }); aplicar(); }, cfg: cfg, trilha: trilha, falar: falar, calar: calar, efeito: efeito, estado: function () { return { ctx: ctx && ctx.state, atual: atual, ctxObj: ctx, saida: gVoz, musica: gMus }; } };
+})();

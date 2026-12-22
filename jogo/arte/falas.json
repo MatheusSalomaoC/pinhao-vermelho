@@ -1,0 +1,56 @@
+{
+ "salomao": {
+  "pescoco": [
+   360,
+   330
+  ]
+ },
+ "marx": {
+  "pescoco": [
+   360,
+   335
+  ]
+ },
+ "engels": {
+  "pescoco": [
+   360,
+   335
+  ]
+ },
+ "estivadora": {
+  "pescoco": [
+   360,
+   332
+  ]
+ },
+ "operador": {
+  "pescoco": [
+   360,
+   335
+  ]
+ },
+ "conferente": {
+  "pescoco": [
+   360,
+   332
+  ]
+ },
+ "analista": {
+  "pescoco": [
+   360,
+   330
+  ]
+ },
+ "bibliotecaria": {
+  "pescoco": [
+   360,
+   332
+  ]
+ },
+ "estudante": {
+  "pescoco": [
+   360,
+   332
+  ]
+ }
+}
