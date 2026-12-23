@@ -27,9 +27,9 @@
    },
    {
     "id": "analista",
-    "x": 894,
-    "y": 343,
-    "w": 155,
+    "x": 831,
+    "y": 428,
+    "w": 143,
     "h": 224,
     "rotulo": "Analista"
    }
@@ -37,13 +37,23 @@
   "lugares": [
    {
     "id": "mural",
-    "x": 767,
-    "y": 231,
-    "w": 187,
-    "h": 163,
+    "x": 759,
+    "y": 228,
+    "w": 121,
+    "h": 152,
     "rotulo": "Mural",
-    "ex": 831,
-    "ey": 252
+    "ex": 816,
+    "ey": 251
+   },
+   {
+    "id": "quadro",
+    "x": 880,
+    "y": 243,
+    "w": 144,
+    "h": 184,
+    "rotulo": "Quadro",
+    "ex": 951,
+    "ey": 266
    },
    {
     "id": "mesa",
@@ -59,7 +69,7 @@
     "id": "cozinha",
     "x": 480,
     "y": 215,
-    "w": 291,
+    "w": 279,
     "h": 243,
     "rotulo": "Cozinha",
     "ex": 523,
@@ -67,9 +77,9 @@
    },
    {
     "id": "vestiario",
-    "x": 1022,
+    "x": 1024,
     "y": 354,
-    "w": 318,
+    "w": 316,
     "h": 450,
     "rotulo": "Vestiário",
     "ex": 1250,
@@ -84,16 +94,6 @@
     "rotulo": "Armazém",
     "ex": 1631,
     "ey": 435
-   },
-   {
-    "id": "cais",
-    "x": 1381,
-    "y": 130,
-    "w": 485,
-    "h": 244,
-    "rotulo": "Cais",
-    "ex": 1442,
-    "ey": 226
    }
   ]
  },
@@ -164,9 +164,9 @@
   "lugares": [
    {
     "id": "cama",
-    "x": 642,
+    "x": 679,
     "y": 445,
-    "w": 389,
+    "w": 352,
     "h": 431,
     "rotulo": "Dormir",
     "ex": 827,
@@ -174,9 +174,9 @@
    },
    {
     "id": "caderno",
-    "x": 1456,
+    "x": 1459,
     "y": 461,
-    "w": 347,
+    "w": 344,
     "h": 278,
     "rotulo": "Estudar",
     "ex": 1650,
@@ -186,11 +186,21 @@
     "id": "livros",
     "x": 1296,
     "y": 277,
-    "w": 166,
+    "w": 163,
     "h": 371,
     "rotulo": "Reler",
     "ex": 1370,
     "ey": 506
+   },
+   {
+    "id": "guardaroupa",
+    "x": 489,
+    "y": 326,
+    "w": 190,
+    "h": 335,
+    "rotulo": "Guarda-roupa",
+    "ex": 591,
+    "ey": 336
    },
    {
     "id": "bandeira",
@@ -208,201 +218,292 @@
      "h": 180
     }
    }
-  ]
+  ],
+  "eu": {
+   "x": 1040,
+   "y": 465,
+   "w": 215,
+   "h": 455
+  }
  },
  "mapa": {
   "lugares": [
    {
     "id": "porto",
-    "x": 691,
-    "y": 710,
-    "w": 1224,
-    "h": 260,
+    "x": 736,
+    "y": 665,
+    "w": 716,
+    "h": 215,
     "rotulo": "Porto",
-    "ex": 1423,
-    "ey": 682,
+    "ex": 1280,
+    "ey": 683,
+    "aberto": true
+   },
+   {
+    "id": "casa",
+    "x": 1647,
+    "y": 442,
+    "w": 138,
+    "h": 176,
+    "rotulo": "Sua casa",
+    "ex": 1709,
+    "ey": 460,
+    "aberto": true
+   },
+   {
+    "id": "sede",
+    "x": 802,
+    "y": 185,
+    "w": 167,
+    "h": 218,
+    "rotulo": "Sede do Pinhão",
+    "ex": 868,
+    "ey": 241,
     "aberto": true
    },
    {
     "id": "campo",
-    "x": 318,
-    "y": 151,
-    "w": 207,
-    "h": 181,
+    "x": 210,
+    "y": 242,
+    "w": 254,
+    "h": 143,
     "rotulo": "Campo",
-    "ex": 421,
-    "ey": 171,
+    "ex": 271,
+    "ey": 260,
     "aberto": false
    },
    {
     "id": "fabrica-1",
-    "x": 1399,
-    "y": 130,
-    "w": 251,
-    "h": 313,
-    "rotulo": "Fábrica",
-    "ex": 1524,
-    "ey": 150,
+    "x": 1412,
+    "y": 209,
+    "w": 199,
+    "h": 183,
+    "rotulo": "Metalúrgica",
+    "ex": 1515,
+    "ey": 241,
     "aberto": false
    },
    {
     "id": "fabrica-2",
-    "x": 1650,
-    "y": 202,
-    "w": 183,
-    "h": 241,
-    "rotulo": "Fábrica",
-    "ex": 1741,
-    "ey": 222,
+    "x": 1661,
+    "y": 205,
+    "w": 231,
+    "h": 192,
+    "rotulo": "Madeireira",
+    "ex": 1774,
+    "ey": 241,
     "aberto": false
    },
    {
     "id": "universidade",
-    "x": 589,
-    "y": 180,
-    "w": 312,
-    "h": 262,
+    "x": 543,
+    "y": 216,
+    "w": 171,
+    "h": 156,
     "rotulo": "Universidade",
-    "ex": 745,
-    "ey": 200,
+    "ex": 617,
+    "ey": 241,
     "aberto": false
    },
    {
     "id": "escola",
-    "x": 993,
-    "y": 198,
-    "w": 171,
-    "h": 247,
+    "x": 1078,
+    "y": 228,
+    "w": 144,
+    "h": 140,
     "rotulo": "Escola",
-    "ex": 1078,
-    "ey": 218,
+    "ex": 1143,
+    "ey": 246,
     "aberto": false
    },
    {
     "id": "biblioteca",
-    "x": 576,
-    "y": 442,
-    "w": 272,
-    "h": 268,
+    "x": 57,
+    "y": 445,
+    "w": 154,
+    "h": 162,
     "rotulo": "Biblioteca",
-    "ex": 709,
-    "ey": 456,
+    "ex": 131,
+    "ey": 463,
     "aberto": false
    },
    {
     "id": "prefeitura",
-    "x": 878,
-    "y": 474,
-    "w": 248,
-    "h": 236,
+    "x": 309,
+    "y": 469,
+    "w": 143,
+    "h": 140,
     "rotulo": "Prefeitura",
-    "ex": 1002,
-    "ey": 494,
+    "ex": 379,
+    "ey": 487,
     "aberto": false
    },
    {
     "id": "escritorios",
-    "x": 1164,
-    "y": 375,
-    "w": 217,
-    "h": 306,
+    "x": 549,
+    "y": 421,
+    "w": 133,
+    "h": 167,
     "rotulo": "Escritórios",
-    "ex": 1207,
-    "ey": 423,
+    "ex": 602,
+    "ey": 439,
     "aberto": false
    },
    {
     "id": "mercado",
-    "x": 33,
-    "y": 463,
-    "w": 271,
-    "h": 210,
+    "x": 791,
+    "y": 465,
+    "w": 150,
+    "h": 139,
     "rotulo": "Mercado",
-    "ex": 168,
+    "ex": 854,
     "ey": 483,
     "aberto": false
    },
    {
     "id": "padaria",
-    "x": 328,
-    "y": 518,
-    "w": 182,
-    "h": 191,
+    "x": 1057,
+    "y": 474,
+    "w": 118,
+    "h": 123,
     "rotulo": "Padaria",
-    "ex": 419,
-    "ey": 538,
+    "ex": 1109,
+    "ey": 492,
     "aberto": false
    },
    {
     "id": "farmacia",
-    "x": 31,
-    "y": 673,
-    "w": 182,
-    "h": 218,
+    "x": 66,
+    "y": 689,
+    "w": 123,
+    "h": 128,
     "rotulo": "Farmácia",
-    "ex": 122,
-    "ey": 693,
+    "ex": 124,
+    "ey": 707,
     "aberto": false
    },
    {
     "id": "feira",
-    "x": 281,
-    "y": 735,
-    "w": 239,
-    "h": 140,
+    "x": 328,
+    "y": 687,
+    "w": 193,
+    "h": 163,
     "rotulo": "Feira",
-    "ex": 400,
-    "ey": 755,
+    "ex": 398,
+    "ey": 705,
     "aberto": false
    },
    {
     "id": "casas",
-    "x": 1436,
-    "y": 519,
-    "w": 112,
-    "h": 126,
+    "x": 1429,
+    "y": 486,
+    "w": 110,
+    "h": 110,
     "rotulo": "Casas",
-    "ex": 1492,
-    "ey": 539,
+    "ex": 1474,
+    "ey": 513,
     "aberto": false
    },
    {
     "id": "casa-do-campo",
-    "x": 99,
-    "y": 311,
-    "w": 123,
-    "h": 119,
+    "x": 25,
+    "y": 285,
+    "w": 110,
+    "h": 110,
     "rotulo": "Casa do campo",
-    "ex": 160,
-    "ey": 331,
+    "ex": 70,
+    "ey": 316,
     "aberto": false
-   },
-   {
-    "id": "casa",
-    "x": 1548,
-    "y": 443,
-    "w": 221,
-    "h": 267,
-    "rotulo": "Sua casa",
-    "ex": 1668,
-    "ey": 493,
-    "aberto": true
    }
   ],
   "sobreposicoes": [
    {
     "id": "biblioteca",
-    "x": 514,
-    "y": 440,
-    "w": 358,
-    "h": 345
+    "x": 15,
+    "y": 443,
+    "w": 238,
+    "h": 215
    },
    {
     "id": "escritorios",
-    "x": 1102,
-    "y": 373,
-    "w": 319,
-    "h": 379
+    "x": 507,
+    "y": 419,
+    "w": 217,
+    "h": 220
+   }
+  ]
+ },
+ "sede": {
+  "pessoas": [
+   {
+    "id": "salomao",
+    "x": 312,
+    "y": 671,
+    "w": 287,
+    "h": 401,
+    "rotulo": "Salomão"
+   }
+  ],
+  "lugares": [
+   {
+    "id": "loja",
+    "x": 290,
+    "y": 285,
+    "w": 351,
+    "h": 359,
+    "rotulo": "Loja",
+    "ex": 392,
+    "ey": 606
+   },
+   {
+    "id": "apoiase",
+    "x": 1085,
+    "y": 324,
+    "w": 203,
+    "h": 332,
+    "rotulo": "Apoia-se",
+    "ex": 1153,
+    "ey": 365
+   },
+   {
+    "id": "estudio",
+    "x": 1455,
+    "y": 357,
+    "w": 327,
+    "h": 399,
+    "rotulo": "Estúdio",
+    "ex": 1605,
+    "ey": 435
+   },
+   {
+    "id": "redacao",
+    "x": 854,
+    "y": 569,
+    "w": 231,
+    "h": 283,
+    "rotulo": "Redação",
+    "ex": 995,
+    "ey": 603
+   },
+   {
+    "id": "sugestoes",
+    "x": 1288,
+    "y": 627,
+    "w": 145,
+    "h": 245,
+    "rotulo": "Sugestões",
+    "ex": 1344,
+    "ey": 682
+   },
+   {
+    "id": "provador",
+    "x": 694,
+    "y": 336,
+    "w": 160,
+    "h": 346,
+    "rotulo": "Provador",
+    "ex": 771,
+    "ey": 413
    }
   ]
  }

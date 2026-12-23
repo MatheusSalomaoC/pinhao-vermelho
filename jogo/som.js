@@ -3,8 +3,8 @@
    Nada toca antes do primeiro toque na tela: é regra dos navegadores. */
 var Som = (function () {
   "use strict";
-  var ctx = null, gMus, gVoz, gEfe, trilhas = {}, atual = "", pedida = "dia", vozes = [], VERSAO = "?v=1";
-  var cfg = { musica: 0.6, voz: 0.7, mudo: false };
+  var ctx = null, gMus, gVoz, gEfe, trilhas = {}, atual = "", pedida = "dia", vozes = [], VERSAO = "?v=1", pausada = false;
+  var cfg = { musica: 0.6, voz: 0.7, efeito: 0.7, mudo: false };
   var DUR = { dia: 128, noite: 90 }, SOBRA = 0.5;                    /* o arquivo tem meio segundo de sobra em cada ponta */
   /* altura da voz (Hz), tamanho da boca (1 = voz grave comum), ritmo e aspereza */
   var GENTE = {
@@ -14,7 +14,7 @@ var Som = (function () {
   var VOGAL = { a: [760, 1250, 2500, 2], e: [500, 1850, 2550, 1], i: [300, 2250, 2950, 1], o: [520, 880, 2450, 3], u: [330, 780, 2300, 3] }, VS = "aaaeeioou";
 
   function vol(g, v) { if (g) g.gain.setTargetAtTime(v, ctx.currentTime, 0.08); }
-  function aplicar() { if (!ctx) return; vol(gMus, cfg.mudo ? 0 : cfg.musica * 0.75); vol(gVoz, cfg.mudo ? 0 : cfg.voz * 0.8); vol(gEfe, cfg.mudo ? 0 : cfg.voz * 0.6); }
+  function aplicar() { if (!ctx) return; vol(gMus, cfg.mudo || pausada ? 0 : cfg.musica * 0.75); vol(gVoz, cfg.mudo ? 0 : cfg.voz * 0.8); vol(gEfe, cfg.mudo ? 0 : cfg.efeito * 0.6); }
   function ligar() {
     if (ctx) { if (ctx.state !== "running") ctx.resume(); return; }
     var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -93,10 +93,29 @@ var Som = (function () {
     cheio: [[330, 0, 0.14, 0.18, "triangle"], [330, 0.2, 0.2, 0.18, "triangle"]]
   };
   function efeito(n) {
-    if (!ctx || ctx.state !== "running" || cfg.mudo || !cfg.voz || !NOTAS[n]) return;
-    NOTAS[n].forEach(function (x) { var t = ctx.currentTime + 0.01 + x[1], o = ctx.createOscillator(), g = ctx.createGain(); o.type = x[4]; o.frequency.value = x[0]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(x[3], t + 0.008); g.gain.exponentialRampToValueAtTime(0.0005, t + x[2]); o.connect(g); g.connect(gEfe); o.start(t); o.stop(t + x[2] + 0.02); });
+    if (!ctx || ctx.state !== "running" || cfg.mudo || !cfg.efeito || !NOTAS[n]) return;
+    notas(NOTAS[n]);
   }
+  function notas(l) {
+    l.forEach(function (x) { var t = ctx.currentTime + 0.01 + x[1], o = ctx.createOscillator(), g = ctx.createGain(); o.type = x[4]; o.frequency.value = x[0]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(x[3], t + 0.008); g.gain.exponentialRampToValueAtTime(0.0005, t + x[2]); o.connect(g); g.connect(gEfe); o.start(t); o.stop(t + x[2] + 0.02); });
+  }
+  /* Festa ao ganhar carta: cresce com a raridade. Comum é um estalo; mítica é fanfarra com tambor. */
+  function premio(raridade) {
+    if (!ctx || ctx.state !== "running" || cfg.mudo || !cfg.efeito) return;
+    var n = { comum: 1, rara: 2, epica: 3, lendaria: 4, mitica: 5 }[raridade] || 1, l = [], k = 0.13 + n * 0.022, passo = 0.13;
+    [523, 659, 784, 1046, 1318].slice(0, 2 + n).forEach(function (f, i) { l.push([f, i * 0.09, 0.3 + n * 0.08, k, "triangle"]); });
+    if (n >= 3) [523, 659, 784].forEach(function (f) { l.push([f, 0.55, 1.1 + n * 0.2, k * 0.7, "triangle"]); });
+    if (n >= 4) [[392, 494, 587], [440, 554, 659], [523, 659, 784, 1046]].forEach(function (a, i) { a.forEach(function (f) { l.push([f, 1.3 + i * 0.5, i === 2 ? 2.2 : 0.55, k * 0.62, "sawtooth"], [f / 2, 1.3 + i * 0.5, i === 2 ? 2.2 : 0.5, k * 0.6, "triangle"]); }); });
+    if (n === 5) {
+      [784, 784, 784, 1046, 988, 1046, 1318, 1568].forEach(function (f, i) { l.push([f, 2.9 + [0, 1, 2, 3, 5, 6, 7, 9][i] * passo, i === 7 ? 2 : 0.26, k, "triangle"], [f / 2, 2.9 + [0, 1, 2, 3, 5, 6, 7, 9][i] * passo, i === 7 ? 2 : 0.24, k * 0.6, "sawtooth"]); });
+      [262, 330, 392, 523].forEach(function (f) { l.push([f, 4.07, 2.4, k * 0.6, "sawtooth"]); });
+    }
+    notas(l);
+    if (n >= 4) for (var i = 0; i < (n === 5 ? 12 : 5); i++) tambor(i * 0.42, n === 5 ? 0.6 : 0.4);
+    gMus.gain.setTargetAtTime(cfg.musica * 0.12, ctx.currentTime, 0.1); gMus.gain.setTargetAtTime(cfg.musica * 0.75, ctx.currentTime + 1 + n * 1.1, 0.8);
+  }
+  function tambor(em, forca) { var t = ctx.currentTime + 0.02 + em, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.2); g.gain.setValueAtTime(forca, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.34); o.connect(g); g.connect(gEfe); o.start(t); o.stop(t + 0.36); }
   ["pointerdown", "keydown", "touchend"].forEach(function (e) { document.addEventListener(e, ligar, { passive: true }); });
   document.addEventListener("visibilitychange", function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
-  return { ajustar: function (c) { Object.keys(c).forEach(function (k) { cfg[k] = c[k]; }); aplicar(); }, cfg: cfg, trilha: trilha, falar: falar, calar: calar, efeito: efeito, estado: function () { return { ctx: ctx && ctx.state, atual: atual, ctxObj: ctx, saida: gVoz, musica: gMus }; } };
+  return { ajustar: function (c) { Object.keys(c).forEach(function (k) { cfg[k] = c[k]; }); aplicar(); }, cfg: cfg, trilha: trilha, falar: falar, calar: calar, efeito: efeito, premio: premio, pausar: function (sim) { if (pausada !== sim) { pausada = sim; aplicar(); } }, estado: function () { return { ctx: ctx && ctx.state, atual: atual, ctxObj: ctx, saida: gVoz, musica: gMus }; } };
 })();

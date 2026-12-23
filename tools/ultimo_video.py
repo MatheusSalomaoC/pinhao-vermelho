@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Lê o canal no YouTube e atualiza:
 - content/video.json + assets/video/: último vídeo longo (sem Shorts), da página inicial;
+- assets/video/lista.json: todos os vídeos longos, para o Estúdio do jogo;
 - content/pilulas.json + assets/pilulas/: todos os vídeos da série "Pílula Vermelha"
   (Shorts ou longos), da página Formação. A série é reconhecida pelo título.
 Só usa a biblioteca padrão.
@@ -78,6 +79,34 @@ def main():
         print("::warning::Lista de vídeos vazia")
         return
     v = max(itens, key=lambda x: x.findtext("a:published", "", NS))
+    dado = capa(v)
+    dado = {"id": dado["id"], "titulo": dado["titulo"], "url": "https://www.youtube.com/watch?v=" + dado["id"],
+            "data": dado["data"], "capa": dado["capa"]}
+    with open(os.path.join(R, "content", "video.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(dado, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print(dado["id"], dado["titulo"])
+    lista(itens)
+
+def lista(itens):
+    """Junta os vídeos longos novos aos já guardados (o YouTube só lista os 15 mais recentes)."""
+    arq = os.path.join(R, "assets", "video", "lista.json")
+    guardados = {}
+    if os.path.exists(arq):
+        with open(arq, encoding="utf-8") as f:
+            guardados = {p["id"]: p for p in json.load(f)}
+    for v in itens:
+        try:
+            d = capa(v)
+            guardados[d["id"]] = d
+        except Exception as e:
+            print("::warning::Não consegui a miniatura de um vídeo: %s" % e)
+    with open(arq, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(sorted(guardados.values(), key=lambda p: p["data"], reverse=True), f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+def capa(v):
+    """Baixa a miniatura de um vídeo e devolve os dados dele."""
     vid = v.findtext("yt:videoId", "", NS)
     try:
         img = baixar("https://i.ytimg.com/vi/%s/maxresdefault.jpg" % vid)
@@ -88,18 +117,11 @@ def main():
     pasta = os.path.join(R, "assets", "video")
     os.makedirs(pasta, exist_ok=True)
     for f in os.listdir(pasta):
-        if f != nome:
+        if f.startswith(vid + "-") and f != nome:
             os.remove(os.path.join(pasta, f))
     with open(os.path.join(pasta, nome), "wb") as f:
         f.write(img)
-    dado = {"id": vid, "titulo": v.findtext("a:title", "", NS),
-            "url": "https://www.youtube.com/watch?v=" + vid,
-            "data": v.findtext("a:published", "", NS)[:10],
-            "capa": "assets/video/" + nome}
-    with open(os.path.join(R, "content", "video.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump(dado, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-    print(vid, dado["titulo"])
+    return {"id": vid, "titulo": v.findtext("a:title", "", NS), "data": v.findtext("a:published", "", NS)[:10], "capa": "assets/video/" + nome}
 
 if __name__ == "__main__":
     main()

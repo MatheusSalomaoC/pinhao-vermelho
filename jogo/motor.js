@@ -13,10 +13,10 @@
 
     function novo(agora, semente) {
       return {
-        v: 2, inicio: agora, ultimo: agora, semente: semente,
+        v: 3, inicio: agora, ultimo: agora, semente: semente,
         militantes: N.inicio.militantes, fundos: N.inicio.fundos, felicidade: N.felicidade.inicio, consciencia: 0,
         resto: 0, up: { mural: 0, caixinha: 0, estudo: 0, canto: 0, exclusiva: 0 },
-        modelo: null, nome: "", bandeira: null, panfletagem: false, rifa: null, conversa_em: 0, conversas: 0, duvida: {}, diario: [], salto: 0,
+        modelo: null, nome: "", bandeira: null, panfletagem: false, rifas: [], conversa_em: 0, conversas: 0, duvida: {}, diario: [], salto: 0,
         boneco: null, album: {}, trechos: {}, hist: {}, revisao: { dia: "", feitas: 0, acertos: 0, vistas: [] }, dobro: 0,
         vistas: {}, comissao: 0, total: { recrutados: 0, arrecadado: 0, acertos: 0, erros: 0 }
       };
@@ -26,8 +26,10 @@
     function migrar(s) {
       if (!s.album) s.album = {};
       if (s.boneco === undefined) s.boneco = null;
-      if (s.v >= 2) return s;
-      s.v = 2; s.duvida = {}; s.diario = []; s.salto = s.salto || 0;
+      if (!s.rifas) s.rifas = s.rifa ? [s.rifa] : [];                 /* antes só cabia uma rifa por vez */
+      delete s.rifa;
+      if (s.v >= 2) { s.v = 3; return s; }
+      s.v = 3; s.duvida = {}; s.diario = []; s.salto = s.salto || 0;
       s.bandeira = s.simbolo ? { m: "lisa", c: [s.simbolo.cor], o: [{ i: s.simbolo.forma, c: s.simbolo.cor === "amarelo" ? "preto" : "creme", x: 50, y: 50, t: 3 }] } : null;
       delete s.simbolo;
       return s;
@@ -81,7 +83,7 @@
     function alegrar(s, n) { s.felicidade = Math.min(100, s.felicidade + n); }
     /* ---- Militantes em tarefa e satisfação ---- */
     function satisfacao(s) { return s.felicidade < N.satisfacao.insatisfeito ? "insatisfeito" : s.felicidade < N.satisfacao.incomodado ? "incomodado" : "satisfeito"; }
-    function ocupados(s) { return (s.rifa ? N.tarefas.rifa : 0) + (s.panfletagem ? N.tarefas.panfletagem : 0); }
+    function ocupados(s) { return s.rifas.reduce(function (n, x) { return n + N.rifas[x.i].ocupa; }, 0) + (s.panfletagem ? N.tarefas.panfletagem : 0); }
     function disponiveis(s) { return Math.max(0, Math.floor(s.militantes) - ocupados(s)); }
     function podePanfletar(s) {
       if (s.panfletagem) return "";                                   /* parar sempre pode */
@@ -97,7 +99,7 @@
 
     /* ---- Passagem do tempo. Devolve o que aconteceu. ---- */
     function avancar(s, agora) {
-      var r = { dias: 0, fundos: 0, militantes: 0, rifa: null, inspirados: 0, cheio: false, barrados: 0, fora: Math.max(0, agora - s.ultimo), contado: 0 };
+      var r = { dias: 0, fundos: 0, militantes: 0, rifas: [], inspirados: 0, cheio: false, barrados: 0, fora: Math.max(0, agora - s.ultimo), contado: 0 };
       if (agora <= s.ultimo) return r;
       r.contado = Math.min(r.fora, horasFora(s) * 60 * MIN);
       var fim = s.ultimo + r.contado, k;
@@ -117,11 +119,11 @@
         }
         s.felicidade = Math.max(N.felicidade.minimo, s.felicidade - N.felicidade.queda_por_dia * mult(s, "queda_felicidade"));
       }
-      if (s.rifa && agora >= s.rifa.fim) {
-        var v = N.rifas[s.rifa.i].arrecada;
-        s.fundos += v; s.total.arrecadado += v; r.rifa = { nome: N.rifas[s.rifa.i].nome, valor: v };
-        s.rifa = null; alegrar(s, N.felicidade.rifa);
-      }
+      s.rifas = s.rifas.filter(function (x) {
+        var d = N.rifas[x.i]; if (agora < x.fim) return true;
+        s.fundos += d.arrecada; s.total.arrecadado += d.arrecada; r.rifas.push({ nome: d.nome, valor: d.arrecada });
+        alegrar(s, d.alegria); return false;
+      });
       s.ultimo = agora;
       return r;
     }
@@ -140,18 +142,17 @@
     }
     function podeRifa(s, i) {
       var x = N.rifas[i];
-      if (s.rifa) return "andando";
       if (!s.up.mural) return "mural";
-      if (s.militantes < x.militantes) return "militantes";
+      if (s.militantes < x.ocupa) return "militantes";                /* o grupo inteiro ainda não dá conta */
       if (satisfacao(s) === "insatisfeito") return "satisfacao";
-      if (disponiveis(s) < N.tarefas.rifa) return "ocupados";
+      if (disponiveis(s) < x.ocupa) return "ocupados";
       return s.fundos < x.custo ? "fundos" : "";
     }
     function minutosRifa(s, i, agora) { return N.rifas[i].minutos * (inspirado(s, dia(s, agora)) ? N.inspiracao.tarefa_mais_rapida : 1); }
     function rifar(s, i, agora) {
       if (podeRifa(s, i)) return false;
       s.fundos -= N.rifas[i].custo;
-      s.rifa = { i: i, comeco: agora, fim: agora + minutosRifa(s, i, agora) * MIN };
+      s.rifas.push({ i: i, comeco: agora, fim: agora + minutosRifa(s, i, agora) * MIN });
       return true;
     }
     function melhoria(s, k) {
@@ -212,7 +213,7 @@
       return { ganho: certo ? N.meta_diaria.acerto : 0, fim: fim, subiu: nivel(s) > antes };
     }
 
-    /* ---- Bandeira, nome e linha são definitivos: trocar custa caro, em dinheiro do jogo ---- */
+    /* ---- Trocar nome ou bandeira custa caro, em dinheiro do jogo. A linha não muda nunca. ---- */
     function trocarIdentidade(s) {
       if (!s.nome || s.fundos < N.troca_identidade) return false;
       s.fundos -= N.troca_identidade; return true;
@@ -240,8 +241,14 @@
       return true;
     }
 
+    /* ---- Três partidas em um lugar só. Partida antiga vira a primeira. ---- */
+    function conta(e) {
+      if (e && e.partidas) { e.partidas = e.partidas.map(function (s) { return s ? migrar(s) : null; }); return e; }
+      return { v: 3, atual: 0, partidas: [e && e.v ? migrar(e) : null, null, null], convite: 0 };
+    }
+
     return {
-      N: N, DIA: DIA, novo: novo, migrar: migrar, noite: noite, funciona: funciona, dormir: dormir, modelo: modelo, nivel: nivel, progressoNivel: progressoNivel, ganhoAcerto: ganhoAcerto, dia: dia, fase: fase, inspirado: inspirado,
+      N: N, conta: conta, DIA: DIA, novo: novo, migrar: migrar, noite: noite, funciona: funciona, dormir: dormir, modelo: modelo, nivel: nivel, progressoNivel: progressoNivel, ganhoAcerto: ganhoAcerto, dia: dia, fase: fase, inspirado: inspirado,
       lugares: lugares, horasFora: horasFora, cotizacao: cotizacao, panfletagem: panfletagem, avancar: avancar, conversar: conversar,
       podeRifa: podeRifa, minutosRifa: minutosRifa, rifar: rifar, melhoria: melhoria, comprar: comprar, trecho: trecho, responder: responder,
       revisao: revisao, filaRevisao: filaRevisao, revisar: revisar, podeAssembleia: podeAssembleia, bibliotecaAberta: bibliotecaAberta,

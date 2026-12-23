@@ -2,13 +2,13 @@
    Outros arquivos: bandeira.js (bandeira), som.js (música e vozes), ator.js (personagens que falam), nuvem.js (banco). */
 (function () {
   "use strict";
-  var M, N, C, P, PECAS, s;                /* motor, números, conteúdo (textos), peças da tela atual, peças das duas telas, partida */
+  var M, N, C, P, PECAS, s, conta;         /* motor, números, conteúdo (textos), peças da tela atual, peças das duas telas, partida, as três partidas */
   var base = 0, p0 = 0, salvoEm = 0;       /* relógio do servidor */
   var lugarAtual = "mapa", painel = null, sujo = false, ultimoSalvo = 0, parado = false, espera = null, larga = false, W = 1080, H = 1920;
   var ic = Desenhos.icone, $ = function (id) { return document.getElementById(id); };
   var jogo = $("jogo"), palco = $("palco"), barra = $("barra"), faixa = $("faixa"), rodape = $("rodape"), camada = $("camada"), avisos = $("avisos"), cartaz = $("cartaz");
-  var ARTE = "arte/", VA = "5", V = ".webp?v=" + VA, MIN = 60000;     /* trocar VA quando a arte mudar */
-  var MAIS, ABERTURA = {}, temMapas = false;
+  var ARTE = "arte/", VA = "7", V = ".webp?v=" + VA, MIN = 60000;     /* trocar VA quando a arte mudar */
+  var MAIS, SEDE, ABERTURA = {}, CARTAS = {}, temMapas = false, momento = false, naCapa = false;
   var MELHORIA_DE = { mural: "mural", cozinha: "caixinha", mesa: "estudo", estudo: "estudo", vestiario: "canto", armazem: "exclusiva" };
 
   /* ---- Ajudas ---- */
@@ -66,8 +66,8 @@
   function mudou() { sujo = true; if (!espera) espera = setTimeout(function () { espera = null; salvar(); }, 2500); }
   function salvar(saindo) {
     if (!s || parado || !sujo) return;
-    sujo = false; ultimoSalvo = performance.now();
-    Nuvem.salvar(s, saindo).catch(function (e) {
+    sujo = false; ultimoSalvo = performance.now(); conta.partidas[conta.atual] = s;
+    Nuvem.salvar(conta, saindo).catch(function (e) {
       if (saindo) { sujo = true; return; }
       if (e.tipo === "outro") return travar("O jogo foi aberto em outro aparelho.", "Continuar neste aqui");
       if (e.tipo === "negado") return travar("Sua entrada no site venceu. Entre de novo para continuar.", "Recarregar");
@@ -81,7 +81,7 @@
   }
 
   /* ---- Painéis e falas ---- */
-  function limpar() { Som.calar(); camada.textContent = ""; }
+  function limpar() { Som.pausar(false); Som.calar(); camada.textContent = ""; }
   function fechar() { painel = null; limpar(); pintar(); turno(); if (!painel && !cartazAberto) proximoCartaz(); }
   /* chave: explicação do lugar. Na primeira visita ela já vem aberta; depois fica guardada em "Para que serve". */
   function abrirPainel(titulo, monta, chave) {
@@ -101,17 +101,15 @@
   /* Personagem grande com balão. acoes: [[texto, função, classe]] ; mais: {nota, topo, antes, pular} */
   function fala(quem, nome, txt, acoes, mais) {
     mais = mais || {}; painel = { fala: true }; guardaCartaz(); avisos.textContent = "";
-    var ac = el("div", { class: "acoes" }), at = Ator.criar(quem), mold = MAIS.moldura(quem);
+    var ac = el("div", { class: "acoes" }), at = Ator.criar(quem);
     Ator.humor(at, mais.ruim);
     acoes.forEach(function (a) { ac.appendChild(a[2] === "op" ? el("button", { type: "button", class: "op", txt: a[0], clique: a[1] }) : btn(a[0], a[1], a[2] || "am")); });
     if (mais.pular) ac.appendChild(el("button", { type: "button", class: "pular", txt: "Pular", clique: mais.pular }));
     var balao = el("div", { class: "balao" }, [el("small", { txt: nome }), mais.antes ? el("p", { class: "antes", txt: mais.antes }) : null, el("div", { txt: txt }), mais.nota ? el("p", { class: "av", txt: mais.nota }) : null]);
     var mesmo = camada.querySelector('.fala .ator[data-id="' + quem + '"]');   /* mesma pessoa falando de novo: sem entrar outra vez */
     if (mesmo) at.style.animation = "none";
-    var fig = at;
-    if (mold) { fig = MAIS.carta(mold, at); fig.classList.add("quem"); }
     var eu = mais.eu && s.boneco ? el("div", { class: "eu-fala" }, [el("span", { html: MAIS.boneco(s.boneco, { busto: true }) }), el("span", { txt: "Sua resposta" })]) : null;
-    var cx = el("section", { class: "fala", role: "dialog", "aria-modal": "true", "aria-label": nome }, [mais.topo, fig, el("div", { class: "texto" }, [balao, eu, ac])]);
+    var cx = el("section", { class: "fala", role: "dialog", "aria-modal": "true", "aria-label": nome }, [mais.topo, at, el("div", { class: "texto" }, [balao, eu, ac])]);
     limpar(); camada.appendChild(el("div", { class: "veu" })); camada.appendChild(cx);
     ac.firstChild.focus({ preventScroll: true });
     dizer(at, quem, (mais.antes ? mais.antes + " " : "") + txt);
@@ -143,6 +141,7 @@
   }
   function passeioTopo(depois) { passeio([["#b-gente", "gente"], ["#b-fundos", "fundos"], ["#b-consc", "consc"], ["#ceu", "ceu"], ["#faixa", "faixa"], ["#meta", "meta"]].map(function (x) { return [x[0], C.exp.topo[x[1]].passeio]; }), depois); }
   function passeioPorto(depois) { passeio(C.exp.porto.map(function (x) { return ['[data-lug="' + x[0] + '"]', x[1]]; }), depois); }
+  function passeioCidade(depois) { passeio(["porto", "casa", "sede"].map(function (l, i) { return ['[data-lug="' + l + '"]', C.falas.cidade[i]]; }), depois); }
   /* A apresentação não gasta o primeiro dia: ao fim dela, o relógio volta para o começo da manhã. */
   function manhaCheia() { if (M.dia(s, tempo()) === 0 && !s.conversas) { s.inicio = tempo() - M.DIA * 0.05; s.ultimo = tempo(); } }
 
@@ -155,14 +154,14 @@
     [["b-gente", "gente"], ["b-fundos", "fundos"], ["b-consc", "consc"], ["ceu", "ceu"]].forEach(function (x) { $(x[0]).onclick = function () { pTopo(x[1]); }; });
     faixa.appendChild(el("button", { type: "button", id: "grupo", clique: pGrupo }, [el("span", { id: "g-flag" }), el("span", { class: "nomes" }, [el("b"), el("small")])]));
     faixa.appendChild(el("button", { type: "button", id: "b-album", class: "mini", "aria-label": "Álbum de cartas", html: ic("album"), clique: function () { MAIS.album(); } }));
-    faixa.appendChild(el("button", { type: "button", id: "b-som", class: "mini", clique: function () { som({ mudo: !Som.cfg.mudo }); aviso(Som.cfg.mudo ? "Som desligado" : "Som ligado", Som.cfg.mudo ? "mudo" : "som"); } }));
+    faixa.appendChild(el("button", { type: "button", id: "b-som", class: "mini", "aria-label": "Som: volume da música, das vozes e dos efeitos", clique: function () { abrirPainel("Som", volumes); } }));
     faixa.appendChild(el("button", { type: "button", id: "b-ajustes", class: "mini", "aria-label": "Ajustes", html: ic("ajuste"), clique: ajustes }));
     rodape.appendChild(el("button", { type: "button", id: "ir", class: "redondo", "aria-label": "Voltar ao mapa", html: ic("mapa"), clique: function () { irPara("mapa"); } }));
     rodape.appendChild(el("button", { type: "button", id: "meta", clique: function () { var o = objetivo(); if (o.f) o.f(); } }));
     rodape.appendChild(el("button", { type: "button", id: "b-mel", class: "redondo", "aria-label": "Melhorias", clique: pMelhorias }, [el("span", { html: ic("sobe") }), el("small", { txt: "Melhorias" })]));
   }
-  function som(c) { Som.ajustar(c); s.som = { musica: Som.cfg.musica, voz: Som.cfg.voz, mudo: Som.cfg.mudo }; pintaSom(); mudou(); }
-  function pintaSom() { $("b-som").innerHTML = ic(Som.cfg.mudo ? "mudo" : "som"); $("b-som").setAttribute("aria-label", Som.cfg.mudo ? "Ligar o som" : "Desligar o som"); }
+  function som(c) { Som.ajustar(c); s.som = { musica: Som.cfg.musica, voz: Som.cfg.voz, efeito: Som.cfg.efeito, mudo: Som.cfg.mudo }; pintaSom(); mudou(); }
+  function pintaSom() { $("b-som").innerHTML = ic(Som.cfg.mudo ? "mudo" : "som"); }
   function poe(id, txt, sub) { var e = $(id), b = e.querySelector("b"); if (b && b.textContent !== txt) { if (b.textContent) { e.classList.remove("sobe"); void e.offsetWidth; e.classList.add("sobe"); } b.textContent = txt; } if (sub != null) e.querySelector("small").textContent = sub; }
   function pintar() {
     if (!s) return;
@@ -215,11 +214,11 @@
       }
       c.appendChild(el("div", { class: "vitrine", html: Bandeira.desenho(s.bandeira) })); c.appendChild(el("h3", { class: "nomao", txt: s.nome }));
       c.appendChild(el("p", { css: "text-align:center;margin-bottom:12px", txt: "Linha " + C.modelos[s.modelo].nome.toLowerCase() })); c.appendChild(efeitos(s.modelo));
-      c.appendChild(el("p", { class: "lembrete", txt: "Nome, bandeira e linha são definitivos. Trocar custa " + reais(N.troca_identidade) + " do caixa do grupo." }));
+      c.appendChild(el("p", { class: "lembrete", txt: "Trocar o nome ou a bandeira custa " + reais(N.troca_identidade) + " do caixa do grupo. A linha não muda mais: para conhecer outra, comece outra partida." }));
       var tem = s.fundos >= N.troca_identidade;
-      var b1 = btn("Mudar bandeira e nome", function () { identidade(); }, "", "lapis"), b2 = btn("Mudar a linha política", trocarLinha, "cl", "gente");
-      if (!tem) { b1.disabled = b2.disabled = true; c.appendChild(el("p", { class: "nota", txt: "Faltam " + reais(Math.ceil(N.troca_identidade - s.fundos)) + " para poder trocar." })); }
-      c.appendChild(b1); c.appendChild(b2);
+      var b1 = btn("Mudar bandeira e nome", function () { identidade(); }, "", "lapis");
+      if (!tem) { b1.disabled = true; c.appendChild(el("p", { class: "nota", txt: "Faltam " + reais(Math.ceil(N.troca_identidade - s.fundos)) + " para poder trocar." })); }
+      c.appendChild(b1); c.appendChild(btn("Ver as partidas salvas", partidas, "cl", "album"));
     });
   }
 
@@ -228,20 +227,6 @@
     var sim = btn(rotulo, function () { v.remove(); f(); }, "am");
     v.appendChild(el("div", {}, [el("h3", { txt: titulo }), el("p", { txt: txt }), sim, btn("Voltar", function () { v.remove(); }, "cl")]));
     camada.appendChild(v); sim.focus({ preventScroll: true });
-  }
-  function trocarLinha() {
-    abrirPainel("Mudar a linha", function (c) {
-      c.appendChild(el("p", { class: "nota", txt: "A melhoria exclusiva da linha antiga se perde." }));
-      Object.keys(C.modelos).forEach(function (k) {
-        if (k === s.modelo) return;
-        c.appendChild(el("h3", { class: "sec", txt: C.modelos[k].nome })); c.appendChild(efeitos(k));
-        c.appendChild(btn("Mudar para esta por " + reais(N.troca_identidade), function () {
-          confirmar("Mudar a linha?", "O caixa paga " + reais(N.troca_identidade) + " e o grupo passa para a linha " + C.modelos[k].nome.toLowerCase() + ".", "Mudar", function () {
-            if (!M.trocarIdentidade(s)) return; s.modelo = k; s.up.exclusiva = 0; mudou(); fechar(); aviso("Linha trocada.", "certo");
-          });
-        }, "cl"));
-      });
-    });
   }
 
   /* ---- Cenas ---- */
@@ -252,7 +237,7 @@
   }
   function sufixo() { return larga ? "-larga" : ""; }
   function duas(nome, classe) { return [el("img", { src: ARTE + nome + "-dia" + V, alt: "", class: classe }), el("img", { src: ARTE + nome + "-noite" + V, alt: "", class: "noite " + (classe || "") })]; }
-  function liberado(id) { return id === "porto" || id === "casa" || (id === "biblioteca" && M.bibliotecaAberta(s)) || (id === "escritorios" && !!s.comissao); }
+  function liberado(id) { return id === "porto" || id === "casa" || id === "sede" || (id === "biblioteca" && M.bibliotecaAberta(s)) || (id === "escritorios" && !!s.comissao); }
   function irPara(l) { lugarAtual = l; mudaCena(); fechar(); }
   function mudaCena() {
     var d = P[lugarAtual], cena = el("div", { class: "cena c-" + lugarAtual }, duas(lugarAtual + sufixo())), mapa = lugarAtual === "mapa";
@@ -260,7 +245,7 @@
     if (mapa) (d.sobreposicoes || []).forEach(function (o) { if (liberado(o.id)) duas("mapa" + sufixo() + "-" + o.id).forEach(function (i) { i.style.cssText = onde(o); cena.appendChild(i); }); });
     if (lugarAtual === "casa" && s.bandeira) (d.lugares || []).forEach(function (o) { var p = o.pano || (o.id === "bandeira" && d.pano); if (p) cena.appendChild(el("div", { class: "pano", css: onde(p), html: Bandeira.desenho(s.bandeira, true) })); });
     cena.appendChild(el("div", { class: "crep" }));
-    if (lugarAtual === "casa" && s.boneco) cena.appendChild(el("button", { type: "button", class: "eu", "aria-label": "Seu boneco: mudar a aparência", html: MAIS.boneco(s.boneco), clique: function () { painel = { fala: true }; MAIS.criar(function () { mudaCena(); fechar(); }, fechar); } }));
+    if (lugarAtual === "casa" && s.boneco) cena.appendChild(el("button", { type: "button", class: "eu", css: d.eu ? onde(d.eu) : null, "aria-label": "Seu boneco: abrir o guarda-roupa", html: MAIS.boneco(s.boneco), clique: guardaRoupa }));
     function caixa(o, classe, f, filhos) { cena.appendChild(el("button", { type: "button", class: classe, "data-lug": o.id, "aria-label": o.rotulo, clique: f, css: onde(o) }, filhos)); }
     var teto = larga ? 185 : 330, borda = larga ? 90 : 130;
     function etiqueta(id, o, classe, x, y) { cena.appendChild(el("span", { class: "et " + classe, "data-et": id, "aria-hidden": "true", css: "left:" + pct(Math.max(borda, Math.min(W - borda, x)), W) + ";top:" + pct(Math.max(y, teto), H), txt: o.rotulo })); }
@@ -279,6 +264,7 @@
     palco.textContent = ""; palco.appendChild(cena); etiquetas();
     $("fundo").style.backgroundImage = "url(" + ARTE + lugarAtual + sufixo() + "-dia" + V + ")";
   }
+  function guardaRoupa() { painel = { fala: true }; MAIS.criar(function () { mudaCena(); fechar(); }, fechar); }
   function etiquetas() {
     var fecha = lugarAtual === "mapa" && noite();
     palco.querySelectorAll("[data-et]").forEach(function (e) {
@@ -291,9 +277,9 @@
   function podeComprar(k) { var x = M.melhoria(s, k); return !!x && !x.falta; }
   function alerta(id) {
     var t = tempo();
-    if (id.slice(0, 2) === "p:") return t >= s.conversa_em && !lotado() && primeiroDaFila() === id.slice(2);
-    if (id === "mural") return podeComprar("mural") || (s.up.mural > 0 && !s.panfletagem);
-    if (id === "cozinha") return podeComprar("caixinha") || N.rifas.some(function (r, i) { return !M.podeRifa(s, i); });
+    if (id.slice(0, 2) === "p:") return lugarAtual !== "sede" && t >= s.conversa_em && !lotado() && primeiroDaFila() === id.slice(2);
+    if (id === "mural") return podeComprar("mural") || (s.up.mural > 0 && !s.panfletagem && !M.podePanfletar(s));
+    if (id === "cozinha") return podeComprar("caixinha") || !s.rifas.length && N.rifas.some(function (r, i) { return !M.podeRifa(s, i); });
     if (id === "vestiario") return podeComprar("canto");
     if (id === "armazem") return podeComprar("exclusiva");
     if (id === "mesa" || id === "estudo") return podeComprar("estudo") || M.podeAssembleia(s) || (!s.comissao && M.comissao(s).pronta) || !!livre();
@@ -310,7 +296,7 @@
   function primeiroDaFila() { var l = (P[lugarAtual].pessoas || []); return l.length ? l[s.conversas % l.length].id : ""; }
 
   /* ---- Dia e noite ---- */
-  /* Quando anoitece e o jogador está no porto, o Salomão manda para casa. Nunca interrompe uma conversa ou uma formação. */
+  /* Quando anoitece e o jogador está no porto, o Salomão chama para casa. Nunca interrompe uma conversa ou uma formação. */
   function turno() {
     if (!s || painel || parado) return;
     var n = noite(); Som.trilha(n ? "noite" : "dia");
@@ -345,7 +331,7 @@
   function noPorto(f) { return function () { if (!M.funciona(s, "porto", tempo())) return anoiteceu(); if (lugarAtual !== "porto") irPara("porto"); f(); }; }
   function objetivo() {
     var t = tempo(), p = proximoTrecho(), pl = livre(), x = M.comissao(s), g = x.itens[2], d = x.itens[3], canto = M.melhoria(s, "canto");
-    if (!s.vistas.f_porto) return { t: "Entre no porto", sub: "É lá que o grupo se reúne", ic: "porto", f: noPorto(function () { tocar("porto"); }) };
+    if (!s.vistas.f_porto) return { t: "Entre no porto", sub: "É lá que o grupo se reúne", ic: "porto", f: function () { if (lugarAtual !== "mapa") irPara("mapa"); tocar("porto"); } };
     if (s.modelo && !s.nome) return { t: "Escolha nome e bandeira", sub: "O grupo precisa de uma cara", ic: "exclusiva", f: function () { identidade(true); } };
     if (s.vistas.entregou) return { t: "Prólogo concluído!", sub: s.nome, ic: "exclusiva", f: fimDoPrologo };
     if (noite()) {
@@ -357,7 +343,8 @@
     if (lugarAtual === "casa") return { t: "Volte para o porto", sub: "Já é dia: o pessoal está lá", ic: "sol", f: function () { irPara("porto"); } };
     if (!s.total.recrutados && !s.up.mural) return { t: "Puxe conversa com um colega", sub: "É conversando que o grupo cresce", ic: "gente", f: noPorto(function () { fechar(); aviso("Toque em quem está com o sinal amarelo.", "gente"); }) };
     if (!s.up.mural) return { t: "Monte o mural", sub: "Para falar com o porto inteiro", ic: "mural", f: noPorto(pMural) };
-    if (!s.panfletagem) return { t: "Mande panfletar, no mural", sub: "Traz gente todo amanhecer", ic: "panfleto", f: noPorto(pMural) };
+    if (!s.panfletagem && s.militantes < N.tarefas.panfletagem) return { t: "Chegue a " + N.tarefas.panfletagem + " militantes", sub: "Para poder panfletar: converse", ic: "gente", f: noPorto(function () { fechar(); aviso("Toque em quem está com o sinal amarelo.", "gente"); }) };
+    if (!s.panfletagem && !M.podePanfletar(s)) return { t: "Inicie a panfletagem, no mural", sub: "Traz gente todo amanhecer", ic: "panfleto", f: noPorto(pMural) };
     if (s.comissao) return { t: "Entregue a pauta nos Escritórios", sub: "É para isso que o grupo se formou", ic: "pauta", f: function () { irPara("mapa"); entrega(); } };
     if (M.podeAssembleia(s)) return { t: "Chame a assembleia na mesa", sub: "O grupo vai escolher sua linha", ic: "gente", f: noPorto(assembleia) };
     if (x.pronta) return { t: "Forme a comissão de fábrica!", sub: "Está tudo pronto", ic: "pauta", f: noPorto(pMesa) };
@@ -383,13 +370,15 @@
       irPara(id); mudou();
       if (id === "porto" && !s.vistas.f_porto) salomao("porto", function () { passeioPorto(function () { manhaCheia(); salomao("primeira_conversa", fechar, "Certo"); }); }, "Mostrar o porto");
       if (id === "casa" && !s.vistas.f_casa) salomao("casa", fechar, "Certo");
+      if (id === "sede" && !s.vistas.f_sede) { conta.convite = agoraReal(); salomao("sede", fechar, "Vou olhar"); }
       return;
     }
-    ({ mural: pMural, mesa: pMesa, cozinha: pCozinha, vestiario: pVestiario, armazem: pArmazem, cais: pCais, livros: pLivros, revisao: pRevisao, glossario: pGlossario, estudo: pMesa, cama: pDormir, caderno: pCaderno, bandeira: function () { if (s.nome) identidade(); else pGrupo(); } }[id] || function () {})();
+    ({ mural: pMural, mesa: pMesa, cozinha: pCozinha, vestiario: pVestiario, armazem: pArmazem, quadro: pQuadro, guardaroupa: guardaRoupa, loja: SEDE.loja, apoiase: SEDE.apoia, estudio: SEDE.estudio, redacao: SEDE.redacao, sugestoes: SEDE.sugestoes, provador: SEDE.provador, livros: pLivros, revisao: pRevisao, glossario: pGlossario, estudo: pMesa, cama: pDormir, caderno: pCaderno, bandeira: function () { if (s.nome) identidade(); else pGrupo(); } }[id] || function () {})();
   }
 
   /* ---- Conversa: 3 ou 4 trocas. Quem é ouvido entra; quem fica em dúvida já começa melhor na próxima. ---- */
   function conversa(o) {
+    if (lugarAtual === "sede") return salomao("sede_volta", fechar, "Valeu", true);
     var t = tempo();
     if (t < s.conversa_em) return aviso("O pessoal está ocupado. Volte em " + relogio(s.conversa_em - t) + ".", "relogio");
     if (lotado()) return fala("salomao", "Salomão", C.falas.lotado[1], [["Ver como aumentar", function () { pMelhorias("canto"); }], ["Conversar mesmo assim", function () { conversar(o); }, "cl"]], { nota: "Grupo lotado: " + num(s.militantes) + " de " + M.lugares(s) + ". Conversar ainda anima o pessoal, mas ninguém entra." });
@@ -466,16 +455,16 @@
   }
   function cartao(icone, titulo, texto, resto) { return el("div", { class: "cartao" }, [el("div", { class: "ico", html: ic(icone) }), el("div", {}, [el("h3", { txt: titulo }), el("p", { txt: texto })]), resto && resto.acao]); }
 
-  var INSATISFEITO = "O grupo está insatisfeito e não cumpre tarefa. Converse, estude ou faça uma rifa para animar o pessoal.";
+  var INSATISFEITO = "O grupo está insatisfeito e não cumpre tarefa. Converse com os colegas ou estude para animar o pessoal.";
   function livres() { return numero(num(M.disponiveis(s)) + " livres", M.ocupados(s) ? num(M.ocupados(s)) + " em tarefa · grupo " + M.satisfacao(s) : "Ninguém em tarefa · grupo " + M.satisfacao(s), M.satisfacao(s) === "insatisfeito" ? "ruim" : ""); }
   function pMural() {
     abrirPainel("Mural", function (c) {
       if (s.up.mural) {
-        var pode = M.podePanfletar(s), b = btn(s.panfletagem ? "Parar a panfletagem" : "Mandar panfletar (" + N.tarefas.panfletagem + " militantes)", function () { s.panfletagem = !s.panfletagem; mudou(); aviso(s.panfletagem ? "O grupo saiu para panfletar" : "Panfletagem parada", "panfleto"); refazPainel(); pintar(); }, s.panfletagem ? "cl" : "am", "panfleto");
+        var pode = M.podePanfletar(s), b = btn(s.panfletagem ? "Encerrar panfletagem" : "Iniciar panfletagem (" + N.tarefas.panfletagem + " militantes)", function () { s.panfletagem = !s.panfletagem; mudou(); aviso(s.panfletagem ? "O grupo saiu para panfletar" : "Panfletagem encerrada", "panfleto"); refazPainel(); pintar(); }, s.panfletagem ? "cl" : "am", "panfleto");
         if (pode) b.disabled = true;
         c.appendChild(livres());
         if (pode === "satisfacao") c.appendChild(el("p", { class: "lembrete ruim", txt: INSATISFEITO }));
-        if (pode === "ocupados") c.appendChild(el("p", { class: "lembrete ruim", txt: "Não há militantes livres. Espere uma tarefa terminar ou traga mais gente." }));
+        if (pode === "ocupados") c.appendChild(el("p", { class: "lembrete ruim", txt: s.militantes < N.tarefas.panfletagem ? "A panfletagem precisa de " + N.tarefas.panfletagem + " militantes. Converse com os colegas para trazer mais gente." : "Faltam militantes livres. Espere uma tarefa terminar ou traga mais gente." }));
         if (s.panfletagem && M.satisfacao(s) === "insatisfeito") c.appendChild(el("p", { class: "lembrete ruim", txt: INSATISFEITO + " Enquanto isso, ninguém chega pela panfletagem." }));
         c.appendChild(cartao("panfleto", s.panfletagem ? "Panfletagem na rua" : "Panfletagem parada", "O grupo entrega panfletos na porta do porto. Chegam cerca de " + dec(M.panfletagem(s)) + " pessoas a cada amanhecer, até com o jogo fechado.", { acao: b }));
         if (lotado()) c.appendChild(el("p", { class: "lembrete ruim", txt: "O grupo está lotado: quem chegar pela panfletagem vai embora. Melhore o canto de reunião, no vestiário." }));
@@ -495,35 +484,43 @@
       c.appendChild(cartao("cadeado", "Um espaço vazio", "Primeiro o grupo escolhe a linha política, em assembleia."));
     }, "armazem");
   }
+  function militantes(n) { return n + (n === 1 ? " militante" : " militantes"); }
+  function andamento(r) { return el("div", { class: "larga-toda" }, [el("div", { class: "barrinha" }, el("i", { "data-de": r.comeco, "data-fim": r.fim })), el("p", { css: "text-align:right;margin-top:4px" }, ["Falta ", el("span", { "data-ate": r.fim })])]); }
+  function emAndamento(r) { var x = N.rifas[r.i]; return cartao("rifa", "Rifa: " + x.nome, militantes(x.ocupa) + ". No fim, entram " + reais(x.arrecada) + ".", { acao: andamento(r) }); }
   function pCozinha() {
     abrirPainel("Cozinha", function (c) {
-      c.appendChild(el("h3", { class: "sec", txt: "Fazer uma rifa" }));
       c.appendChild(livres());
-      if (s.rifa) {
-        var r = N.rifas[s.rifa.i];
-        c.appendChild(cartao("rifa", "Rifa na rua: " + r.nome, "Quando acabar, entram " + reais(r.arrecada) + " nos fundos.", { acao: el("div", { class: "larga-toda" }, [el("div", { class: "barrinha" }, el("i", { "data-de": s.rifa.comeco, "data-fim": s.rifa.fim })), el("p", { css: "text-align:right;margin-top:4px" }, ["Falta ", el("span", { "data-ate": s.rifa.fim })])]) }));
-      } else N.rifas.forEach(function (r, i) {
-        var f = M.podeRifa(s, i), txt = { satisfacao: "O grupo está insatisfeito", ocupados: "Faltam militantes livres", mural: "Precisa do mural para divulgar", militantes: "Precisa de " + r.militantes + " militantes para vender", fundos: "Faltam " + reais(Math.ceil(r.custo - s.fundos)) }[f];
-        if (i > 1 && f === "militantes" && s.militantes < N.rifas[i - 1].militantes) return;
-        var b = btn(f ? txt : "Comprar o prêmio e rifar (" + N.tarefas.rifa + " militantes)", function () { if (M.rifar(s, i, tempo())) { mudou(); Som.efeito("toque"); aviso("Rifa na rua!", "rifa"); refazPainel(); pintar(); } }, "am", f ? null : "rifa"); if (f) b.disabled = true;
+      if (s.rifas.length) { c.appendChild(el("h3", { class: "sec", txt: "Rifas na rua" })); s.rifas.forEach(function (r) { c.appendChild(emAndamento(r)); }); }
+      c.appendChild(el("h3", { class: "sec", txt: "Fazer uma rifa" }));
+      N.rifas.forEach(function (r, i) {
+        var f = M.podeRifa(s, i), falta = r.ocupa - M.disponiveis(s), txt = { satisfacao: "O grupo está insatisfeito", ocupados: falta === 1 ? "Falta 1 militante livre" : "Faltam " + falta + " militantes livres", mural: "Precisa do mural para divulgar", militantes: "Precisa de " + militantes(r.ocupa), fundos: "Faltam " + reais(Math.ceil(r.custo - s.fundos)) }[f];
+        var b = btn(f ? txt : "Iniciar rifa (" + militantes(r.ocupa) + ")", function () { if (M.rifar(s, i, tempo())) { mudou(); Som.efeito("toque"); aviso("Rifa na rua!", "rifa"); refazPainel(); pintar(); } }, "am", f ? null : "rifa"); if (f) b.disabled = true;
         c.appendChild(cartao("rifa", r.nome, C.exp.rifas[i], { acao: el("div", { class: "larga-toda" }, [el("div", { class: "conta" }, [["Custa", reais(r.custo)], ["Entram", reais(r.arrecada)], ["Sobram", reais(r.arrecada - r.custo)], ["Demora", dec(M.minutosRifa(s, i, tempo())) + " min"]].map(function (v) { return el("span", { class: v[0] === "Sobram" ? "bom" : "" }, [el("small", { txt: v[0] }), el("b", { txt: v[1] })]); })), b]) }));
       });
       c.appendChild(melhoria("caixinha", true));
     }, "cozinha");
     pintar();
   }
-  function pCais() {
-    abrirPainel("Balanço do grupo", function (c) {
+  /* Quadro de organização: tarefas, gente livre e as contas do grupo */
+  function pQuadro() {
+    abrirPainel("Quadro de organização", function (c) {
       var t = tempo(), li = function (a, b, k) { return el("li", { class: k }, [el("span", { txt: a }), typeof b === "string" ? el("b", { txt: b }) : b]); };
+      c.appendChild(livres());
+      c.appendChild(el("h3", { class: "sec", txt: "Tarefas em andamento" }));
+      if (!s.panfletagem && !s.rifas.length) c.appendChild(el("p", { class: "nota", txt: "Nenhuma por enquanto. A panfletagem começa no mural, e as rifas, na cozinha." }));
+      if (s.panfletagem) c.appendChild(cartao("panfleto", "Panfletagem", militantes(N.tarefas.panfletagem) + ". Chegam cerca de " + dec(M.panfletagem(s)) + " pessoas a cada amanhecer. Vai até o grupo encerrar."));
+      s.rifas.forEach(function (r) { c.appendChild(emAndamento(r)); });
+      if (s.up.mural) c.appendChild(el("div", { class: "dois" }, [btn("Mural", pMural, "cl", "mural"), btn("Cozinha", pCozinha, "cl", "rifa")]));
+      c.appendChild(el("h3", { class: "sec", txt: "Balanço do grupo" }));
       c.appendChild(el("ul", { class: "linhas" }, [
-        li("Próxima cotização", el("b", { "data-ate": t + (1 - M.fase(s, t)) * M.DIA })), li("Valor previsto", reais(previsto(t))), li("Felicidade do grupo", Math.round(s.felicidade) + "%"),
-        li("Panfletagem", s.panfletagem ? "+" + dec(M.panfletagem(s)) + " pessoas por dia" : "parada"), li("Rende com o jogo fechado", M.horasFora(s) + " h")]));
-      if (M.inspirado(s, M.dia(s, t))) c.appendChild(cartao("raio", "Dia inspirado!", "Cotização e panfletagem valem o dobro, e a rifa corre mais rápido."));
+        li("Militantes", num(s.militantes) + " de " + M.lugares(s)), li("Próxima cotização", el("b", { "data-ate": t + (1 - M.fase(s, t)) * M.DIA })), li("Valor previsto", reais(previsto(t))), li("Felicidade do grupo", Math.round(s.felicidade) + "%"),
+        li("Rende com o jogo fechado", M.horasFora(s) + " h")]));
+      if (M.inspirado(s, M.dia(s, t))) c.appendChild(cartao("raio", "Dia inspirado!", "Cotização e panfletagem valem o dobro, e as rifas correm mais rápido."));
       if (s.dobro) c.appendChild(cartao("exclusiva", "Meta cumprida", s.dobro > 1 ? "As próximas " + s.dobro + " cotizações valem o dobro." : "A próxima cotização vale o dobro."));
       c.appendChild(el("h3", { class: "sec", txt: "O que aconteceu" }));
       if (!s.diario.length) c.appendChild(el("p", { class: "nota", txt: "As novidades do grupo aparecem aqui." }));
       else c.appendChild(el("ul", { class: "linhas diario" }, s.diario.map(function (d) { return el("li", {}, [el("span", { html: ic(d.ic) }), el("span", { txt: d.txt }), el("small", { txt: t - d.t < MIN ? "agora" : "há " + duracao(t - d.t) })]); })));
-    }, "cais");
+    }, "quadro");
     pintar();
   }
 
@@ -629,6 +626,7 @@
     } else mistura(q.opcoes.map(function (t, i) { return [t, i]; })).forEach(function (v) { area.appendChild(el("button", { type: "button", class: "op", txt: v[0], clique: function () { fim(v[1] === q.certa, this); } })); });
   }
   function subiu() {
+    momento = true;
     var n = M.nivel(s), abre = Object.keys(s.up).filter(function (k) { var x = M.melhoria(s, k); return x && x.pede === n; }).map(function (k) { return M.melhoria(s, k).nome; });
     destaque({ ic: "livro", titulo: "Consciência nível " + n + "!", txt: abre.length ? "Agora dá para melhorar: " + abre.join(", ") + "." : "O grupo entende melhor a própria situação.", som: "melhoria", tipo: "festa" });
   }
@@ -714,7 +712,7 @@
       c.appendChild(el("p", { class: "nota", txt: "Para ler: " + m.referencia }));
       c.appendChild(btn("Votar nesta linha", function () {
         abrirPainel("Confirmar o voto", function (d) {
-          d.appendChild(el("p", { class: "grande", txt: "O comitê vai seguir a linha " + sel + ". A escolha é definitiva: depois, só muda pagando " + reais(N.troca_identidade) + " do caixa do grupo." }));
+          d.appendChild(el("p", { class: "grande", txt: "O comitê vai seguir a linha " + sel + ". A escolha é para sempre nesta partida e muda também a tática, a estratégia e a história. Para conhecer outra linha, use outra partida salva." }));
           d.appendChild(btn("Aprovar em assembleia", function () { s.modelo = sel; mudou(); fala(DEFENDE[sel], "O grupo", C.decisao.replace("{modelo}", sel), [["Criar nome e bandeira", function () { salomao("definitivo", function () { identidade(true); }, "Entendi"); }]]); }));
           d.appendChild(btn("Ouvir de novo", function () { escolher(sel, ordem); }, "cl"));
         });
@@ -775,7 +773,7 @@
         function salvaIdentidade() {
         s.nome = n; s.bandeira = b; mudou();
         if (lugarAtual === "casa") mudaCena();
-        if (fundou) { destaque({ ic: "exclusiva", titulo: "O grupo está fundado!", txt: n + ", linha " + C.modelos[s.modelo].nome.toLowerCase(), som: "melhoria", tipo: "festa" }); pintar(); return salomao("fundacao", function () { fechar(); novidades(); }, "Vamos"); }
+        if (fundou) { momento = true; destaque({ ic: "exclusiva", titulo: "O grupo está fundado!", txt: n + ", linha " + C.modelos[s.modelo].nome.toLowerCase(), som: "melhoria", tipo: "festa" }); pintar(); return salomao("fundacao", function () { fechar(); novidades(); }, "Vamos"); }
         fechar(); aviso("Bandeira salva!", "certo");
         }
       }));
@@ -788,7 +786,7 @@
   /* ---- Fim do Prólogo ---- */
   function formar() {
     if (!M.formarComissao(s, tempo())) return;
-    mudou(); destaque({ ic: "pauta", titulo: "Comissão de fábrica formada!", som: "melhoria", tipo: "festa" });
+    mudou(); momento = true; destaque({ ic: "pauta", titulo: "Comissão de fábrica formada!", som: "melhoria", tipo: "festa" });
     salomao("comissao", function () { irPara("mapa"); }, "Vamos");
   }
   function entrega() {
@@ -802,21 +800,61 @@
   function fimDoPrologo() {
     painel = { fim: true }; limpar();
     var li = function (a, b) { return el("li", {}, [el("span", { txt: a }), el("b", { txt: b })]); };
-    camada.appendChild(el("section", { class: "fimcena", role: "dialog", "aria-label": "Fim do Prólogo" }, [
-      el("div", { html: Bandeira.desenho(s.bandeira), css: "width:210px" }), el("p", { class: "an", css: "font-size:26px;overflow-wrap:anywhere", txt: s.nome }), el("h1", { txt: "Fim do Prólogo" }),
-      el("p", { css: "font-size:1.12em", txt: "Eram quatro na mesa do refeitório. A pauta foi entregue, e a empresa vai ter que responder." }),
-      el("ul", { class: "linhas" }, [li("Militantes", num(s.militantes)), li("Trechos estudados", String(lidos().length)), li("Perguntas certas", num(s.total.acertos)), li("Dinheiro arrecadado", reais(s.total.arrecadado)), li("Tempo de luta", duracao(s.comissao - s.inicio - (s.salto || 0)))]),
-      btn("Continuar jogando", function () { irPara("mapa"); }, "am")]));
+    var fila = el("div", { class: "fila", "aria-hidden": "true" }, ["estivadora", "operador", "eu", "conferente", "analista"].map(function (q) { return q === "eu" ? (s.boneco ? el("span", { class: "voce", html: MAIS.boneco(s.boneco, { busto: true }) }) : null) : el("img", { src: retrato(q), alt: "" }); }));
+    var cx = el("section", { class: "fimcena", role: "dialog", "aria-label": "Fim do Prólogo" }, [
+      el("h1", { txt: "Fim do Prólogo" }), el("div", { class: "lado" }, [el("div", { class: "mastro" }, el("div", { html: Bandeira.desenho(s.bandeira) })), el("p", { class: "an nome", txt: s.nome }), fila]), el("div", { class: "lado" }, [
+      el("p", { class: "conto", txt: "Eram quatro na mesa do refeitório. Hoje são " + num(s.militantes) + ". A pauta foi entregue, e a empresa vai ter que responder." }),
+      el("ul", { class: "linhas" }, [li("Linha política", C.modelos[s.modelo].nome), li("Militantes", num(s.militantes)), li("Trechos estudados", String(lidos().length)), li("Perguntas certas", num(s.total.acertos)), li("Dinheiro arrecadado", reais(s.total.arrecadado)), li("Tempo de luta", duracao(s.comissao - s.inicio - (s.salto || 0)))]),
+      el("p", { class: "vem" }, [el("b", { txt: "Capítulo 1: em breve" }), "A história continua em Cargueiro Azul, agora com a cidade inteira."]),
+      btn("Continuar jogando", function () { irPara("mapa"); }, "am")])]);
+    camada.appendChild(cx); if (!s.calmo) MAIS.fogos(cx, 7); Som.premio("lendaria");
   }
 
   /* ---- Ajustes e painel de teste ---- */
   function ajustar() { document.documentElement.style.setProperty("--fs", s.letra || 1); jogo.classList.toggle("calmo", !!s.calmo); jogo.classList.toggle("anima", !s.calmo); if (s.som) Som.ajustar(s.som); pintaSom(); }
-  function recomecar() { s = partidaNova(); sujo = true; salvar(); lugarAtual = "mapa"; ant = {}; cartaz.textContent = ""; clearTimeout(cartazAberto); cartazAberto = noCartaz = null; filaCartaz = []; ajustar(); mudaCena(); painel = null; limpar(); inicio(null); }
+  /* ---- Três partidas salvas ---- */
+  function comecada(p) { return !!p && !!(p.boneco || p.vistas.f_porto); }
+  function usar(i) {
+    if (i !== conta.atual || !s) {
+      var velho = s; if (s) passar(); conta.partidas[conta.atual] = s; conta.atual = i;
+      s = conta.partidas[i]; if (!s) s = conta.partidas[i] = partidaNova();
+      if (velho) { s.letra = velho.letra; s.calmo = velho.calmo; s.som = velho.som; }
+    }
+    lugarAtual = "mapa"; ant = {}; momento = false; cartaz.textContent = ""; clearTimeout(cartazAberto); cartazAberto = noCartaz = null; filaCartaz = [];
+    var r = chegar(); sujo = true; salvar(); ajustar(); mudaCena(); ant.noite = noite(); painel = null; limpar(); comecar(r);
+  }
+  function apagar(i) { conta.partidas[i] = null; if (i === conta.atual) { naCapa = true; var velho = s, outra = [0, 1, 2].filter(function (j) { return comecada(conta.partidas[j]); })[0]; s = null; if (outra != null) { conta.atual = outra; s = conta.partidas[outra]; chegar(); } else s = conta.partidas[i] = partidaNova(); s.letra = velho.letra; s.calmo = velho.calmo; s.som = velho.som; ant = {}; mudaCena(); } sujo = true; salvar(); }
+  function linhaDe(p) { return p.modelo ? "Linha " + C.modelos[p.modelo].nome.toLowerCase() : "Ainda sem linha política"; }
+  function partidas() {
+    var cheio = conta.partidas.every(comecada);
+    var lista = el("div", { class: "vagas" }, conta.partidas.map(function (p, i) {
+      if (!comecada(p)) return el("button", { type: "button", class: "vaga nova", clique: function () { usar(i); } }, [el("b", { txt: "+" }), el("span", { txt: "Nova partida" })]);
+      var nome = p.nome || "Grupo do porto";
+      return el("article", { class: "vaga" + (i === conta.atual ? " atual" : "") }, [
+        el("div", { class: "caras" }, [el("span", { class: "rosto", html: p.boneco ? MAIS.boneco(p.boneco, { busto: true }) : ic("gente") }), p.bandeira ? el("span", { class: "flag", html: Bandeira.desenho(p.bandeira) }) : null]),
+        el("h3", { txt: nome }), el("p", { txt: linhaDe(p) }), el("p", { class: "dados", txt: "Nível " + M.nivel(p) + " · " + num(p.militantes) + " militantes · " + Object.keys(p.album).length + (Object.keys(p.album).length === 1 ? " carta" : " cartas") }),
+        el("div", { class: "acoes-v" }, [btn(p.vistas.f_porto ? "Continuar" : "Jogar", function () { usar(i); }, "am"), el("button", { type: "button", class: "x lixo", "aria-label": "Apagar a partida " + nome, html: ic("lixo"), clique: function () {
+          confirmar("Apagar esta partida?", "“" + nome + "”, " + linhaDe(p).toLowerCase() + ". Somem o grupo, os estudos, o dinheiro, as cartas e o boneco. Não dá para desfazer.", "Apagar para sempre", function () { apagar(i); partidas(); });
+        } })])]);
+    }));
+    tela(el("section", { class: "partidas", role: "dialog", "aria-modal": "true", "aria-label": "Partidas salvas" }, [el("header", {}, [el("h2", { txt: "Partidas salvas" }), el("button", { type: "button", class: "x", "aria-label": "Fechar", html: ic("fecha"), clique: function () { if (naCapa) inicio(null); else fechar(); } })]),
+      el("p", { txt: cheio ? "As três vagas estão ocupadas. Para começar outra, apague uma." : "Cada partida tem o próprio boneco, grupo, linha e álbum. Cabem três." }), lista]));
+  }
+  function volumes(c) {
+    function volume(rot, k) { var i = el("input", { type: "range", min: 0, max: 100, value: Math.round(Som.cfg[k] * 100), "aria-label": rot }); i.addEventListener("input", function () { var v = {}; v[k] = i.value / 100; if (+i.value) v.mudo = false; som(v); }); if (k !== "musica") i.addEventListener("change", function () { if (k === "voz") Som.falar("salomao", "Assim está bom para você?"); else Som.efeito("melhoria"); }); return el("label", { class: "volume" }, [el("span", { txt: rot }), i]); }
+    c.appendChild(volume("Música", "musica")); c.appendChild(volume("Vozes", "voz")); c.appendChild(volume("Efeitos", "efeito"));
+    c.appendChild(btn(Som.cfg.mudo ? "Ligar todo o som" : "Desligar todo o som", function () { som({ mudo: !Som.cfg.mudo }); refazPainel(); }, "cl", Som.cfg.mudo ? "som" : "mudo"));
+  }
+  function testeCarta() {
+    abrirPainel("Ganhar uma carta", function (c) {
+      var A = C.album; c.appendChild(el("p", { class: "nota", txt: "Escolha a raridade para ver a animação. A carta é sorteada entre as que faltam e fica no álbum." }));
+      Object.keys(A.raridades).forEach(function (r) { var l = A.cartas.filter(function (x) { return x.r === r && !s.album[x.id]; }), b = btn(A.raridades[r] + (l.length ? "" : ": todas ganhas"), function () { var x = l[Math.floor(Math.random() * l.length)]; M.darCarta(s, x.id, tempo()); s.vistas.testou = 1; mudou(); MAIS.ganhar(x.id, testeCarta); }, "cl", "album"); b.disabled = !l.length; c.appendChild(b); });
+    });
+  }
   function ajustes() {
     abrirPainel("Ajustes", function (c) {
-      function volume(rot, k) { var i = el("input", { type: "range", min: 0, max: 100, value: Math.round(Som.cfg[k] * 100), "aria-label": rot }); i.addEventListener("input", function () { var v = {}; v[k] = i.value / 100; if (+i.value) v.mudo = false; som(v); }); if (k === "voz") i.addEventListener("change", function () { Som.falar("salomao", "Assim está bom para você?"); }); return el("label", { class: "volume" }, [el("span", { txt: rot }), i]); }
-      c.appendChild(el("h3", { class: "sec", txt: "Som" })); c.appendChild(volume("Música", "musica")); c.appendChild(volume("Vozes e efeitos", "voz"));
-      c.appendChild(btn(Som.cfg.mudo ? "Ligar todo o som" : "Desligar todo o som", function () { som({ mudo: !Som.cfg.mudo }); refazPainel(); }, "cl", Som.cfg.mudo ? "som" : "mudo"));
+      c.appendChild(btn("Partidas salvas", partidas, "", "album"));
+      c.appendChild(el("h3", { class: "sec", txt: "Som" })); volumes(c);
       c.appendChild(el("h3", { class: "sec", txt: "Tamanho da letra" }));
       c.appendChild(el("div", { class: "grade c3" }, [[1, "A"], [1.15, "A+"], [1.3, "A++"]].map(function (v) { return el("button", { type: "button", "aria-pressed": String((s.letra || 1) === v[0]), css: "background:#fff;font-weight:700", txt: v[1], clique: function () { s.letra = v[0]; ajustar(); mudou(); refazPainel(); } }); })));
       c.appendChild(btn(s.calmo ? "Ligar as animações" : "Reduzir as animações", function () { s.calmo = !s.calmo; ajustar(); mudou(); refazPainel(); }, "cl"));
@@ -837,12 +875,7 @@
       c.appendChild(btn("Ganhar R$ 1.000", function () { s.fundos += 1000; s.vistas.testou = 1; mudou(); pintar(); }, "cl", "moeda"));
       c.appendChild(btn("Ganhar 10 militantes", function () { s.militantes = Math.max(s.militantes, Math.min(M.lugares(s), s.militantes + 10)); s.vistas.testou = 1; mudou(); pintar(); }, "cl", "gente"));
       c.appendChild(btn("Subir um nível de Consciência", function () { var l = N.consciencia.niveis[M.nivel(s)]; if (l == null) return; s.consciencia = l; s.vistas.testou = 1; mudou(); pintar(); subiu(); }, "cl", "livro"));
-      c.appendChild(btn("Recomeçar do zero", function () {
-        abrirPainel("Recomeçar?", function (d) {
-          d.appendChild(el("p", { class: "grande", txt: "Isso apaga esta partida inteira. Não dá para desfazer." }));
-          d.appendChild(btn("Apagar e recomeçar", recomecar)); d.appendChild(btn("Cancelar", ajustes, "cl"));
-        });
-      }, "cl"));
+      c.appendChild(btn("Ganhar uma carta", testeCarta, "cl", "album"));
     });
   }
 
@@ -856,19 +889,28 @@
       destaque({ ic: r.inspirados ? "raio" : "sol", titulo: r.inspirados ? "Amanheceu, e o grupo estava inspirado: tudo em dobro!" : "Amanheceu!", linhas: l, som: "manha" });
       if (antes < M.lugares(s) && lotado()) avisaLotou();
     }
-    if (r.rifa) { destaque({ ic: "rifa", titulo: "A rifa acabou!", linhas: [[r.rifa.nome, "+" + reais(r.rifa.valor)]], som: "moeda", tipo: "festa" }); if (painel && painel.titulo === "Cozinha") refazPainel(); }
-    if (r.dias || r.rifa) mudou();
+    if (r.rifas.length) { destaque({ ic: "rifa", titulo: r.rifas.length > 1 ? r.rifas.length + " rifas acabaram!" : "A rifa acabou!", linhas: juntas(r.rifas), som: "moeda", tipo: "festa" }); if (painel && (painel.titulo === "Cozinha" || painel.titulo === "Quadro de organização")) refazPainel(); }
+    if (r.dias || r.rifas.length) mudou();
     var n = noite(); if (ant.noite != null && ant.noite !== n) { Som.trilha(n ? "noite" : "dia"); if (n) Som.efeito("noite"); } ant.noite = n;
     return r;
   }
+  function juntas(l) { var o = {}; l.forEach(function (x) { var k = o[x.nome] || (o[x.nome] = { n: 0, v: 0 }); k.n++; k.v += x.valor; }); return Object.keys(o).map(function (k) { return [k + (o[k].n > 1 ? " (" + o[k].n + ")" : ""), "+" + reais(o[k].v)]; }); }
   function resumo(r, antes) {
     var g = Math.floor(s.militantes - antes.m), linhas = [["Tempo contado", duracao(r.contado) + " de " + M.horasFora(s) + " h"], ["Cotização", "+" + reais(r.fundos)]];
-    if (r.rifa) linhas.push(["Rifa", "+" + reais(r.rifa.valor)]);
+    if (r.rifas.length) linhas.push([r.rifas.length > 1 ? "Rifas" : "Rifa", "+" + reais(r.rifas.reduce(function (n, x) { return n + x.valor; }, 0))]);
     linhas.push(["Militantes", "+" + g]); if (r.barrados) linhas.push(["Não couberam", gente(r.barrados)]);
     var cx = fala("salomao", "Salomão", C.falas.volta[0], [["Voltar ao trabalho", function () { fechar(); novidades(); }]]), tx = cx.querySelector(".texto");
     tx.insertBefore(el("ul", { class: "linhas", css: "width:100%;margin:12px 0 0;flex:none" }, linhas.map(function (l) { return el("li", {}, [el("span", { txt: l[0] }), el("b", { txt: l[1] })]); })), tx.lastChild);
   }
-  function batida() { if (parado || !s) return; passar(); pintar(); turno(); if (performance.now() - ultimoSalvo > 60000) { sujo = true; salvar(); } }
+  function batida() { if (parado || !s) return; passar(); pintar(); turno(); convidar(); if (performance.now() - ultimoSalvo > 60000) { sujo = true; salvar(); } }
+  /* Convite raro para conhecer a sede: só depois de um momento marcante e no máximo uma vez a cada três dias de verdade. */
+  function agoraReal() { return tempo() - (s.salto || 0); }
+  function convidar() {
+    if (!momento || painel || cartazAberto || filaCartaz.length) return;
+    momento = false; if (lugarAtual === "sede" || agoraReal() - (conta.convite || 0) < N.convite_dias * 86400000) return;
+    conta.convite = agoraReal(); mudou();
+    fala("salomao", "Salomão", C.falas.convite[0], [["Ir até a sede", function () { irPara("mapa"); tocar("sede"); }], ["Agora não", fechar, "cl"]]);
+  }
   function volta(r) { base = r.agora; p0 = performance.now(); salvoEm = r.salvo_em; }
 
   /* ---- Começo ---- */
@@ -879,18 +921,30 @@
     return n;
   }
   function tela(no) { painel = { fala: true }; guardaCartaz(); avisos.textContent = ""; limpar(); camada.appendChild(no); }
-  function inicio(r, velha) {
-    pintar();
-    var tem = !!(s.vistas.f_porto || s.boneco);
-    MAIS.capa(tem, function () { preparo(function () {
-      if (velha) return fala("salomao", "Salomão", "O jogo mudou bastante desde a sua última visita. Quer começar do zero, para ver tudo?", [["Começar do zero", recomecar], ["Continuar de onde parei", fechar, "cl"]], { nota: "Começar do zero apaga a partida antiga." });
-      if (!s.vistas.f_abertura) return salomao("abertura", function () { passeioTopo(function () { manhaCheia(); primeiraCarta(fechar); }); }, "Me mostra");
-      primeiraCarta(function () { fechar(); if (r) resumo(r.r, r.antes); });
-    }); }, recomecar);
+  function chegar() {                       /* conta o tempo em que a partida ficou parada */
+    s.ultimo = Math.min(s.ultimo, tempo());
+    var antes = { m: s.militantes }, ultimo = s.ultimo, r = M.avancar(s, tempo());
+    return tempo() - ultimo > 3 * MIN && s.vistas.f_porto ? { r: r, antes: antes } : null;
+  }
+  function inicio(r) {
+    naCapa = true; pintar();
+    MAIS.capa(comecada(s), function () { comecar(r); }, partidas);
+  }
+  function comecar(r) {
+    naCapa = false; pintar();
+    preparo(function () {
+      if (!s.vistas.f_abertura) return salomao("abertura", function () { passeioTopo(function () { manhaCheia(); primeiraCarta(cidade); }); }, "Me mostra");
+      primeiraCarta(cidade);
+    });
+    function cidade() {
+      fechar(); if (C.falas.cidade && lugarAtual === "mapa" && !visto("f_cidade")) { conta.convite = agoraReal(); mudou(); return passeioCidade(fim); }
+      fim();
+    }
+    function fim() { fechar(); if (r) resumo(r.r, r.antes); }
   }
   /* antes de jogar: o próprio boneco e, do planeta até Cargueiro Azul, onde a história acontece */
   function preparo(depois) {
-    if (!s.boneco && window.Boneco) return MAIS.criar(function () { preparo(depois); });
+    if (window.Boneco && !(s.boneco && s.boneco.genero)) return MAIS.criar(function () { preparo(depois); });
     if (temMapas && !visto("f_mapa")) { mudou(); return MAIS.mapas(depois); }
     depois();
   }
@@ -900,7 +954,7 @@
   }
   function adiantar() {                     /* baixa as próximas imagens com calma, para a cena não piscar ao abrir */
     var l = [], x = sufixo();
-    ["porto", "casa", "biblioteca"].forEach(function (c) { if (c === "biblioteca" && M.nivel(s) < 2) return; l.push(c + x + "-dia", c + x + "-noite"); (P[c].pessoas || []).forEach(function (o) { ["dia-1", "noite-1", "dia-2", "noite-2"].forEach(function (y) { l.push(c + "-" + o.id + "-" + y); }); }); });
+    ["porto", "casa", "sede", "biblioteca"].forEach(function (c) { if (!P[c]) return; if (c === "biblioteca" && M.nivel(s) < 2) return; l.push(c + x + "-dia", c + x + "-noite"); (P[c].pessoas || []).forEach(function (o) { ["dia-1", "noite-1", "dia-2", "noite-2"].forEach(function (y) { l.push(c + "-" + o.id + "-" + y); }); }); });
     Ator.nomes().forEach(function (id) { if (M.nivel(s) < 2 && (id === "bibliotecaria" || id === "estudante")) return; ["corpo-1", "corpo-2", "corpo-3", "cabeca", "boca-1", "boca-2", "boca-3", "olhos"].forEach(function (y) { l.push("fala-" + id + "-" + y); }); });
     var i = 0; (function lote() { l.slice(i, i += 6).forEach(function (n) { new Image().src = ARTE + n + V; }); if (i < l.length) setTimeout(lote, 500); })();
   }
@@ -909,19 +963,18 @@
     mostrar("espera");
     return Nuvem.abrir().then(function (r) {
       volta(r);
-      return Promise.all([Nuvem.conteudo(), Nuvem.json("numeros.json"), Nuvem.json("arte/cenas.json?v=" + VA), Nuvem.json("arte/cenas-larga.json?v=" + VA), Nuvem.json("arte/falas.json?v=" + VA), Nuvem.json("arte/abertura.json?v=" + VA).catch(function () { return null; })]).then(function (x) {
-        ABERTURA = x[5] || {}; temMapas = !!x[5];
+      return Promise.all([Nuvem.conteudo(), Nuvem.json("numeros.json"), Nuvem.json("arte/cenas.json?v=" + VA), Nuvem.json("arte/cenas-larga.json?v=" + VA), Nuvem.json("arte/falas.json?v=" + VA), Nuvem.json("arte/abertura.json?v=" + VA).catch(function () { return null; }), Nuvem.json("arte/cartas.json?v=" + VA).catch(function () { return {}; })]).then(function (x) {
+        CARTAS = x[6] || {}; ABERTURA = x[5] || {}; temMapas = !!x[5];
         C = x[0]; N = x[1]; PECAS = { alta: x[2], larga: x[3] }; Ator.preparar(x[4], V); M = Motor(N);
         document.title = "Luta de Classes | Pinhão-Vermelho";
-        MAIS = Mais({ el: el, btn: btn, tela: tela, abrirPainel: abrirPainel, mudou: mudou, confirmar: confirmar, dizer: dizer, sufixo: sufixo, v: function () { return V; }, s: function () { return s; }, C: function () { return C; },
-          abertura: function () { return ABERTURA[larga ? "larga" : "alta"] || []; } });
-        var velha = !!(r.estado && r.estado.v === 1);
-        s = r.estado && r.estado.v ? M.migrar(r.estado) : partidaNova();
-        s.ultimo = Math.min(s.ultimo, salvoEm + (s.salto || 0) + 5000, tempo());   /* o tempo fora conta pelo relógio do servidor */
-        var antes = { m: s.militantes }, ultimo = s.ultimo, a = M.avancar(s, tempo());
+        var H = { ic: ic, reais: reais, num: num, cartao: cartao, fechar: fechar, aviso: aviso, cartas: function () { return CARTAS; }, el: el, btn: btn, tela: tela, abrirPainel: abrirPainel, mudou: mudou, confirmar: confirmar, dizer: dizer, sufixo: sufixo, v: function () { return V; }, s: function () { return s; }, C: function () { return C; },
+          abertura: function () { return ABERTURA[larga ? "larga" : "alta"] || []; } };
+        MAIS = Mais(H); H.boneco = MAIS.boneco; H.junta = MAIS.junta; H.refaz = refazPainel; H.silencio = Som.pausar; SEDE = Sede(H);
+        conta = M.conta(r.estado); s = conta.partidas[conta.atual] || partidaNova(); conta.partidas[conta.atual] = s;
+        s.ultimo = Math.min(s.ultimo, salvoEm + (s.salto || 0) + 5000);   /* o tempo fora conta pelo relógio do servidor */
+        var volto = chegar();
         mostrar("jogo"); if (!barra.firstChild) montarBarra(); medir(); ajustar(); mudaCena(); ant.noite = noite(); Som.trilha(ant.noite ? "noite" : "dia");
-        if (!velha) { sujo = true; salvar(); }
-        inicio(tempo() - ultimo > 3 * MIN && s.vistas.f_porto ? { r: a, antes: antes } : null, velha);
+        sujo = true; salvar(); inicio(volto);
         setInterval(batida, 1000); setTimeout(adiantar, 1200);
       });
     }).catch(function (e) {
@@ -938,7 +991,7 @@
     if (!s || parado) return;
     if (document.hidden) { saiu = Date.now(); passar(); sujo = true; salvar(true); }
     /* o relógio da página pode parar com a tela apagada: ao voltar, confere com o servidor */
-    else if (saiu && Date.now() - saiu > 30000) Nuvem.salvar(s).then(function (r) {
+    else if (saiu && Date.now() - saiu > 30000) Nuvem.salvar(conta).then(function (r) {
       var antes = { m: s.militantes }, ultimo = s.ultimo; base = r.agora; p0 = performance.now();
       var a = M.avancar(s, tempo()); mudou(); pintar();
       if (tempo() - ultimo > 3 * MIN && !painel) resumo(a, antes); else if (a.dias) destaque({ ic: "sol", titulo: "Enquanto isso, amanheceu", linhas: [["Cotização", "+" + reais(a.fundos)]] });

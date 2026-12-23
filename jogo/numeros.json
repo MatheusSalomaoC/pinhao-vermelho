@@ -44,21 +44,24 @@
    "custo": 20,
    "minutos": 5,
    "arrecada": 60,
-   "militantes": 4
+   "ocupa": 3,
+   "alegria": 2
   },
   {
    "nome": "Camisa do time",
    "custo": 60,
    "minutos": 15,
    "arrecada": 180,
-   "militantes": 12
+   "ocupa": 8,
+   "alegria": 3
   },
   {
    "nome": "Churrasco",
    "custo": 300,
    "minutos": 60,
    "arrecada": 800,
-   "militantes": 30
+   "ocupa": 18,
+   "alegria": 5
   }
  ],
  "melhorias": {
@@ -240,7 +243,6 @@
   "minimo": 30,
   "queda_por_dia": 5,
   "conversa": 4,
-  "rifa": 5,
   "acerto": 1
  },
  "inspiracao": {
@@ -262,14 +264,14 @@
   "prefeitura": "dia"
  },
  "tarefas": {
-  "_leia": "militantes ocupados por tarefa; voltam quando ela termina",
-  "rifa": 2,
-  "panfletagem": 2
+  "_leia": "militantes ocupados pela panfletagem; os das rifas ficam em cada rifa (ocupa)",
+  "panfletagem": 5
  },
  "satisfacao": {
   "_leia": "abaixo de \"incomodado\" o grupo reclama; abaixo de \"insatisfeito\" não cumpre tarefa",
   "incomodado": 50,
   "insatisfeito": 35
  },
- "troca_identidade": 2500
+ "troca_identidade": 10000,
+ "convite_dias": 3
 }

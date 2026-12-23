@@ -29,6 +29,12 @@ var Desenhos = (function () {
     lapis: '<path d="M16.500 2.500l5 5L8 21l-6 1 1-6z"/><path d="M14 5l5 5" stroke="var(--furo,#1b0a25)" stroke-width="1.600"/>',
     porto: '<path d="M6 5h3v14h3v3H3v-3h3z"/><path d="M2 3h20v3H2zM18 6h1.600v5H18z"/><path d="M15 11h7.500v5H15z"/>',
     album: '<rect x="4" y="2.500" width="16" height="19" rx="2.500"/><path d="M12 6.500l1.500 3.200 3.500.4-2.600 2.400.7 3.500-3.100-1.800-3.100 1.800.7-3.500-2.600-2.4 3.500-.4z" fill="var(--furo,#1b0a25)"/>',
+    quadro: '<rect x="1.500" y="3" width="21" height="17" rx="2"/><path d="M8.500 5.500v12M15.500 5.500v12" stroke="var(--furo,#fff3bd)" stroke-width="1.300"/><circle cx="5" cy="8" r="1.700" fill="#f5c400"/><circle cx="12" cy="8" r="1.700" fill="#f5c400"/><circle cx="12" cy="13" r="1.700" fill="#f5c400"/><circle cx="19" cy="8" r="1.700" fill="#f5c400"/>',
+    roupa: '<path d="M8 2.500L1.500 6.500l2.700 5 2.300-1.200V21.500h11V10.300l2.300 1.200 2.700-5L16 2.500c-1 2.400-7 2.400-8 0z"/>',
+    video: '<rect x="1.500" y="4" width="21" height="16" rx="4"/><path d="M10 8.500v7l6-3.500z" fill="var(--furo,#fff3bd)"/>',
+    jornal: '<path d="M2 4h16v16H5a3 3 0 0 1-3-3z"/><path d="M19 8h3.500v9a3 3 0 0 1-3.500 3z"/><path d="M5 7.500h10v3.500H5zM5 13.500h10M5 16.500h7" fill="var(--furo,#fff3bd)" stroke="var(--furo,#fff3bd)" stroke-width="1.300"/>',
+    ideia: '<path d="M2 4h20v13H11l-5 4.500V17H2z"/><path d="M6 8.500h12M6 12.500h8" stroke="var(--furo,#fff3bd)" stroke-width="1.800" stroke-linecap="round"/>',
+    lixo: '<path d="M4 7h16l-1.300 15H5.300z"/><path d="M2.500 3.500h6l1-2h5l1 2h6V6h-19z"/><path d="M9.500 10.500v8M14.500 10.500v8" stroke="var(--furo,#fff3bd)" stroke-width="1.600"/>',
     pauta: '<path d="M5 3h14v19H5z"/><path d="M9 1.500h6V5H9z" fill="#f5c400"/><path d="M8 10h8M8 14h8M8 18h5" stroke="#fff3bd" stroke-width="1.800" stroke-linecap="round"/>'
   };
   function icone(n, classe) { return '<svg class="ic ' + (classe || "") + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + T[n] + "</svg>"; }

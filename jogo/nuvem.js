@@ -35,7 +35,7 @@ var Nuvem = (function () {
     }).then(function (r) {
       if (r.status === 401 || r.status === 403) throw erro("negado");
       if (!r.ok) throw erro("rede", "HTTP " + r.status);
-      return r.json();
+      return r.status === 201 || r.status === 204 ? null : r.json();
     });
   }
 
@@ -72,5 +72,8 @@ var Nuvem = (function () {
     p.then(fim, fim);
     return p.then(function (r) { if (pendente) { var e = pendente; pendente = null; return salvar(e); } return r; });
   }
-  return { abrir: abrir, conteudo: conteudo, salvar: salvar, json: json };
+  /* Sugestões: qualquer conta envia (até 10 por dia); só o administrador lê. Quem garante isso é o banco. */
+  function sugerir(sobre, mensagem) { return pedir("jogo_sugestoes", { sobre: sobre, mensagem: mensagem }); }
+  function sugestoes() { return pedir("jogo_sugestoes?select=sobre,mensagem,criado_em&order=criado_em.desc&limit=100"); }
+  return { sugerir: sugerir, sugestoes: sugestoes, abrir: abrir, conteudo: conteudo, salvar: salvar, json: json };
 })();
