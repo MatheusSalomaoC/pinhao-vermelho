@@ -9,30 +9,55 @@ var Som = (function () {
   /* altura da voz (Hz), tamanho da boca (1 = voz grave comum), ritmo e aspereza */
   var GENTE = {
     salomao: [176, 1.1, 1, 0.05], marx: [142, 1.04, 0.9, 0.12], engels: [164, 1.08, 1.05, 0.07], estivadora: [252, 1.2, 1.1, 0.05], operador: [150, 1.05, 0.95, 0.1],
-    conferente: [166, 1.07, 0.86, 0.14], analista: [272, 1.23, 1.05, 0.03], bibliotecaria: [236, 1.19, 0.92, 0.04], estudante: [292, 1.27, 1.16, 0.03], bakunin: [146, 1.04, 0.95, 0.12]
+    conferente: [166, 1.07, 0.86, 0.14], analista: [272, 1.23, 1.05, 0.03], bibliotecaria: [236, 1.19, 0.92, 0.04], estudante: [292, 1.27, 1.16, 0.03], cozinheira: [214, 1.15, 0.9, 0.09], motorista: [134, 1.02, 0.98, 0.13], vigia: [204, 1.16, 1.12, 0.04], voce: [222, 1.16, 1.1, 0.04], bakunin: [146, 1.04, 0.95, 0.12]
   };
   var VOGAL = { a: [760, 1250, 2500, 2], e: [500, 1850, 2550, 1], i: [300, 2250, 2950, 1], o: [520, 880, 2450, 3], u: [330, 780, 2300, 3] }, VS = "aaaeeioou";
 
   function vol(g, v) { if (g) g.gain.setTargetAtTime(v, ctx.currentTime, 0.08); }
   function aplicar() { if (!ctx) return; vol(gMus, cfg.mudo || pausada ? 0 : cfg.musica * 0.75); vol(gVoz, cfg.mudo ? 0 : cfg.voz * 0.8); vol(gEfe, cfg.mudo ? 0 : cfg.efeito * 0.6); }
-  function ligar() {
-    if (ctx) { if (ctx.state !== "running") ctx.resume(); return; }
-    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    try { ctx = new AC(); } catch (e) { return; }
-    var fim = ctx.createDynamicsCompressor(); fim.connect(ctx.destination);
-    gMus = ctx.createGain(); gVoz = ctx.createGain(); gEfe = ctx.createGain();
+  /* modo "tocador": em alguns aparelhos o som direto não sai; aí ele passa por um tocador comum de áudio. Fica guardado neste aparelho. */
+  var modo = "direto", ponte = null, seguro = false; try { modo = localStorage.getItem("pv-som") || "direto"; } catch (e) {}
+  function cria() {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    try { ctx = new AC(modo === "tocador" ? { latencyHint: "playback" } : undefined); } catch (e) { ctx = null; return false; }
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   /* iPhone: toca mesmo com a chave no silencioso */
+    var fim = ctx.createDynamicsCompressor(); ponte = null;
+    if (modo === "tocador" && ctx.createMediaStreamDestination) { var d = ctx.createMediaStreamDestination(); fim.connect(d); ponte = new Audio(); ponte.srcObject = d.stream; ponte.setAttribute("playsinline", ""); }
+    else fim.connect(ctx.destination);
+    gMus = ctx.createGain(); gVoz = ctx.createGain(); gEfe = ctx.createGain(); falar.onda = falar.ruido = null;
     [gMus, gVoz, gEfe].forEach(function (g) { g.gain.value = 0; g.connect(fim); });
-    if (ctx.state !== "running") ctx.resume();
-    aplicar(); trilha(pedida);
+    ctx.onstatechange = function () { if (ctx && ctx.state === "running") aplicar(); };
+    atual = ""; trilhas = {}; seguro = false; return true;
   }
+  /* O navegador só libera o áudio dentro de um toque completo. Encostar o dedo ainda não vale: vale quando ele sai da tela.
+     Por isso o som nasce no fim do toque, e cada toque seguinte tenta de novo até o áudio estar mesmo andando. */
+  function ligar(e) {
+    if (ctx && ctx.state === "closed") ctx = null;
+    if (!ctx) { if (e && e.type === "pointerdown" && e.pointerType !== "mouse") return; if (!cria()) return; aplicar(); trilha(pedida); }
+    if (ctx.state !== "running") { var r = ctx.resume(); if (r && r.then) r.then(aplicar, function () {}); }
+    if (ponte && ponte.paused) { var q = ponte.play(); if (q && q.catch) q.catch(function () {}); }
+    if (!seguro) { var m = ctx.createBufferSource(); m.buffer = ctx.createBuffer(1, 1, 22050); m.connect(ctx.destination); m.start(0); if (ctx.state === "running") seguro = true; }   /* um silêncio curtinho destrava alguns aparelhos */
+  }
+  function refaz(m) { calar(); var velho = ctx; ctx = null; modo = m; if (ponte) { ponte.pause(); ponte.srcObject = null; } if (velho) try { velho.close(); } catch (e) {} ligar(); }
+  var marca = [0, 0];
+  /* Teste de som, chamado dentro de um toque: 1 = como está; 2 = pelo outro jeito; 3 = tocador comum, sem o motor de som do jogo */
+  function testar(n) {
+    if (n === 2) refaz(modo === "tocador" ? "direto" : "tocador"); else if (n === 1) ligar();
+    if (n === 3) { var a = new Audio("som/musica-dia.mp3" + VERSAO); a.volume = 1; var q = a.play(); if (q && q.catch) q.catch(function () {}); setTimeout(function () { a.pause(); }, 6000); return; }
+    if (!ctx) return; marca = [ctx.currentTime, performance.now()];
+    var toca = function () { var v = cfg.efeito; if (v < 0.5) vol(gEfe, 0.5); notas([[523, 0.05, 0.35, 0.5, "triangle"], [659, 0.4, 0.35, 0.5, "triangle"], [784, 0.75, 0.6, 0.5, "triangle"]]); setTimeout(aplicar, 1600); };
+    if (ctx.state === "running") toca(); else { var r = ctx.resume(); if (r && r.then) r.then(toca, function () {}); }
+  }
+  function relato() { return { estado: ctx ? ctx.state : "sem áudio", anda: !!ctx && ctx.currentTime > marca[0] + 0.05, taxa: ctx ? ctx.sampleRate : 0, modo: modo, musica: cfg.musica, voz: cfg.voz, efeito: cfg.efeito, mudo: cfg.mudo }; }
+  function guardaModo() { try { localStorage.setItem("pv-som", modo); } catch (e) {} }
   /* Troca de trilha com passagem suave. Só baixa a da noite quando a noite chega. */
   function trilha(qual) {
     pedida = qual; if (!ctx || atual === qual) return;
     if (!trilhas[qual]) {
-      trilhas[qual] = { pronta: false };
+      trilhas[qual] = { pronta: false }; var meu = ctx;
       fetch("som/musica-" + qual + ".mp3" + VERSAO).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
         .then(function (b) { return new Promise(function (sim, nao) { ctx.decodeAudioData(b, sim, nao); }); })
-        .then(function (buf) { trilhas[qual] = { pronta: true, buf: buf }; if (pedida === qual) trilha(qual); })
+        .then(function (buf) { if (meu !== ctx) return; trilhas[qual] = { pronta: true, buf: buf }; if (pedida === qual) trilha(qual); })
         .catch(function () { delete trilhas[qual]; setTimeout(function () { if (pedida === qual) trilha(qual); }, 15000); });   /* sem internet: a música atual continua */
       return;
     }
@@ -115,7 +140,7 @@ var Som = (function () {
     gMus.gain.setTargetAtTime(cfg.musica * 0.12, ctx.currentTime, 0.1); gMus.gain.setTargetAtTime(cfg.musica * 0.75, ctx.currentTime + 1 + n * 1.1, 0.8);
   }
   function tambor(em, forca) { var t = ctx.currentTime + 0.02 + em, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.2); g.gain.setValueAtTime(forca, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.34); o.connect(g); g.connect(gEfe); o.start(t); o.stop(t + 0.36); }
-  ["pointerdown", "keydown", "touchend"].forEach(function (e) { document.addEventListener(e, ligar, { passive: true }); });
-  document.addEventListener("visibilitychange", function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
-  return { ajustar: function (c) { Object.keys(c).forEach(function (k) { cfg[k] = c[k]; }); aplicar(); }, cfg: cfg, trilha: trilha, falar: falar, calar: calar, efeito: efeito, premio: premio, pausar: function (sim) { if (pausada !== sim) { pausada = sim; aplicar(); } }, estado: function () { return { ctx: ctx && ctx.state, atual: atual, ctxObj: ctx, saida: gVoz, musica: gMus }; } };
+  ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(function (e) { document.addEventListener(e, ligar, { passive: true, capture: true }); });
+  document.addEventListener("visibilitychange", function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else { ctx.resume(); if (ponte) ponte.play().catch(function () {}); } });
+  return { testar: testar, relato: relato, guardaModo: guardaModo, ajustar: function (c) { Object.keys(c).forEach(function (k) { cfg[k] = c[k]; }); aplicar(); }, cfg: cfg, trilha: trilha, falar: falar, calar: calar, efeito: efeito, premio: premio, pausar: function (sim) { if (pausada !== sim) { pausada = sim; aplicar(); } }, estado: function () { return { ctx: ctx && ctx.state, atual: atual, ctxObj: ctx, saida: gVoz, musica: gMus }; } };
 })();

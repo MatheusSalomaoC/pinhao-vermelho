@@ -86,20 +86,22 @@ var Mais = function (H) {
   function boneco(conf, opcoes) { return window.Boneco ? Boneco.svg(conf || Boneco.PADRAO, opcoes) : ""; }
   function copia(x) { return JSON.parse(JSON.stringify(x)); }
   function junta(conf, muda) { var c = copia(conf); Object.keys(muda).forEach(function (k) { if (k === "acessorios" || k === "acessoriosCor") { c[k] = c[k] || {}; Object.keys(muda[k]).forEach(function (l) { c[k][l] = muda[k][l]; }); } else c[k] = muda[k]; }); return c; }
+  var ABA = { pele: "Pele", olhos: "Olhos", barba: "Barba", calca: "Calça" };   /* nomes curtos: todas as abas cabem em duas linhas no celular */
   var MEDIDAS = [["peso", "Peso"], ["musculos", "Músculos"], ["altura", "Altura"]];
   /* sem "voltar" é a criação, no começo da partida; com ele é o guarda-roupa, que só troca o que não é definitivo */
   function criar(depois, voltar) {
     if (!window.Boneco) return depois();
-    var s = H.s(), novo = !voltar, conf = copia((s.boneco && (Boneco.migrar ? Boneco.migrar(s.boneco) : s.boneco)) || Boneco.PADRAO), cat = 0, peca = "";
+    var s = H.s(), novo = !voltar, conf = copia((s.boneco && (Boneco.migrar ? Boneco.migrar(s.boneco) : s.boneco)) || Boneco.PADRAO), cat = 0, peca = "", viu = { 0: 1 };
     var CATS = (novo ? [{ id: "corpo", nome: "Corpo" }] : []).concat(Boneco.CATEGORIAS.filter(function (c) { return novo || !c.fixo; }));
     var tela = el("section", { class: "criador", role: "dialog", "aria-modal": "true", "aria-label": novo ? "Crie o seu boneco" : "Guarda-roupa" });
     var vitrine = el("div", { class: "vitrine-b" }), abas = el("div", { class: "abas-b", role: "tablist" }), opc = el("div", { class: "opcoes-b" });
     function mostra() { vitrine.innerHTML = boneco(conf, CATS[cat].foco === "rosto" ? { busto: true } : {}); }   /* nas abas do rosto, chega mais perto */
     function cores(lista, atual, nome, f) { return el("div", { class: "paleta" }, lista.map(function (k, i) { return el("button", { type: "button", "aria-pressed": String(atual === k), "aria-label": nome + ": cor " + (i + 1), css: "background:" + k, clique: function () { f(k); desenha(); } }); })); }
     function so_olhos(um) { return boneco(um, { foco: "rosto" }).replace(/viewBox="(\S+) (\S+) (\S+) (\S+)"/, function (_, x, y, w, h) { return 'viewBox="' + [+x + w * 0.2, +y + h * 0.3, w * 0.6, h * 0.36].join(" ") + '" preserveAspectRatio="xMidYMid slice"'; }); }   /* chega bem perto dos olhos */
-    function opcao(C, it, um, usa, f) { return el("button", { type: "button", "aria-pressed": String(usa), "aria-label": it.nome, clique: function () { f(); desenha(); } }, el("span", { class: "mini-b", html: it.olhos ? so_olhos(um) : boneco(um, { foco: it.foco || C.foco || "corpo" }) })); }
+    /* leve: marca a escolhida e atualiza só a vitrine, sem redesenhar dezenas de miniaturas; "tudo" quando a escolha muda as outras */
+    function opcao(C, it, um, usa, f, tudo) { return el("button", { type: "button", "aria-pressed": String(usa), "aria-label": it.nome, clique: function () { f(); if (tudo) return desenha(); mostra(); var eu = this; opc.querySelectorAll(".itens-b button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === eu)); }); } }, el("span", { class: "mini-b", html: it.olhos ? so_olhos(um) : boneco(um, { foco: it.foco || C.foco || "corpo" }) })); }
     function grade(l) { var n = l.length; return el("div", { class: "itens-b " + (n <= 4 ? "g2" : n <= 9 ? "g3" : "g4") }, l); }
-    function genero() { return grade(["feminino", "masculino"].map(function (g) { return opcao({ foco: "corpo" }, { nome: g }, junta(conf, { genero: g }), conf.genero === g, function () { conf.genero = g; }); })); }
+    function genero() { return grade(["feminino", "masculino"].map(function (g) { return opcao({ foco: "corpo" }, { nome: g }, junta(conf, { genero: g }), conf.genero === g, function () { conf.genero = g; }, true); })); }
     function corpo() {
       opc.appendChild(genero());
       opc.appendChild(el("div", { class: "medidas" }, MEDIDAS.map(function (m) {
@@ -115,14 +117,18 @@ var Mais = function (H) {
         opc.appendChild(el("h3", { class: "sec", txt: L.nome }));
         opc.appendChild(grade(l.map(function (x) {
           var so = {}; so[L.id] = x.id;
-          return opcao(C, x, junta(conf, { acessorios: so }), usa[L.id] === x.id, function () { if (usa[L.id] === x.id) { delete usa[L.id]; peca = ""; } else { usa[L.id] = x.id; peca = x.id; } });
+          return opcao(C, x, junta(conf, { acessorios: so }), usa[L.id] === x.id, function () { if (usa[L.id] === x.id) { delete usa[L.id]; peca = ""; } else { usa[L.id] = x.id; peca = x.id; } }, true);
         })));
       });
     }
     function desenha() {
       mostra(); var C = CATS[cat], rolado = opc.scrollTop;
       abas.textContent = "";
-      CATS.forEach(function (x, i) { abas.appendChild(el("button", { type: "button", role: "tab", "aria-selected": String(i === cat), txt: x.nome, clique: function () { cat = i; peca = ""; opc.scrollTop = 0; desenha(); } })); });
+      var meio = Math.ceil(CATS.length / 2);
+      [CATS.slice(0, meio), CATS.slice(meio)].forEach(function (l, k) {
+        abas.appendChild(el("div", {}, l.map(function (x, j) { var i = k * meio + j; return el("button", { type: "button", role: "tab", "aria-selected": String(i === cat), class: viu[i] ? "viu" : "", txt: ABA[x.id] || x.nome.split(" ")[0], clique: function () { abre(i); } }); })));
+      });
+      pe();
       opc.textContent = "";
       if (C.id === "corpo") corpo();
       else if (C.id === "acessorios") acessorios(C);
@@ -134,18 +140,28 @@ var Mais = function (H) {
         if (C.itens.length) opc.appendChild(grade(C.itens.map(function (it) { var m = {}; m[C.id] = it.id; return opcao(C, it, junta(conf, m), atual === it.id, function () { conf[C.id] = it.id; }); })));
       }
       opc.scrollTop = rolado;
-      var a = abas.children[cat]; if (a.offsetLeft < abas.scrollLeft || a.offsetLeft + a.offsetWidth > abas.scrollLeft + abas.clientWidth) abas.scrollLeft = a.offsetLeft - 20;
+    }
+    function abre(i) { cat = i; viu[i] = 1; peca = ""; opc.scrollTop = 0; desenha(); }
+    /* Rodapé: o botão grande passa de aba em aba; "concluir" fica pequeno e só cresce na última */
+    function pe() {
+      var fim = cat === CATS.length - 1, prox = CATS[cat + 1], rodape = tela.querySelector("footer"); if (!rodape) return;
+      rodape.textContent = ""; rodape.classList.toggle("fim", fim);
+      rodape.appendChild(btn("Sortear", function () { conf = Boneco.sortear(novo ? { genero: conf.genero, so: "genero" } : conf); peca = ""; desenha(); }, "cl"));
+      pronto.className = "btn " + (fim ? "am" : "cl"); pronto.querySelector("span:last-child").textContent = fim && novo ? "Concluir: este sou eu!" : novo ? "Concluir" : "Salvar";
+      rodape.appendChild(pronto);
+      if (!fim) rodape.appendChild(btn("Próximo: " + (ABA[prox.id] || prox.nome.split(" ")[0]), function () { abre(cat + 1); }, "am"));
     }
     function salva() { s.boneco = conf; H.mudou(); depois(); }
-    var pronto = btn(novo ? "Este sou eu!" : "Salvar", function () {
+    var pronto = btn("Concluir", function () {
       if (!novo) return salva();
-      H.confirmar("É assim que você é?", "O corpo, a pele, o rosto e a cor dos olhos ficam para sempre nesta partida. Roupa, calçado, acessórios, maquiagem, cabelo e barba você troca quando quiser, no guarda-roupa da sua casa.", "Este sou eu!", salva);
-    }, "am", "certo");
+      var falta = CATS.filter(function (_, i) { return !viu[i]; }).map(function (x) { return (ABA[x.id] || x.nome.split(" ")[0]).toLowerCase(); });
+      H.confirmar("É assim que você é?", (falta.length ? "Você ainda não viu: " + falta.join(", ") + ". " : "") + "O corpo, a pele, o rosto e a cor dos olhos ficam para sempre nesta partida. Roupa, calçado, acessórios, maquiagem, cabelo e barba você troca quando quiser, no guarda-roupa da sua casa.", "Este sou eu!", salva);
+    }, "cl", "certo");
     function monta() {
       tela.textContent = ""; tela.classList.remove("escolha");
       tela.appendChild(el("header", {}, [el("h2", { txt: novo ? "Crie o seu boneco" : "Guarda-roupa" }), voltar ? el("button", { type: "button", class: "x", "aria-label": "Fechar sem salvar", html: ic("fecha"), clique: voltar }) : null]));
       tela.appendChild(vitrine);
-      tela.appendChild(el("div", { class: "painel-b" }, [abas, opc, el("footer", {}, [btn("Sortear", function () { conf = Boneco.sortear(novo ? { genero: conf.genero, so: "genero" } : conf); peca = ""; desenha(); }, "cl"), pronto])]));
+      tela.appendChild(el("div", { class: "painel-b" }, [abas, opc, el("footer")]));
       desenha();
     }
     H.tela(tela);
@@ -163,7 +179,12 @@ var Mais = function (H) {
     var atras = el("div", { class: "atras-m" }), palco = el("div", { class: "planos" }), dono = el("div", { class: "guia baixo" }), balao = el("div", { class: "balao" });
     var at = Ator.criar("salomao"), tela = el("section", { class: "mapas", role: "dialog", "aria-modal": "true", "aria-label": "Do mundo até Cargueiro Azul" }, [atras, palco, dono]);
     dono.appendChild(at); dono.appendChild(balao);
-    function plano(n) { return img("abertura" + x + "-" + (n + 1), "plano"); }
+    var agua = H.ondas(), LA = x ? [1920, 1080] : [1080, 1920];
+    function plano(n) {
+      var p = el("div", { class: "plano" }, img("abertura" + x + "-" + (n + 1), "")), l = agua && agua[x ? "larga" : "alta"];
+      if (l && l[n]) p.appendChild(Vida.ondas({ cor: [].concat(agua.cor)[0], grossura: agua.grossura, l: l[n] }, LA[0], LA[1]));
+      return p;
+    }
     function passo() {
       var novo = plano(i), velho = palco.lastChild;
       atras.style.backgroundImage = "url(" + ARTE + "abertura" + x + "-" + (i + 1) + H.v() + ")";

@@ -72,7 +72,28 @@ var Bandeira = (function () {
     b = b || { m: "lisa", c: ["cinza"], o: [] };
     return '<svg class="bandeira' + (solta ? " solta" : "") + '" viewBox="0 0 300 200" role="img" aria-label="Bandeira do grupo">' + miolo(b) + "</svg>";
   }
+  /* Bandeira ao vento: o pano é redesenhado em tirinhas que sobem, descem e se apertam em ondas. Presa no mastro, solta na ponta. */
+  function tremular(tela, b, parada) {
+    var X = 660, Y = 440, FOLGA = 74, img = new Image(), c = tela.getContext("2d"), t0 = 0; tela.width = X + 24; tela.height = Y + FOLGA * 2;
+    function quadro(t) {
+      if (!tela.isConnected) return; if (!t0) t0 = t; var s = (t - t0) / 1000, x = 0, passo = 3, luzes = [];
+      c.clearRect(0, 0, tela.width, tela.height);
+      for (var i = 0; i < X; i += passo) {
+        var k = i / X, solto = Math.pow(k, 0.8), f1 = k * 7.4 - s * 3.1, f2 = k * 12.6 - s * 4.7 + 1.3;
+        var sobe = solto * (30 * Math.sin(f1) + 10 * Math.sin(f2) + 9 * Math.sin(s * 0.9 + k * 2)) + k * k * 16;                      /* a ponta pesa um pouco */
+        var dobra = Math.cos(f1) * 0.75 + Math.cos(f2) * 0.35, largo = passo * (1 - 0.1 * solto * (0.5 + 0.5 * Math.sin(f1 + 0.6))), alto = Y * (1 - 0.035 * solto * (1 + Math.sin(f2)));
+        c.drawImage(img, i, 0, passo, Y, x, FOLGA + sobe + (Y - alto) / 2, largo + 0.8, alto);
+if (i % 18 === 0) luzes.push([x, dobra * solto]); x += largo;
+      }
+      /* luz e sombra das dobras, por cima só do pano */
+      var g = c.createLinearGradient(0, 0, x, 0); luzes.forEach(function (l) { g.addColorStop(Math.min(1, l[0] / x), l[1] > 0 ? "rgba(20,4,24," + (l[1] * 0.34).toFixed(3) + ")" : "rgba(255,246,220," + (-l[1] * 0.2).toFixed(3) + ")"); });
+      c.globalCompositeOperation = "source-atop"; c.fillStyle = g; c.fillRect(0, 0, x, tela.height); c.globalCompositeOperation = "source-over";
+      if (!parada) requestAnimationFrame(quadro);
+    }
+    img.onload = function () { requestAnimationFrame(quadro); };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + X + '" height="' + Y + '" viewBox="0 0 300 200">' + miolo(b) + "</svg>");
+  }
   function simbolo(i, c) { return '<svg class="obj" viewBox="-4 -4 108 108" fill="currentColor" aria-hidden="true" style="color:' + cor(c || "vermelho") + ";--f:" + detalhe(c || "vermelho") + '">' + (S[i] || S.estrela)[1] + "</svg>"; }
   function nova() { return { m: "v2", c: ["vermelho", "preto"], o: [{ i: "estrela", c: "amarelo", x: 50, y: 50, t: 3 }] }; }
-  return { desenho: desenho, simbolo: simbolo, partes: partes, nova: nova, MODELOS: MODELOS, OBJETOS: S, CORES: CORES, nomeCor: function (c) { return NOMES[c] || c; } };
+  return { desenho: desenho, tremular: tremular, simbolo: simbolo, partes: partes, nova: nova, MODELOS: MODELOS, OBJETOS: S, CORES: CORES, nomeCor: function (c) { return NOMES[c] || c; } };
 })();

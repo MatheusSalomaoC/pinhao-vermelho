@@ -1,0 +1,153 @@
+/* Animações do boneco na diagonal (Boneco.svg(conf, {pose: 'diagonal'})). Tudo só com transform e opacity.
+   --rit: ritmo do passo (1 = 0,6 s por ciclo). O andar.js ajusta à velocidade, para o pé não deslizar.
+   Uso: <div class="bd parado">...svg...</div>. Classes do pai: parado, anda, olha (junto com parado), fala, e os gestos
+   acena, palmas, punho, danca, pula, abraco (uma vez, 2,6 s, e voltam ao repouso). Para a esquerda: scaleX(-1) num elemento de fora.
+   "calmo" no próprio .bd ou em qualquer pai desliga tudo.
+   Peças: bd-corpo (tudo) > bd-tronco > bd-cabeca, bd-braco-f/t > bd-ante-f/t (antebraço); bd-perna-f/t > bd-canela-f/t; bd-saia.
+   f = da frente (perto), t = de trás (longe). O ponto de giro já é o (0, 0) de cada grupo. */
+.bd svg{display:block;width:100%;height:100%;overflow:visible}
+.bd [class^="bd-"]{transform-box:view-box;transform-origin:0 0}
+/* parado: respira e pisca */
+.bd.parado .bd-tronco,.bd.fala .bd-tronco{animation:bd-respira 3.4s ease-in-out infinite}
+.bd.parado .bd-braco-f{animation:bd-solto 3.4s ease-in-out infinite}
+.bd.parado .bd-braco-t{animation:bd-solto 3.4s ease-in-out infinite reverse}
+.bd.parado .bd-pisca,.bd.anda .bd-pisca,.bd.fala .bd-pisca{animation:bd-pisca 4.3s linear infinite}
+@keyframes bd-respira{0%,100%{transform:none}50%{transform:translateY(-2.2px) scaleY(1.006)}}
+@keyframes bd-solto{0%,100%{transform:none}50%{transform:rotate(1.6deg)}}
+@keyframes bd-pisca{0%,95.4%,100%{opacity:0}96.2%,98.8%{opacity:1}}
+/* andar: ciclo de 0,6 s (dois passos) */
+.bd.anda .bd-perna-f{animation:bd-coxa calc(.6s*var(--rit,1)) linear infinite}
+.bd.anda .bd-perna-t{animation:bd-coxa calc(.6s*var(--rit,1)) linear calc(-.3s*var(--rit,1)) infinite}
+.bd.anda .bd-canela-f{animation:bd-canela calc(.6s*var(--rit,1)) linear infinite}
+.bd.anda .bd-canela-t{animation:bd-canela calc(.6s*var(--rit,1)) linear calc(-.3s*var(--rit,1)) infinite}
+.bd.anda .curto{animation-name:bd-coxa-curta}
+.bd.anda .curto .bd-canela-f,.bd.anda .curto .bd-canela-t{animation-name:bd-canela-curta}
+.bd.anda .bd-braco-f{animation:bd-balanco calc(.6s*var(--rit,1)) ease-in-out calc(-.3s*var(--rit,1)) infinite}
+.bd.anda .bd-braco-t{animation:bd-balanco calc(.6s*var(--rit,1)) ease-in-out infinite}
+.bd.anda .bd-ante-f{animation:bd-cotovelo calc(.6s*var(--rit,1)) ease-in-out calc(-.3s*var(--rit,1)) infinite}
+.bd.anda .bd-ante-t{animation:bd-cotovelo calc(.6s*var(--rit,1)) ease-in-out infinite}
+.bd.anda .bd-tronco{animation:bd-sobe calc(.3s*var(--rit,1)) ease-in-out infinite}
+.bd.anda .bd-cabeca{animation:bd-cabeceia calc(.6s*var(--rit,1)) ease-in-out infinite}
+.bd.anda .bd-saia{animation:bd-saia calc(.6s*var(--rit,1)) ease-in-out infinite}
+@keyframes bd-coxa{0%,100%{transform:translateY(2px) rotate(-23deg)}25%{transform:rotate(-3deg)}50%{transform:translateY(-2px) rotate(18deg)}76%{transform:translateY(-3px) rotate(-14deg)}}
+@keyframes bd-canela{0%,100%{transform:rotate(3deg)}25%{transform:rotate(5deg)}50%{transform:rotate(16deg)}70%{transform:rotate(50deg)}88%{transform:rotate(18deg)}}
+@keyframes bd-coxa-curta{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(9deg)}76%{transform:translateY(-3px) rotate(-5deg)}}
+@keyframes bd-canela-curta{0%,25%,100%{transform:rotate(2deg)}50%{transform:rotate(6deg)}72%{transform:rotate(20deg)}}
+@keyframes bd-balanco{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(26deg)}}
+@keyframes bd-cotovelo{0%,100%{transform:rotate(-34deg)}50%{transform:rotate(-10deg)}}
+@keyframes bd-sobe{0%,100%{transform:translateY(5px) rotate(1.5deg)}50%{transform:translateY(-2px) rotate(1.5deg)}}
+@keyframes bd-cabeceia{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(1deg)}}
+@keyframes bd-saia{0%,100%{transform:rotate(1.8deg) scaleX(1.03)}50%{transform:rotate(-1.8deg) scaleX(1.03)}}
+/* olhar para o outro lado e voltar */
+.bd.olha .bd-cabeca{animation:bd-olha 1.6s linear both}
+@keyframes bd-olha{0%,100%{transform:none}7%{transform:scaleX(.72)}7.1%{transform:scaleX(-.72)}15%,82%{transform:scaleX(-1)}48%{transform:scaleX(-1) rotate(2deg)}90%{transform:scaleX(-.72)}90.1%{transform:scaleX(.72)}}
+/* falar */
+.bd.fala .bd-boca{animation:bd-boca .72s steps(1) infinite}
+.bd.fala .bd-cabeca{animation:bd-conversa 1.5s ease-in-out infinite}
+.bd.fala .bd-ante-f{animation:bd-explica 1.9s ease-in-out infinite}
+@keyframes bd-boca{0%,38%,72%{opacity:1}22%,56%,88%{opacity:0}}
+@keyframes bd-conversa{0%,100%{transform:none}30%{transform:rotate(2.2deg)}65%{transform:rotate(-1.4deg) translateY(-1px)}}
+@keyframes bd-explica{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(-46deg)}}
+/* gestos: 2,6 s, uma vez */
+.bd.acena .bd-braco-t{animation:bd-ac1 2.6s ease-in-out both}
+.bd.acena .bd-ante-t{animation:bd-ac2 2.6s ease-in-out both}
+.bd.acena .bd-cabeca{animation:bd-ac3 2.6s ease-in-out both}
+@keyframes bd-ac1{0%,100%{transform:none}14%,86%{transform:rotate(-122deg)}50%{transform:rotate(-126deg)}}
+@keyframes bd-ac2{0%,100%{transform:none}14%,38%,62%,86%{transform:rotate(-22deg)}26%,50%,74%{transform:rotate(-66deg)}}
+@keyframes bd-ac3{0%,100%{transform:none}16%,84%{transform:rotate(4deg)}}
+.bd.palmas .bd-braco-f{animation:bd-pa1 2.6s ease-in-out both}
+.bd.palmas .bd-braco-t{animation:bd-pa2 2.6s ease-in-out both}
+.bd.palmas .bd-ante-f{animation:bd-pa3 2.6s linear both}
+.bd.palmas .bd-ante-t{animation:bd-pa4 2.6s linear both}
+.bd.palmas .bd-tronco{animation:bd-pa5 2.6s ease-in-out both}
+@keyframes bd-pa1{0%,100%{transform:none}11%,90%{transform:rotate(var(--b0,-20deg))}}
+@keyframes bd-pa2{0%,100%{transform:none}11%,90%{transform:rotate(var(--b1,60deg))}}
+@keyframes bd-pa3{0%,100%{transform:none}11%,26.8%,42.6%,58.4%,74.2%,90%{transform:rotate(var(--a0,-85deg))}18.9%,34.7%,50.5%,66.3%,82.1%{transform:rotate(calc(var(--a0,-85deg) + 17deg))}}
+@keyframes bd-pa4{0%,100%{transform:none}11%,26.8%,42.6%,58.4%,74.2%,90%{transform:rotate(var(--a1,-140deg))}18.9%,34.7%,50.5%,66.3%,82.1%{transform:rotate(calc(var(--a1,-140deg) - 17deg))}}
+@keyframes bd-pa5{0%,100%{transform:none}11%,26.8%,42.6%,58.4%,74.2%,90%{transform:translateY(1.5px)}18.9%,34.7%,50.5%,66.3%,82.1%{transform:translateY(-1.5px)}}
+.bd.punho .bd-braco-t{animation:bd-pu1 2.6s ease-in-out both}
+.bd.punho .bd-ante-t{animation:bd-pu2 2.6s ease-in-out both}
+.bd.punho .bd-aberta{animation:bd-pu3 2.6s linear both}
+.bd.punho .bd-fechada{animation:bd-pu4 2.6s linear both}
+.bd.punho .bd-tronco{animation:bd-pu5 2.6s ease-in-out both}
+.bd.punho .bd-cabeca{animation:bd-ac3 2.6s ease-in-out both}
+.bd.punho .bd-boca{animation:bd-pu4b 2.6s linear both}
+@keyframes bd-pu1{0%,100%{transform:none}8%{transform:rotate(-20deg)}20%,44%,68%,88%{transform:rotate(-134deg)}32%,56%{transform:rotate(-112deg)}}
+@keyframes bd-pu2{0%,100%{transform:none}8%{transform:rotate(-70deg)}20%,44%,68%,88%{transform:rotate(-31deg)}32%,56%{transform:rotate(-56deg)}}
+@keyframes bd-pu3{0%,4%,97%,100%{opacity:1}7%,94%{opacity:0}}
+@keyframes bd-pu4{0%,4%,97%,100%{opacity:0}7%,94%{opacity:1}}
+@keyframes bd-pu4b{0%,19%,30%,43%,54%,67%,84%,100%{opacity:0}20%,29%,44%,53%,68%,83%{opacity:1}}
+@keyframes bd-pu5{0%,100%{transform:none}20%,44%,68%,88%{transform:translateY(-3px) rotate(-1.5deg)}32%,56%{transform:translateY(3px)}}
+.bd.danca .bd-corpo{animation:bd-da1 2.6s ease-in-out both}
+.bd.danca .bd-tronco{animation:bd-da2 2.6s ease-in-out both}
+.bd.danca .bd-braco-f{animation:bd-da3 2.6s ease-in-out both}
+.bd.danca .bd-braco-t{animation:bd-da4 2.6s ease-in-out both}
+.bd.danca .bd-ante-f{animation:bd-da5 2.6s ease-in-out both}
+.bd.danca .bd-ante-t{animation:bd-da6 2.6s ease-in-out both}
+.bd.danca .bd-perna-f{animation:bd-da7 2.6s ease-in-out both}
+.bd.danca .bd-canela-f{animation:bd-da8 2.6s ease-in-out both}
+.bd.danca .bd-perna-t{animation:bd-da9 2.6s ease-in-out both}
+.bd.danca .bd-canela-t{animation:bd-da0 2.6s ease-in-out both}
+.bd.danca .bd-cabeca{animation:bd-dac 2.6s ease-in-out both}
+.bd.danca .bd-saia{animation:bd-das 2.6s ease-in-out both}
+@keyframes bd-da1{0%,100%{transform:none}12.5%,62.5%{transform:translateX(-9px)}37.5%,87.5%{transform:translateX(9px)}}
+@keyframes bd-da2{0%,100%{transform:none}12.5%,62.5%{transform:translateY(4px) rotate(-4deg)}37.5%,87.5%{transform:translateY(4px) rotate(4deg)}25%,50%,75%{transform:translateY(-3px)}}
+@keyframes bd-da3{0%,100%{transform:none}12.5%,62.5%{transform:rotate(38deg)}37.5%,87.5%{transform:rotate(-30deg)}25%,50%,75%{transform:rotate(6deg)}}
+@keyframes bd-da4{0%,100%{transform:none}12.5%,62.5%{transform:rotate(-26deg)}37.5%,87.5%{transform:rotate(-84deg)}25%,50%,75%{transform:rotate(-50deg)}}
+@keyframes bd-da5{0%,100%{transform:none}12.5%,62.5%{transform:rotate(-70deg)}37.5%,87.5%{transform:rotate(-104deg)}25%,50%,75%{transform:rotate(-88deg)}}
+@keyframes bd-da6{0%,100%{transform:none}12.5%,62.5%{transform:rotate(-100deg)}37.5%,87.5%{transform:rotate(-72deg)}25%,50%,75%{transform:rotate(-88deg)}}
+@keyframes bd-da7{0%,100%{transform:none}12.5%,62.5%{transform:rotate(4deg)}37.5%,87.5%{transform:translateY(-2px) rotate(-22deg)}25%,50%,75%{transform:rotate(-3deg)}}
+@keyframes bd-da8{0%,100%{transform:none}12.5%,62.5%{transform:rotate(-2deg)}37.5%,87.5%{transform:rotate(36deg)}25%,50%,75%{transform:rotate(5deg)}}
+@keyframes bd-da9{0%,100%{transform:none}12.5%,62.5%{transform:translateY(-2px) rotate(-20deg)}37.5%,87.5%{transform:rotate(5deg)}25%,50%,75%{transform:rotate(-2deg)}}
+@keyframes bd-da0{0%,100%{transform:none}12.5%,62.5%{transform:rotate(34deg)}37.5%,87.5%{transform:rotate(-2deg)}25%,50%,75%{transform:rotate(4deg)}}
+@keyframes bd-dac{0%,100%{transform:none}12.5%,62.5%{transform:rotate(5deg)}37.5%,87.5%{transform:rotate(-5deg)}}
+@keyframes bd-das{0%,100%{transform:none}12.5%,62.5%{transform:rotate(3deg) scaleX(1.03)}37.5%,87.5%{transform:rotate(-3deg) scaleX(1.03)}}
+.bd.pula .bd-corpo{animation:bd-pj1 2.6s ease-in-out both}
+.bd.pula .bd-sombra{animation:bd-pj2 2.6s ease-in-out both}
+.bd.pula .bd-braco-f{animation:bd-pj3 2.6s ease-in-out both}
+.bd.pula .bd-braco-t{animation:bd-pj4 2.6s ease-in-out both}
+.bd.pula .bd-ante-f{animation:bd-pj5 2.6s ease-in-out both}
+.bd.pula .bd-ante-t{animation:bd-pj6 2.6s ease-in-out both}
+.bd.pula .bd-perna-f{animation:bd-pj7 2.6s ease-in-out both}
+.bd.pula .bd-perna-t{animation:bd-pj7 2.6s ease-in-out both}
+.bd.pula .bd-canela-f{animation:bd-pj8 2.6s ease-in-out both}
+.bd.pula .bd-canela-t{animation:bd-pj8 2.6s ease-in-out both}
+.bd.pula .bd-tronco{animation:bd-pj9 2.6s ease-in-out both}
+.bd.pula .bd-boca{animation:bd-pjb 2.6s linear both}
+@keyframes bd-pj1{0%,100%,40%,80%{transform:none}10%,48%{transform:translateY(9px)}27%,66%{transform:translateY(-58px)}}
+@keyframes bd-pj2{0%,100%,10%,48%,40%,80%{transform:none}27%,66%{transform:scale(.7)}}
+@keyframes bd-pj3{0%,100%{transform:none}10%,48%{transform:rotate(34deg)}27%,66%{transform:rotate(152deg)}40%,80%{transform:rotate(96deg)}}
+@keyframes bd-pj4{0%,100%{transform:none}10%,48%{transform:rotate(16deg)}27%,66%{transform:rotate(-150deg)}40%,80%{transform:rotate(-96deg)}}
+@keyframes bd-pj5{0%,100%{transform:none}10%,48%{transform:rotate(-30deg)}27%,66%{transform:rotate(10deg)}40%,80%{transform:rotate(28deg)}}
+@keyframes bd-pj6{0%,100%{transform:none}10%,48%{transform:rotate(-50deg)}27%,66%{transform:rotate(-8deg)}40%,80%{transform:rotate(-28deg)}}
+@keyframes bd-pj7{0%,100%,40%,80%{transform:none}10%,48%{transform:translateY(3px) rotate(-26deg)}27%,66%{transform:rotate(-14deg)}}
+@keyframes bd-pj8{0%,100%,40%,80%{transform:none}10%,48%{transform:rotate(46deg)}27%,66%{transform:rotate(42deg)}}
+@keyframes bd-pj9{0%,100%,40%,80%{transform:none}10%,48%{transform:translateY(6px) rotate(3deg)}27%,66%{transform:translateY(-2px)}}
+@keyframes bd-pjb{0%,18%,86%,100%{opacity:0}19%,85%{opacity:1}}
+.bd.abraco .bd-braco-f{animation:bd-ab1 2.6s ease-in-out both}
+.bd.abraco .bd-braco-t{animation:bd-ab2 2.6s ease-in-out both}
+.bd.abraco .bd-ante-f{animation:bd-ab3 2.6s ease-in-out both}
+.bd.abraco .bd-ante-t{animation:bd-ab4 2.6s ease-in-out both}
+.bd.abraco .bd-cabeca{animation:bd-ab5 2.6s ease-in-out both}
+.bd.abraco .bd-tronco{animation:bd-ab6 2.6s ease-in-out both}
+@keyframes bd-ab1{0%,100%{transform:none}8%{transform:rotate(-12deg)}24%,82%{transform:rotate(72deg)}54%{transform:rotate(66deg)}}
+@keyframes bd-ab2{0%,100%{transform:none}8%{transform:rotate(8deg)}24%,82%{transform:rotate(-72deg)}54%{transform:rotate(-66deg)}}
+@keyframes bd-ab3{0%,100%{transform:none}24%,82%{transform:rotate(22deg)}54%{transform:rotate(12deg)}}
+@keyframes bd-ab4{0%,100%{transform:none}24%,82%{transform:rotate(-16deg)}54%{transform:rotate(-6deg)}}
+@keyframes bd-ab5{0%,100%{transform:none}24%,82%{transform:rotate(-4deg)}}
+@keyframes bd-ab6{0%,100%{transform:none}8%{transform:translateY(3px)}24%,82%{transform:translateY(-3px) rotate(-2deg)}}
+.bd.danca .bd-perna-f.curto{animation-name:bd-dc1}
+.bd.danca .bd-perna-t.curto{animation-name:bd-dc2}
+.bd.danca .curto .bd-canela-f{animation-name:bd-dc3}
+.bd.danca .curto .bd-canela-t{animation-name:bd-dc4}
+.bd.pula .curto{animation-name:bd-pc1}
+.bd.pula .curto .bd-canela-f,.bd.pula .curto .bd-canela-t{animation-name:bd-pc2}
+@keyframes bd-dc1{0%,100%,12.5%,62.5%,25%,50%,75%{transform:none}37.5%,87.5%{transform:translateY(-4px) rotate(-7deg)}}
+@keyframes bd-dc2{0%,100%,37.5%,87.5%,25%,50%,75%{transform:none}12.5%,62.5%{transform:translateY(-4px) rotate(-6deg)}}
+@keyframes bd-dc3{0%,100%,12.5%,62.5%,25%,50%,75%{transform:none}37.5%,87.5%{transform:rotate(12deg)}}
+@keyframes bd-dc4{0%,100%,37.5%,87.5%,25%,50%,75%{transform:none}12.5%,62.5%{transform:rotate(10deg)}}
+@keyframes bd-pc1{0%,100%,40%,80%{transform:none}10%,48%{transform:translateY(3px) rotate(-9deg)}27%,66%{transform:rotate(-6deg)}}
+@keyframes bd-pc2{0%,100%,40%,80%{transform:none}10%,48%{transform:rotate(16deg)}27%,66%{transform:rotate(24deg)}}
+/* sem movimento */
+.bd.calmo *{animation:none!important}
+.bd:is(.calmo *) *{animation:none!important}

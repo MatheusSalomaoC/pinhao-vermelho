@@ -52,6 +52,19 @@
     function fase(s, t) { return ((t - s.inicio) % DIA) / DIA; }      /* 0 = amanhecer; 0,5 = anoitecer */
     /* ---- Horários: o porto só abre de dia. "salto" é o tempo que o jogador pulou dormindo. ---- */
     function noite(s, t) { return fase(s, t) >= 0.5; }
+    /* Relógio de 24 horas: o dia vai das 8h às 18h e a noite das 18h às 8h (os números ficam em N.dia). */
+    function minutoDoDia(s, t) {
+      var f = fase(s, t), a = N.dia.abre * 60, b = N.dia.fecha * 60;
+      return Math.floor((f < 0.5 ? a + f * 2 * (b - a) : b + (f - 0.5) * 2 * (1440 - b + a)) + 1e-6) % 1440;
+    }
+    function hora(s, t) { var m = minutoDoDia(s, t); return ("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + m % 60).slice(-2); }
+    /* Em quantas viradas de meia-noite o momento "alvo" chega: 0 = ainda hoje, 1 = amanhã... */
+    function noites(s, t, alvo) {
+      var ja = function (x) { var f = fase(s, x); return dia(s, x) + (f >= 0.5 && minutoDoDia(s, x) < N.dia.abre * 60 ? 1 : 0); };
+      return Math.max(0, ja(alvo) - ja(t));
+    }
+    /* O grupo só se encontra de dia: no porto ou, quando aberta, na biblioteca. */
+    function grupoPresente(s, lugar, t) { return !noite(s, t) && (lugar === "porto" || lugar === "mapa" || (lugar === "biblioteca" && bibliotecaAberta(s))); }
     function funciona(s, lugar, t) { return N.horarios[lugar] !== "dia" || !noite(s, t); }
     function dormir(s, t) {                                          /* pula para o amanhecer; quem chama roda avancar() depois */
       if (!noite(s, t)) return 0;
@@ -85,10 +98,20 @@
     function satisfacao(s) { return s.felicidade < N.satisfacao.insatisfeito ? "insatisfeito" : s.felicidade < N.satisfacao.incomodado ? "incomodado" : "satisfeito"; }
     function ocupados(s) { return s.rifas.reduce(function (n, x) { return n + N.rifas[x.i].ocupa; }, 0) + (s.panfletagem ? N.tarefas.panfletagem : 0); }
     function disponiveis(s) { return Math.max(0, Math.floor(s.militantes) - ocupados(s)); }
+    /* ---- O que sobe e o que baixa a satisfação a cada amanhecer ---- */
+    function tarefasEm(s, t) { return s.rifas.filter(function (x) { return x.fim > t; }).length + (s.panfletagem ? 1 : 0); }
+    function desgaste(s, t) {                                        /* lista de [motivo, quanto baixa] */
+      var c = N.cansaco, n = tarefasEm(s, t), l = [["dia", N.felicidade.queda_por_dia * mult(s, "queda_felicidade")]];
+      if (s.panfletagem) l.push(["panfletagem", c.panfletagem]);
+      if (n > 1) l.push(["tarefas", Math.min(c.maximo, (n - 1) * c.por_tarefa_a_mais)]);
+      return l;
+    }
+    function custoPanfletagem(s) { return N.tarefas.panfletagem_custo * Math.max(1, s.up.mural); }
     function podePanfletar(s) {
       if (s.panfletagem) return "";                                   /* parar sempre pode */
       if (satisfacao(s) === "insatisfeito") return "satisfacao";
-      return disponiveis(s) < N.tarefas.panfletagem ? "ocupados" : "";
+      if (disponiveis(s) < N.tarefas.panfletagem) return "ocupados";
+      return s.fundos < custoPanfletagem(s) ? "fundos" : "";
     }
     function recrutar(s, n) {
       var antes = s.militantes;
@@ -99,7 +122,7 @@
 
     /* ---- Passagem do tempo. Devolve o que aconteceu. ---- */
     function avancar(s, agora) {
-      var r = { dias: 0, fundos: 0, militantes: 0, rifas: [], inspirados: 0, cheio: false, barrados: 0, fora: Math.max(0, agora - s.ultimo), contado: 0 };
+      var r = { dias: 0, fundos: 0, militantes: 0, rifas: [], inspirados: 0, cheio: false, barrados: 0, panfletos: 0, fora: Math.max(0, agora - s.ultimo), contado: 0 };
       if (agora <= s.ultimo) return r;
       r.contado = Math.min(r.fora, horasFora(s) * 60 * MIN);
       var fim = s.ultimo + r.contado, k;
@@ -110,14 +133,17 @@
         if (s.dobro > 0) s.dobro--;
         s.fundos += ganho; s.total.arrecadado += ganho; r.fundos += ganho; r.dias++;
         if (insp > 1) r.inspirados++;
+        var queda = desgaste(s, s.inicio + k * DIA).reduce(function (n, x) { return n + x[1]; }, 0);
         if (s.panfletagem && satisfacao(s) === "insatisfeito") r.recusou = true;
+        else if (s.panfletagem && s.fundos < custoPanfletagem(s)) { s.panfletagem = false; r.semDinheiro = true; }   /* nunca fica devendo: para */
         else if (s.panfletagem) {
+          s.fundos -= custoPanfletagem(s); r.panfletos += custoPanfletagem(s);
           s.resto += panfletagem(s) * insp;
           var gente = Math.floor(s.resto + 1e-9); s.resto -= gente;
           var entrou = recrutar(s, gente); r.militantes += entrou;
           if (entrou < gente) { r.cheio = true; r.barrados += gente - entrou; }
         }
-        s.felicidade = Math.max(N.felicidade.minimo, s.felicidade - N.felicidade.queda_por_dia * mult(s, "queda_felicidade"));
+        s.felicidade = Math.max(N.felicidade.minimo, s.felicidade - queda);
       }
       s.rifas = s.rifas.filter(function (x) {
         var d = N.rifas[x.i]; if (agora < x.fim) return true;
@@ -140,9 +166,11 @@
       else if (r.resultado === "quase") { alegrar(s, N.felicidade.conversa / 2); s.duvida[quem] = 1; }
       return r;
     }
+    function rifasIguais(s, i) { return s.rifas.filter(function (x) { return x.i === i; }).length; }
     function podeRifa(s, i) {
       var x = N.rifas[i];
       if (!s.up.mural) return "mural";
+      if (rifasIguais(s, i) >= N.rifas_iguais) return "limite";
       if (s.militantes < x.ocupa) return "militantes";                /* o grupo inteiro ainda não dá conta */
       if (satisfacao(s) === "insatisfeito") return "satisfacao";
       if (disponiveis(s) < x.ocupa) return "ocupados";
@@ -248,7 +276,7 @@
     }
 
     return {
-      N: N, conta: conta, DIA: DIA, novo: novo, migrar: migrar, noite: noite, funciona: funciona, dormir: dormir, modelo: modelo, nivel: nivel, progressoNivel: progressoNivel, ganhoAcerto: ganhoAcerto, dia: dia, fase: fase, inspirado: inspirado,
+      N: N, conta: conta, DIA: DIA, novo: novo, migrar: migrar, noite: noite, hora: hora, noites: noites, minutoDoDia: minutoDoDia, grupoPresente: grupoPresente, desgaste: desgaste, tarefasEm: tarefasEm, custoPanfletagem: custoPanfletagem, rifasIguais: rifasIguais, funciona: funciona, dormir: dormir, modelo: modelo, nivel: nivel, progressoNivel: progressoNivel, ganhoAcerto: ganhoAcerto, dia: dia, fase: fase, inspirado: inspirado,
       lugares: lugares, horasFora: horasFora, cotizacao: cotizacao, panfletagem: panfletagem, avancar: avancar, conversar: conversar,
       podeRifa: podeRifa, minutosRifa: minutosRifa, rifar: rifar, melhoria: melhoria, comprar: comprar, trecho: trecho, responder: responder,
       revisao: revisao, filaRevisao: filaRevisao, revisar: revisar, podeAssembleia: podeAssembleia, bibliotecaAberta: bibliotecaAberta,

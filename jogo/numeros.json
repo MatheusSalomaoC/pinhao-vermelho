@@ -234,7 +234,9 @@
  },
  "dia": {
   "minutos_dia": 10,
-  "minutos_noite": 10
+  "minutos_noite": 10,
+  "abre": 8,
+  "fecha": 18
  },
  "cotizacao_por_dia": 2,
  "panfletagem_pessoas_por_dia": 2,
@@ -265,8 +267,17 @@
  },
  "tarefas": {
   "_leia": "militantes ocupados pela panfletagem; os das rifas ficam em cada rifa (ocupa)",
-  "panfletagem": 5
+  "panfletagem": 5,
+  "_custo": "dinheiro da gráfica a cada amanhecer, vezes o nível do mural",
+  "panfletagem_custo": 4
  },
+ "cansaco": {
+  "_leia": "quanto a satisfação baixa a cada amanhecer, além da queda do dia: panfletagem cansa; cada tarefa além da primeira cansa mais, até o máximo",
+  "panfletagem": 2,
+  "por_tarefa_a_mais": 1,
+  "maximo": 4
+ },
+ "rifas_iguais": 3,
  "satisfacao": {
   "_leia": "abaixo de \"incomodado\" o grupo reclama; abaixo de \"insatisfeito\" não cumpre tarefa",
   "incomodado": 50,
