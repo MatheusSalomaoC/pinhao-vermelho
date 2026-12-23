@@ -7,7 +7,7 @@
   var lugarAtual = "mapa", painel = null, sujo = false, ultimoSalvo = 0, parado = false, espera = null, larga = false, W = 1080, H = 1920;
   var ic = Desenhos.icone, $ = function (id) { return document.getElementById(id); };
   var jogo = $("jogo"), palco = $("palco"), barra = $("barra"), faixa = $("faixa"), rodape = $("rodape"), camada = $("camada"), avisos = $("avisos"), cartaz = $("cartaz");
-  var ARTE = "arte/", VA = "4", V = ".webp?v=" + VA, MIN = 60000;     /* trocar VA quando a arte mudar */
+  var ARTE = "arte/", VA = "5", V = ".webp?v=" + VA, MIN = 60000;     /* trocar VA quando a arte mudar */
   var MAIS, ABERTURA = {}, temMapas = false;
   var MELHORIA_DE = { mural: "mural", cozinha: "caixinha", mesa: "estudo", estudo: "estudo", vestiario: "canto", armazem: "exclusiva" };
 
@@ -828,6 +828,12 @@
         C.trechos.forEach(function (x) { var e = s.trechos[x.id]; if (e) e.trava = 0; x.perguntas.forEach(function (q) { M.responder(s, x.id, q.id, true, x.perguntas.length, tempo()); }); });
         s.vistas.testou = 1; mudou(); fechar(); aviso("Livro pulado: os 5 trechos contam como estudados", "livro"); novidades();
       }, "cl", "livro"));
+      var satisfazer = function (quanto) {
+        s.felicidade = Math.max(0, Math.min(100, s.felicidade + quanto)); s.vistas.testou = 1; mudou(); pintar();
+        aviso("Grupo " + M.satisfacao(s) + " (" + Math.round(s.felicidade) + "%)", "gente");
+      };
+      c.appendChild(btn("Aumentar a satisfação", function () { satisfazer(15); }, "cl", "gente"));
+      c.appendChild(btn("Baixar a satisfação", function () { satisfazer(-15); }, "cl", "gente"));
       c.appendChild(btn("Ganhar R$ 1.000", function () { s.fundos += 1000; s.vistas.testou = 1; mudou(); pintar(); }, "cl", "moeda"));
       c.appendChild(btn("Ganhar 10 militantes", function () { s.militantes = Math.max(s.militantes, Math.min(M.lugares(s), s.militantes + 10)); s.vistas.testou = 1; mudou(); pintar(); }, "cl", "gente"));
       c.appendChild(btn("Subir um nível de Consciência", function () { var l = N.consciencia.niveis[M.nivel(s)]; if (l == null) return; s.consciencia = l; s.vistas.testou = 1; mudou(); pintar(); subiu(); }, "cl", "livro"));
