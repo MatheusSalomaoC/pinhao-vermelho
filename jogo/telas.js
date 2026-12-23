@@ -859,6 +859,7 @@
       c.appendChild(el("div", { class: "grade c3" }, [[1, "A"], [1.15, "A+"], [1.3, "A++"]].map(function (v) { return el("button", { type: "button", "aria-pressed": String((s.letra || 1) === v[0]), css: "background:#fff;font-weight:700", txt: v[1], clique: function () { s.letra = v[0]; ajustar(); mudou(); refazPainel(); } }); })));
       c.appendChild(btn(s.calmo ? "Ligar as animações" : "Reduzir as animações", function () { s.calmo = !s.calmo; ajustar(); mudou(); refazPainel(); }, "cl"));
       c.appendChild(btn("Ver a apresentação de novo", function () { irPara("mapa"); salomao("abertura", function () { passeioTopo(function () { if (!s.vistas.f_porto || noite()) return fechar(); irPara("porto"); passeioPorto(fechar); }); }, "Me mostra", true); }, "cl", "exclusiva"));
+      if (!painelTeste) return;                                  /* só o administrador vê; quem decide é o banco */
       c.appendChild(el("h3", { class: "sec", txt: "Painel de teste" }));
       c.appendChild(el("p", { class: "nota", txt: "Só existe no protótipo, para você ver tudo sem esperar." }));
       c.appendChild(btn("Avançar meio dia (10 min)", function () { s.salto = (s.salto || 0) + M.DIA / 2; s.vistas.testou = 1; passar(); mudou(); fechar(); }, "cl", "sol"));
@@ -962,7 +963,7 @@
   function carregar() {
     mostrar("espera");
     return Nuvem.abrir().then(function (r) {
-      volta(r);
+      painelTeste = r.painel_teste === true; volta(r);
       return Promise.all([Nuvem.conteudo(), Nuvem.json("numeros.json"), Nuvem.json("arte/cenas.json?v=" + VA), Nuvem.json("arte/cenas-larga.json?v=" + VA), Nuvem.json("arte/falas.json?v=" + VA), Nuvem.json("arte/abertura.json?v=" + VA).catch(function () { return null; }), Nuvem.json("arte/cartas.json?v=" + VA).catch(function () { return {}; })]).then(function (x) {
         CARTAS = x[6] || {}; ABERTURA = x[5] || {}; temMapas = !!x[5];
         C = x[0]; N = x[1]; PECAS = { alta: x[2], larga: x[3] }; Ator.preparar(x[4], V); M = Motor(N);
@@ -986,7 +987,7 @@
   $("falha-de-novo").onclick = function () { location.reload(); };
   window.addEventListener("resize", function () { if (s && P && medir()) { mudaCena(); pintar(); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && painel && painel.titulo && !parado && camada.querySelector(".x:not([hidden])")) fechar(); });
-  var saiu = 0;
+  var saiu = 0, painelTeste = false;
   document.addEventListener("visibilitychange", function () {
     if (!s || parado) return;
     if (document.hidden) { saiu = Date.now(); passar(); sujo = true; salvar(true); }
