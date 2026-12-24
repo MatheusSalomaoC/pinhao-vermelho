@@ -12,7 +12,7 @@
 
     function novo() {
       return { ini: 0, abertos: {}, up: {}, org: {}, tar: [], est: { alimentos: 0, madeira: 0, metal: 0, insumos: 0, cestas: 0, remedios: 0 }, coop: {}, aluguel: { dia: 0, comprada: 0 }, divida: 0, cafe: 0, form: 0, passiva: 0,
-        sind: 0, mov: { secundarista: 0, universitario: 0 }, formados: 0, recl: [], prot: [], pref: { aprov: 20, campanha: 0, dia: 0, venceu: 0, leis: [], eleicoes: 0, forca: 0 }, fundo: 0, greve: null, vitorias: {}, neg: {}, racha: null, acolheu: -9, saiu: 0, auto: 1, fim: 0 };
+        sind: 0, mov: { secundarista: 0, universitario: 0 }, formados: 0, recl: [], prot: [], pref: { aprov: 20, campanha: 0, dia: 0, venceu: 0, leis: [], eleicoes: 0, forca: 0 }, fundo: 0, greve: null, vitorias: {}, neg: {}, racha: null, acolheu: -9, saiu: 0, auto: 1, defesa: 0, fim: 0 };
     }
     function comecar(s, agora) { if (s.c1) return false; s.c1 = novo(); s.c1.ini = agora; return true; }
     function c(s) { return s.c1; }
@@ -91,33 +91,39 @@
     function desgaste(s, k) {
       if (!s.c1) return []; var l = [], n = COOP.filter(function (x) { return trabalhando(s, x) > 0; }).length;
       if (n) l.push(["cooperativas", n * C.coop.cansa * k]);
-      if (s.c1.greve) l.push(["greve", C.greve.cansa * k]);
+      if (s.c1.greve && !(s.c1.greve.l === "geral" && peloVoto(s))) l.push(["greve", C.greve.cansa * k]);
       if (lei(s, "creche")) l.push(["creche", -0.5]);
       return l;
     }
     function chao(s) { return s.c1 ? (aberto(s, "partido") ? 0 : N.satisfacao.insatisfeito) : null; }
 
     /* ---- Tarefas com hora para acabar ---- */
-    function defT(k) { return C.tarefas[k]; }
+    function defT(k, s) { return k === "defesa" ? C.defesa.niveis[Math.min(C.defesa.niveis.length - 1, s ? defesa(s) : 0)] : C.tarefas[k]; }
+    /* ---- Grupo de defesa: acúmulo de força para a greve geral. Quem vence pelo voto não tem ---- */
+    function peloVoto(s) { return C.pref.governa.indexOf(s.modelo) >= 0; }
+    function defesa(s) { return (s.c1 && s.c1.defesa) || 0; }
+    function temDefesa(s) { return !!s.c1 && !peloVoto(s) && aberto(s, "partido") && completo(s, "sindicato"); }
     function custoT(s, k, l) {
-      var d = defT(k), v = d.custo || 0;
+      var d = defT(k, s), v = d.custo || 0;
       if (l === "farmacia" && (k === "campanha" || k === "posto") && org(s, "farmacia").dono >= 3) v = 0;     /* o dono convencido ajuda */
       return Math.round(v);
     }
-    function minutosT(s, k, agora) { return defT(k).minutos * (M.inspirado(s, M.dia(s, agora)) ? N.inspiracao.tarefa_mais_rapida : 1) * (1 - Math.min(C.formados.maximo, Math.floor(s.c1.formados / C.formados.cada) * C.formados.mais_rapido)); }
+    function minutosT(s, k, agora) { return defT(k, s).minutos * (M.inspirado(s, M.dia(s, agora)) ? N.inspiracao.tarefa_mais_rapida : 1) * (1 - Math.min(C.formados.maximo, Math.floor(s.c1.formados / C.formados.cada) * C.formados.mais_rapido)); }
     function podeT(s, k, l) {
-      var d = defT(k);
+      var d = defT(k, s);
+      if (k === "defesa" && !temDefesa(s)) return "sindicato"; if (k === "defesa" && defesa(s) >= C.defesa.niveis.length) return "max";
       if (s.c1.tar.some(function (x) { return x.k === k && x.l === l; })) return "andamento";
       if (M.satisfacao(s) === "insatisfeito") return "satisfacao";
       if (M.disponiveis(s) < d.ocupa) return "ocupados";
       return s.fundos < custoT(s, k, l) ? "fundos" : "";
     }
     function tarefa(s, k, l, agora) {
-      if (podeT(s, k, l)) return false; var x = { k: k, l: l, n: defT(k).ocupa, ini: agora, fim: agora + Math.round(minutosT(s, k, agora) * MIN) };
+      if (podeT(s, k, l)) return false; var x = { k: k, l: l, n: defT(k, s).ocupa, ini: agora, fim: agora + Math.round(minutosT(s, k, agora) * MIN) };
       s.fundos -= custoT(s, k, l); s.c1.tar.push(x); return x;
     }
     function cumprir(s, x, agora) {                                  /* o que cada tarefa deixa quando termina */
-      var d = defT(x.k), p = s.c1.pref, ef = {};
+      var d = defT(x.k, s), p = s.c1.pref, ef = {};
+      if (x.k === "defesa") { ef.antes = defesa(s); s.c1.defesa = Math.min(C.defesa.niveis.length, ef.antes + 1); ef.defesa = s.c1.defesa; }
       if (d.org && x.l && ORG.indexOf(x.l) >= 0) { ef.org = d.org; maisOrg(s, x.l, d.org); }
       if (d.alegria) { ef.alegria = d.alegria; M.alegrar(s, d.alegria); }
       if (d.aprov) { ef.aprov = d.aprov; p.aprov = limite(p.aprov + d.aprov, 0, 100); }
@@ -224,11 +230,13 @@
     }
     function guardar(s, n) { n = Math.min(n, Math.floor(s.fundos)); if (n <= 0) return 0; s.fundos -= n; s.c1.fundo += n; return n; }
     function parar(s, l, t) { if (l === "geral" ? !geral(s).pronta : podeGreve(s, l)) return false; s.c1.greve = { l: l, dia: 0, total: diasGreve(l), ini: t, cestas: 0 }; return true; }
-    function geral(s) {                                              /* tudo o que a greve geral pede */
-      var g = C.greve.geral, falta = C.ordem.filter(function (l) { return pct(s, l) < 100; });
+    function equipes(s) { return COOP.filter(function (l) { return aberto(s, l) && trabalhando(s, l) >= C.coop[l].gente; }).length; }
+    function geral(s) {                                              /* tudo o que a etapa final pede: greve geral ou, para quem vence pelo voto, a eleição da maioria */
+      var g = C.greve.geral, voto = peloVoto(s), falta = C.ordem.filter(function (l) { return pct(s, l) < 100; });
       var itens = [["livro", Math.min(C.blocos, bloco(s) - 1), C.blocos], ["consciencia", M.nivel(s), N.consciencia.niveis.length], ["lugares", C.ordem.length - falta.length, C.ordem.length], ["sindicato", Math.round(s.c1.sind), 100],
         ["secundarista", Math.round(s.c1.mov.secundarista), 100], ["universitario", Math.round(s.c1.mov.universitario), 100], ["sede", up(s, "tamanho"), maximo("tamanho")], ["militantes", Math.floor(s.militantes), g.militantes],
-        ["fundo", Math.floor(s.c1.fundo), custoGreve(s, "geral") * g.dias], ["cestas", Math.floor(s.c1.est.cestas), g.cestas], ["remedios", Math.floor(s.c1.est.remedios), g.remedios]].map(function (x) { return { k: x[0], tem: x[1], pede: x[2] }; });
+        ["fundo", Math.floor(s.c1.fundo), custoGreve(s, "geral") * g.dias]].concat(voto ? [["acordos", Object.keys(s.c1.vitorias).length, C.maioria.acordos], ["equipes", equipes(s), COOP.length]].concat(COOP.map(function (l) { return [RECURSO[l], Math.floor(s.c1.est[RECURSO[l]]), C.maioria.estoque]; }))
+        : [["cestas", Math.floor(s.c1.est.cestas), g.cestas], ["remedios", Math.floor(s.c1.est.remedios), g.remedios], ["defesa", defesa(s), C.defesa.niveis.length]]).map(function (x) { return { k: x[0], tem: x[1], pede: x[2] }; });
       return { itens: itens, falta: falta, pronta: aberto(s, "escritorios") && !s.c1.greve && !s.c1.fim && itens.every(function (i) { return i.tem >= i.pede; }) };
     }
 
@@ -288,8 +296,8 @@
       if (sobra > 0) s.panfletagem = false;
     }
     function greveAmanhece(s, k, ev) {
-      var g = s.c1.greve, v = custoGreve(s, g.l), e = s.c1.est, ge = C.greve.geral;
-      if (g.l === "geral") { e.cestas = Math.max(0, e.cestas - ge.cestas / ge.dias); e.remedios = Math.max(0, e.remedios - ge.remedios / ge.dias); }
+      var g = s.c1.greve, voto = g.l === "geral" && peloVoto(s), v = voto ? 0 : custoGreve(s, g.l), e = s.c1.est, ge = C.greve.geral;   /* na campanha da maioria ninguém para: o fundo fica guardado */
+      if (voto) ; else if (g.l === "geral") { e.cestas = Math.max(0, e.cestas - ge.cestas / ge.dias); e.remedios = Math.max(0, e.remedios - ge.remedios / ge.dias); }
       else { var ces = Math.min(Math.floor(e.cestas), C.greve.cestas); v = Math.round(v * (1 - ces / C.greve.cestas * 0.3)); e.cestas -= ces; if (e.remedios >= 1) { e.remedios--; v = Math.round(v * (completo(s, "farmacia") ? 1 - C.vantagem.farmacia : 0.95)); } }
       if (s.c1.fundo < v) { s.c1.greve = null; ev.push({ t: "greve_volta", l: g.l, v: g.dia }); return; }      /* o fundo acabou: volta sem perder nada */
       s.c1.fundo -= v; g.dia++; ev.push({ t: "greve_dia", l: g.l, v: g.dia, de: g.total });
@@ -317,7 +325,7 @@
 
     var X = { C: C, COOP: COOP, ORG: ORG, DONO: DONO, RECURSO: RECURSO, comecar: comecar, aberto: aberto, up: up, bloco: bloco, org: org, pct: pct, completo: completo, proximo: proximo, condicoes: condicoes, abrir: abrir, melhoria: melhoria, comprar: comprar, obraPronta: obraPronta, precoLugar: precoLugar,
       lugares: lugares, bonus: bonus, tarefas: tarefas, ocupados: ocupados, desgaste: desgaste, chao: chao, custoT: custoT, minutosT: minutosT, podeT: podeT, tarefa: tarefa, conversar: conversar, podeDono: podeDono, nucleo: nucleo, recolher: recolher, naUrna: naUrna, recolhidas: recolhidas, mutirao: mutirao, protocolar: protocolar,
-      trabalhando: trabalhando, vagas: vagas, equilibrio: equilibrio, producao: producao, precisaInsumos: precisaInsumos, folhaDePagamento: folhaDePagamento, parte: parte, distribuir: distribuir, destinos: destinos, venda: venda, compra: compra, vender: vender, comprarItem: comprarItem, banca: banca, cesta: cesta,
+      defT: defT, peloVoto: peloVoto, defesa: defesa, temDefesa: temDefesa, trabalhando: trabalhando, vagas: vagas, equilibrio: equilibrio, producao: producao, precisaInsumos: precisaInsumos, folhaDePagamento: folhaDePagamento, parte: parte, distribuir: distribuir, destinos: destinos, venda: venda, compra: compra, vender: vender, comprarItem: comprarItem, banca: banca, cesta: cesta,
       custoCafe: custoCafe, alegriaCafe: alegriaCafe, podeAcolher: podeAcolher, acolher: acolher, vagasForm: vagasForm, enviar: enviar, porHora: porHora, faltaAluguel: faltaAluguel, comprarSede: comprarSede, precoSede: precoSede, quitar: quitar, disputa: disputa, chance: chance, prefeituraOk: prefeituraOk, criarLei: criarLei, feitos: feitos,
       forca: forca, negociar: negociar, custoGreve: custoGreve, diasGreve: diasGreve, podeGreve: podeGreve, guardar: guardar, parar: parar, geral: geral, amanhecer: amanhecer, passar: passar, reconquistar: reconquistar, terminar: terminar, maximo: maximo, nivelDe: nivelDe };
     M.ligar(X); return X;

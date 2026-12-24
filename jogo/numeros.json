@@ -870,6 +870,19 @@
    ],
    "mandato": 50
   },
+  "defesa": {
+   "niveis": [
+    { "custo": 15000, "ocupa": 20, "minutos": 45 },
+    { "custo": 30000, "ocupa": 30, "minutos": 60 },
+    { "custo": 55000, "ocupa": 40, "minutos": 90 },
+    { "custo": 90000, "ocupa": 50, "minutos": 120 },
+    { "custo": 140000, "ocupa": 60, "minutos": 150 }
+   ]
+  },
+  "maioria": {
+   "acordos": 4,
+   "estoque": 150
+  },
   "greve": {
    "custo": 25000,
    "dias": 3,
