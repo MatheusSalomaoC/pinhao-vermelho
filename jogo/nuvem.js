@@ -48,15 +48,21 @@ var Nuvem = (function () {
   }
   /* O conteúdo vem em partes: prologo:t1, prologo:t2... (trechos), prologo:conversas e prologo:geral. */
   function conteudo() {
-    return pedir("jogo_conteudo?id=like.prologo:*&select=id,corpo").then(function (r) {
+    return pedir("jogo_conteudo?or=(id.like.prologo:*,id.like.cap1:*)&select=id,corpo").then(function (r) {
       if (!r.length) throw erro("negado");
       var c = { trechos: [] };
       r.forEach(function (l) {
         var k = l.id.split(":")[1];
+        if (l.id.indexOf("cap1:") === 0) {                            /* cap1:geral, cap1:conversas e cap1:b1 a b18 (cinco trechos cada) */
+          if (k[0] === "b" && +k.slice(1)) c.trechos = c.trechos.concat(l.corpo); else { c.cap1 = c.cap1 || {}; if (k === "conversas") c.cap1.conversas = l.corpo; else Object.keys(l.corpo).forEach(function (x) { c.cap1[x] = l.corpo[x]; }); }
+          return;
+        }
         if (k === "geral") Object.keys(l.corpo).forEach(function (x) { c[x] = l.corpo[x]; });
         else if (k === "conversas") c.conversas = l.corpo; else c.trechos.push(l.corpo);
       });
       c.trechos.sort(function (a, b) { return a.id.slice(1) - b.id.slice(1); });
+      if (c.cap1) ["falas", "passeio"].forEach(function (x) { Object.keys(c.cap1[x]).forEach(function (y) { c[x][y] = c.cap1[x][y]; }); });
+      if (c.cap1) Object.keys(c.cap1.ajuda).forEach(function (y) { c.exp.lugares[y] = c.cap1.ajuda[y]; });
       return c;
     });
   }

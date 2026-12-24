@@ -19,7 +19,7 @@ h1,h2,h3,.an{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.1
 @keyframes gira{to{transform:rotate(1turn)}}
 
 /* ---- Palco ---- */
-#jogo{position:fixed;inset:0;overflow:hidden}
+#jogo{position:fixed;inset:0;overflow:hidden;overflow:clip}
 #fundo{position:absolute;inset:-40px;background:var(--esc) center/cover;filter:blur(22px) brightness(.62);transition:filter 2s}
 #palco{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .cena{position:relative;isolation:isolate;width:var(--larg);aspect-ratio:9/16;flex:none;animation:entra .38s ease-out}
@@ -421,6 +421,7 @@ textarea.campo{font:inherit;resize:vertical;min-height:120px;margin-bottom:12px}
 .social{display:none;flex:1;min-width:0;align-items:center;justify-content:center;gap:8px;min-height:54px;background:var(--papel);border:2px solid var(--esc);border-radius:16px;box-shadow:0 3px 0 #0008;position:relative;color:var(--tinta)}.social .ic{color:var(--verm);--furo:#fff}.junto .social{display:flex}
 #b-amigos[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;right:-5px;top:-9px;min-width:24px;height:24px;border-radius:12px;background:var(--am);border:2px solid var(--esc);font:700 13px/20px "Segoe UI",sans-serif;text-align:center}
 .larga .social{flex:0 1 170px}
+.social b{font-size:min(1em,17px)}@media(max-width:400px){.social{gap:4px;padding:0 4px}.social b{font-size:min(1em,16px)}.social .ic{width:20px;height:20px}}#b-arruma small{font-size:11px;line-height:1}
 .frases{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}.frases button{background:#fff;border:2px solid var(--roxo);border-radius:16px;padding:9px 13px;min-height:44px;text-align:left;font-weight:600}.frases button:active{background:#f0e4f7}.frases [disabled],.gestos [disabled]{opacity:.45;cursor:default}
 .gestos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.gestos button{background:#fff;border-radius:16px;padding:6px 4px 9px;display:grid;gap:4px;justify-items:center}.gestos .bd{display:block;height:130px;width:100%}.gestos svg{width:100%;height:100%;overflow:visible}.gestos b{font-size:.88em;line-height:1.15}
 .pessoa{display:grid;grid-template-columns:84px 1fr;gap:13px;align-items:center;margin-bottom:12px}.pessoa .rosto{background:#cbb9d6;border-radius:14px;overflow:hidden;display:block;aspect-ratio:248/279}.pessoa .rosto svg{width:100%;height:100%}.pessoa .nota{margin:3px 0 0}.pessoa h3{font-size:21px}
@@ -428,8 +429,8 @@ textarea.campo{font:inherit;resize:vertical;min-height:120px;margin-bottom:12px}
 
 /* ---- Movimento dos cenários: devagar e suave ---- */
 .ondas,.pista,.ceu-v,.luz-v{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.pista{overflow:hidden}
-.anima .ondas .o0{animation:onda 5.4s ease-in-out infinite alternate}.anima .ondas .o1{animation:onda 6.8s ease-in-out -3s infinite alternate-reverse}.anima .ondas .o2{animation:onda 8.1s ease-in-out -5s infinite alternate}
-@keyframes onda{from{transform:translate(-9px,-2px)}to{transform:translate(9px,3px)}}
+.anima .ondas path{animation:onda 6s linear infinite}.anima .ondas .o1{animation-duration:7s;animation-delay:-2.4s}.anima .ondas .o2{animation-duration:6.5s;animation-delay:-4.3s}.anima .ondas .o3{animation-duration:7.6s;animation-delay:-1.2s}.anima .ondas .o4{animation-duration:6.2s;animation-delay:-3.4s}.anima .ondas .o5{animation-duration:7.2s;animation-delay:-5.5s}
+@keyframes onda{0%{transform:translate(-26px,3px);opacity:0}18%{opacity:1}50%{transform:translate(0,-3px)}80%{opacity:1}100%{transform:translate(26px,3px);opacity:0}}
 .camada-v{position:absolute;pointer-events:none}.anima .mv-balanca{animation:balanca 7s ease-in-out infinite;transform-origin:50% 82%}@keyframes balanca{0%,100%{transform:rotate(-.55deg) translateY(-.5%)}50%{transform:rotate(.55deg) translateY(.7%)}}
 .anima .mv-treme{animation:motor 6s ease-in-out infinite;transform-origin:50% 100%}@keyframes motor{0%,60%,100%{transform:none}64%,72%,80%{transform:translateY(-.8%)}68%,76%,84%{transform:translateY(.5%)}90%{transform:translateX(.7%)}}
 .carro{position:absolute;left:0;top:0;aspect-ratio:var(--prop,1.35)}
@@ -457,3 +458,35 @@ textarea.campo{font:inherit;resize:vertical;min-height:120px;margin-bottom:12px}
 .confirma>div{background:var(--papel);border-radius:20px;padding:18px;width:min(100%,420px);display:flex;flex-direction:column;gap:10px}
 .confirma h3{font:400 1.5em Anton,Impact,sans-serif;color:var(--verm)}
 .fimcena{overflow-x:hidden}
+
+/* ---- Fachada da casa em camadas (mapa e editor) ---- */
+.fachada{position:absolute;pointer-events:none}.fachada img{position:absolute;inset:0;width:100%;height:100%}
+.moveis,.movel{position:absolute;pointer-events:none}.moveis{inset:0}.movel img{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.luzinha{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#ffd98a66,#ffd98a22 45%,#0000 70%);mix-blend-mode:screen}
+.movel.sel img{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #f5c400)}
+.vidro{position:absolute;inset:0;z-index:5000;touch-action:none;cursor:grab}.vidro:active{cursor:grabbing}
+#jogo.arruma #topo,#jogo.arruma #rodape{visibility:hidden}#jogo.arruma .andante,#jogo.arruma .marca{display:none}
+.arruma[role=dialog]{position:absolute;left:50%;bottom:0;translate:-50% 0;width:min(100vw,620px);background:var(--papel);border-radius:22px 22px 0 0;border-top:5px solid var(--am);padding:12px 14px calc(env(safe-area-inset-bottom) + 14px)}
+.arruma .cab{display:block;margin:0 0 9px}.arruma .cab h2{margin:0}.arruma .cab p{margin:2px 0 0;font-size:.95em}.arruma .dois .btn{margin:0}
+.cores-m{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:11px}.cores-m button{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #0003}.cores-m button[aria-pressed=true]{box-shadow:0 0 0 4px var(--verm)}
+.larga .arruma[role=dialog]{left:auto;right:14px;top:14px;bottom:auto;translate:none;width:350px;border-radius:22px}#jogo.arruma #camada{pointer-events:none}#jogo.arruma .arruma,#jogo.arruma .confirma{pointer-events:auto}
+.frente{position:relative;width:min(100%,300px);aspect-ratio:494/540;margin:0 auto 10px;background:linear-gradient(#aee0f7 0 72%,#8ecb63 72%);border-radius:18px;overflow:hidden}.frente .fachada,.mini-c .fachada{inset:4%}
+.opcoes-c{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:10px 0 12px}.opcoes-c>*{background:#fff;border:4px solid transparent;border-radius:14px;padding:5px;text-align:center;font-size:.86em;line-height:1.15}.opcoes-c>[aria-pressed=true]{border-color:var(--verm);background:#fff8dc}.opcoes-c b{display:block;margin-top:4px;font-weight:600;hyphens:auto}
+.mini-c{display:block;position:relative;aspect-ratio:494/540;border-radius:9px;overflow:hidden;background:linear-gradient(#aee0f7 0 72%,#8ecb63 72%)}.movelzinho{background:#e3d3ec}.movelzinho img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain}
+@media(max-width:420px){.opcoes-c{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.vira{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;font:400 17px/1 Anton,Impact,sans-serif}.vira .mini{background:var(--roxo);color:var(--am)}.vira .vai .ic{transform:scaleX(-1)}
+#jogo.arruma:not(.larga) #palco .cena{transform:scale(.79);transform-origin:50% 0}
+
+/* ---- Capítulo 1: lugares da cidade ---- */
+.gente1{aspect-ratio:248/283!important}.gente1 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#b-nucleo{display:flex;flex-direction:column;align-items:center;justify-content:center;width:70px;color:#fff}#b-nucleo small{font-size:11px;line-height:1}#b-nucleo b{font:400 20px/1.15 Anton,Impact,sans-serif;color:var(--am)}
+.andante>.n{position:absolute;left:50%;top:-9%;margin-left:-15px;width:30px;height:30px;border-radius:50%;background:var(--am);border:3px solid var(--esc);font:400 19px/24px Anton,Impact,sans-serif;text-align:center;color:var(--tinta);pointer-events:none}.anima .andante>.n{animation:pula 1.3s ease-in-out infinite}
+.medidor{display:flex;align-items:center;gap:10px;margin:0 0 13px}.medidor .barrinha{flex:1;height:14px}.medidor span{font:400 17px/1 Anton,Impact,sans-serif;color:var(--verm)}
+.caras-n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}.caras-n button{background:#fff;border:3px solid #dccf98;border-radius:16px;padding:6px 4px 8px;display:grid;justify-items:center;gap:4px}.caras-n span{display:block;width:66px;aspect-ratio:248/283;border-radius:12px;overflow:hidden;background:#cbb9d6;filter:grayscale(1);opacity:.75}.caras-n svg{width:100%;height:100%;display:block}.caras-n .ja{border-color:var(--verde)}.caras-n .ja span{filter:none;opacity:1}.caras-n b{font-size:.92em}
+.cidade-q{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:13px}.cidade-q button{background:#fff;border:3px solid #dccf98;border-radius:14px;padding:9px 4px;display:grid;justify-items:center;gap:2px;min-height:88px;align-content:center}.cidade-q .ic{width:24px;height:24px;color:var(--roxo)}.cidade-q b{font-size:.86em;line-height:1.15;overflow-wrap:anywhere}.cidade-q small{color:#6b4a55}.cidade-q .ok{border-color:var(--verde)}.cidade-q .ok .ic{color:var(--verde)}.cidade-q .vez{border-color:var(--verm);background:#fff6d6}.cidade-q .fora{opacity:.6}
+.larga .cidade-q{grid-template-columns:repeat(4,minmax(0,1fr))}
+.turno-c{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:9px 10px;margin-bottom:8px}.turno-c b{flex:1;min-width:0;line-height:1.15}.turno-c strong{min-width:30px;text-align:center;font:400 22px/1 Anton,Impact,sans-serif;color:var(--verm)}.turno-c button{width:44px;height:44px;border-radius:12px;background:#ead9a0;font-weight:700;font-size:18px;flex:none}
+.escolhe button{background:#fff;padding:10px 8px;text-align:center}.escolhe button b{display:block}.escolhe button small{display:block;line-height:1.25;color:#5b3d48;margin-top:3px}.escolhe button[aria-pressed=true]{border-color:var(--verm);background:#fff6d6}.grade.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.linhas .ok b{color:var(--verde)}
+.fimcena .lado>.sub{width:auto;max-width:222px;font-weight:700;text-wrap:balance}
+.c-mapa .lug[data-lug="partido"][data-nome]::before{content:attr(data-nome);position:absolute;inset:auto auto 2% 50%;opacity:1;transform:translateX(-50%) rotate(-3deg);width:max-content;max-width:100%;padding:1.5px 3px 2px;border:1.5px solid #1b0a25;border-radius:3px;background:#b3162f;color:#ffe9a8;font:400 clamp(6.6px,1.8vmin,12px)/1.05 Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;text-align:center;text-wrap:balance;pointer-events:none;filter:brightness(calc(1 - .3*var(--noite,0)))}

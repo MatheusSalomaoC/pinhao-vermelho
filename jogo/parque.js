@@ -41,7 +41,8 @@ var Parque = function (H) {
     o.tela.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"), feira = b && b.dataset.lug === "feira"; if (!feira && (b || e.pointerType === "mouse")) return; if (cena) andar(cena.ponto(e)); });
     if (o.lugar === "parque") turma(o.dados);
     else if (o.lugar === "visita") recebe(dono, o.dados);
-    else if (visita) recebe(visita, o.dados);
+    else if (visita && o.lugar === "casa") recebe(visita, o.dados);
+    else if (H.povo) H.povo({ cena: cena, eu: eu, dados: o.dados, lugar: o.lugar, depois: depois });
   }
   function andar(p) {
     if (!eu) return; var m = document.createElement("i"); m.className = "alvo"; var c = eu.el.parentNode;

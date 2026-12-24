@@ -36,6 +36,17 @@ var Desenhos = (function () {
     jornal: '<path d="M2 4h16v16H5a3 3 0 0 1-3-3z"/><path d="M19 8h3.500v9a3 3 0 0 1-3.500 3z"/><path d="M5 7.500h10v3.500H5zM5 13.500h10M5 16.500h7" fill="var(--furo,#fff3bd)" stroke="var(--furo,#fff3bd)" stroke-width="1.300"/>',
     ideia: '<path d="M2 4h20v13H11l-5 4.500V17H2z"/><path d="M6 8.500h12M6 12.500h8" stroke="var(--furo,#fff3bd)" stroke-width="1.800" stroke-linecap="round"/>',
     lixo: '<path d="M4 7h16l-1.300 15H5.300z"/><path d="M2.500 3.500h6l1-2h5l1 2h6V6h-19z"/><path d="M9.500 10.500v8M14.500 10.500v8" stroke="var(--furo,#fff3bd)" stroke-width="1.600"/>',
+    cafe: '<path d="M3 8h14v7a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z"/><path d="M17 10h2a2.800 2.800 0 0 1 0 5.600h-2.500M7 1.500c-1.500 1.700 1.500 2.500 0 4.500M12 1.500c-1.500 1.700 1.500 2.500 0 4.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    banca: '<path d="M2.500 3h19l1.500 6a3.200 3.200 0 0 1-5.500 1.500 3.600 3.600 0 0 1-5.500 0 3.600 3.600 0 0 1-5.500 0A3.200 3.200 0 0 1 1 9z"/><path d="M4 13h16v9H4z"/><path d="M7 16h10" stroke="#fff3bd" stroke-width="2" stroke-linecap="round"/>',
+    plantio: '<path d="M11 22v-9C6 13 3 10 2.500 5 8 5 11 7.500 12 11c1-4.500 4-7.500 9.500-8 0 6-3 9.500-8 10v9z"/><path d="M4 22h16" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/>',
+    saude: '<rect x="2" y="2" width="20" height="20" rx="5"/><path d="M12 6.500v11M6.500 12h11" stroke="var(--furo,#fff3bd)" stroke-width="3.600" stroke-linecap="round"/>',
+    serraria: '<circle cx="12" cy="12" r="7.500"/><path d="M12 1.500l2 4h-4zM12 22.500l-2-4h4zM1.500 12l4-2v4zM22.500 12l-4 2v-4zM4.600 4.600l4.200 1.400L6 8.800zM19.400 19.400l-4.200-1.400 2.800-2.800zM4.600 19.400L6 15.200 8.800 18zM19.400 4.600L18 8.800 15.200 6z"/><circle cx="12" cy="12" r="2.600" fill="var(--furo,#fff3bd)"/>',
+    oficina: '<path d="M21.500 6.500l-4 4-4-4 4-4a6.500 6.500 0 0 0-8 8L2 18a2.800 2.800 0 0 0 4 4l7.500-7.500a6.500 6.500 0 0 0 8-8z"/>',
+    nucleo: '<path d="M12 1.500a7.500 7.500 0 0 0-4.500 13.500V18h9v-3A7.500 7.500 0 0 0 12 1.500z"/><path d="M8.500 20.500h7" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/>',
+    punho: '<path d="M6 8a1.900 1.900 0 0 1 3.300-1.300A1.900 1.900 0 0 1 12.600 6a1.900 1.900 0 0 1 3.200.8A1.900 1.900 0 0 1 19 8v5.500c0 2.200-1 3.500-2.300 4.500V22.500H8V18c-1.600-1-3-2.800-3-5 0-1.300.4-2 1-2.500z"/><path d="M9.300 7.500V11M12.600 7v4M15.800 7.500V11M6.500 12.500h6.500" fill="none" stroke="var(--furo,#fff3bd)" stroke-width="1.300" stroke-linecap="round"/>',
+    tamanho: '<path d="M12 1.500L1.500 9V22h21V9z"/><path d="M6 12h4v4H6zM14 12h4v4h-4zM10 18h4v4h-4z" fill="var(--furo,#fff3bd)"/>',
+    turmas: '<rect x="1.500" y="3" width="21" height="13" rx="1.500"/><path d="M5 7h9M5 11h6" stroke="var(--furo,#fff3bd)" stroke-width="1.800" stroke-linecap="round"/><path d="M4 22l2-4h12l2 4z"/>',
+    movuni: '<path d="M4 2h2.600v20.500H4z"/><path d="M6.600 3h15l-4 5.500 4 5.500h-15z"/>',
     pauta: '<path d="M5 3h14v19H5z"/><path d="M9 1.500h6V5H9z" fill="#f5c400"/><path d="M8 10h8M8 14h8M8 18h5" stroke="#fff3bd" stroke-width="1.800" stroke-linecap="round"/>'
   };
   function icone(n, classe) { return '<svg class="ic ' + (classe || "") + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + T[n] + "</svg>"; }

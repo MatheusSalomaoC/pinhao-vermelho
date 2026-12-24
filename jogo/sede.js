@@ -14,13 +14,14 @@ var Sede = function (H) {
   }
 
   /* ---- Loja: só vitrine, só visual ---- */
-  var VITRINE = [["Roupas do boneco", "Camiseta e jaqueta do Pinhão, macacão e roupas de época.", "roupa"], ["Cartas", "Molduras e roupas para as cartas que você já ganhou.", "album"], ["Bandeiras", "Tecidos, mastros e símbolos novos.", "exclusiva"], ["Sua casa", "Fachadas e móveis.", "casa"]];
+  var VITRINE = [["Roupas do boneco", "Camiseta e jaqueta do Pinhão, macacão e roupas de época.", "roupa"], ["Cartas", "Molduras e roupas para as cartas que você já ganhou.", "album"], ["Bandeiras", "Tecidos, mastros e símbolos novos.", "exclusiva"]];
   function loja() {
     H.abrirPainel("Loja", function (c) {
       c.appendChild(el("p", { class: "selo-breve", txt: "Em breve" }));
       c.appendChild(el("p", { class: "grande", txt: "Aqui só vai ter visual. Nada dá vantagem, e nada é vendido por sorteio." }));
       if (window.Boneco && Boneco.SKINS) c.appendChild(el("div", { class: "araras" }, Boneco.SKINS.map(function (k) { return el("button", { type: "button", "aria-label": "Provar: " + k.nome, clique: function () { provador(k.id); } }, el("span", { html: vestido(k, k.foco) })); })));
       VITRINE.forEach(function (v) { c.appendChild(H.cartao(v[2], v[0], v[1])); });
+      c.appendChild(el("h3", { class: "sec", txt: "Para a sua casa" })); c.appendChild(el("p", { class: "nota", txt: "Só para olhar por enquanto: nada está à venda." })); c.appendChild(H.casa.vitrine());
       c.appendChild(btn("Provar no meu boneco", function () { provador(); }, "am", "roupa"));
       c.appendChild(el("p", { class: "nota", css: "margin-top:12px", txt: "O que for comprado aqui fica para sempre." }));
     }, "loja");

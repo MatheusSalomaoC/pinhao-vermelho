@@ -27,9 +27,29 @@
    400,
    600,
    850,
-   1150,
-   1500,
-   1900
+   1100,
+   1350,
+   1600,
+   1850,
+   2100,
+   2350,
+   2600,
+   2850,
+   3100,
+   3350,
+   3600,
+   3850,
+   4100,
+   4350,
+   4600,
+   4850,
+   5100,
+   5350,
+   5600,
+   5850,
+   6100,
+   6350,
+   6600
   ]
  },
  "meta_diaria": {
@@ -72,14 +92,14 @@
     100,
     500,
     4000,
-    25000
+    12000
    ],
    "nivel": [
     1,
     2,
     3,
-    5,
-    7
+    4,
+    4
    ],
    "panfletagem_pessoas_por_dia": 2
   },
@@ -90,14 +110,14 @@
     150,
     800,
     6000,
-    35000
+    20000
    ],
    "nivel": [
     1,
     2,
     3,
     5,
-    7
+    6
    ],
    "cotizacao": 0.25
   },
@@ -113,7 +133,7 @@
     2,
     3,
     4,
-    6
+    5
    ],
    "consciencia": 0.1
   },
@@ -124,14 +144,14 @@
     300,
     1500,
     12000,
-    40000
+    25000
    ],
    "nivel": [
     2,
     3,
     4,
-    6,
-    7
+    5,
+    6
    ],
    "lugares": [
     25,
@@ -172,8 +192,9 @@
     ],
     "recrutamento": 0.15
    },
-   "queda_felicidade": 1.4,
-   "chance_inspiracao": 0.1
+   "queda_felicidade": 1.0,
+   "chance_inspiracao": 0.1,
+   "cansaco": 1.7
   },
   "anarquista": {
    "consciencia": 1.0,
@@ -191,7 +212,8 @@
      5,
      7
     ],
-    "horas_fora": 1
+    "horas_fora": 1,
+    "greve": 0.12
    },
    "queda_felicidade": 1.0,
    "chance_inspiracao": 0.25
@@ -212,7 +234,76 @@
      5,
      7
     ],
-    "comissao_desconto": 0.1
+    "comissao_desconto": 0.1,
+    "acordo": 0.1
+   },
+   "queda_felicidade": 1.0,
+   "chance_inspiracao": 0.1
+  },
+  "trotskista": {
+   "consciencia": 1.0,
+   "recrutamento": 1.15,
+   "cotizacao": 1.0,
+   "rifas": 0.85,
+   "melhoria": {
+    "nome": "Rede internacional",
+    "custo": [
+     400,
+     5000,
+     30000
+    ],
+    "nivel": [
+     3,
+     5,
+     7
+    ],
+    "acerto_alegra": 0.5,
+    "greve": 0.08
+   },
+   "queda_felicidade": 1.0,
+   "chance_inspiracao": 0.1
+  },
+  "maoista": {
+   "consciencia": 1.0,
+   "recrutamento": 0.85,
+   "cotizacao": 1.0,
+   "ouvir": 1.15,
+   "melhoria": {
+    "nome": "Linha de massas",
+    "custo": [
+     400,
+     5000,
+     30000
+    ],
+    "nivel": [
+     3,
+     5,
+     7
+    ],
+    "conversa_espera": 0.2
+   },
+   "queda_felicidade": 1.0,
+   "chance_inspiracao": 0.1
+  },
+  "zapatista": {
+   "consciencia": 1.0,
+   "recrutamento": 1.0,
+   "cotizacao": 1.0,
+   "cansaco": 0.7,
+   "consulta_minutos": 4,
+   "melhoria": {
+    "nome": "Assembleia que manda",
+    "custo": [
+     400,
+     5000,
+     30000
+    ],
+    "nivel": [
+     3,
+     5,
+     7
+    ],
+    "queda": 0.12
    },
    "queda_felicidade": 1.0,
    "chance_inspiracao": 0.1
@@ -263,7 +354,15 @@
   "fabrica-1": "dia",
   "fabrica-2": "dia",
   "padaria": "dia",
-  "prefeitura": "dia"
+  "prefeitura": "dia",
+  "campo": "dia",
+  "fazenda": "dia",
+  "mercado": "dia",
+  "farmacia": "dia",
+  "escola": "dia",
+  "universidade": "dia",
+  "madeireira": "dia",
+  "metalurgica": "dia"
  },
  "tarefas": {
   "_leia": "militantes ocupados pela panfletagem; os das rifas ficam em cada rifa (ocupa)",
@@ -284,5 +383,506 @@
   "insatisfeito": 35
  },
  "troca_identidade": 10000,
- "convite_dias": 3
+ "convite_dias": 3,
+ "cap1": {
+  "_leia": "Números do Capítulo 1. Custos em dinheiro do jogo; 1 dia do jogo = 20 minutos.",
+  "blocos": 18,
+  "ordem": [
+   "partido",
+   "padaria",
+   "mercado",
+   "fazenda",
+   "farmacia",
+   "escola",
+   "madeireira",
+   "metalurgica",
+   "universidade",
+   "prefeitura",
+   "escritorios"
+  ],
+  "abre": {
+   "partido": {
+    "bloco": 1,
+    "militantes": 60,
+    "melhoria": "mural"
+   },
+   "padaria": {
+    "bloco": 2,
+    "militantes": 90,
+    "melhoria": "estudo"
+   },
+   "mercado": {
+    "bloco": 3,
+    "militantes": 120,
+    "melhoria": "caixinha"
+   },
+   "fazenda": {
+    "bloco": 4,
+    "militantes": 160,
+    "melhoria": "banca"
+   },
+   "farmacia": {
+    "bloco": 6,
+    "militantes": 210,
+    "melhoria": "plantio"
+   },
+   "escola": {
+    "bloco": 7,
+    "militantes": 260,
+    "melhoria": "cafe"
+   },
+   "madeireira": {
+    "bloco": 9,
+    "militantes": 330,
+    "melhoria": "turmas"
+   },
+   "metalurgica": {
+    "bloco": 11,
+    "militantes": 420,
+    "melhoria": "serraria"
+   },
+   "universidade": {
+    "bloco": 13,
+    "militantes": 500,
+    "melhoria": "nucleo"
+   },
+   "prefeitura": {
+    "bloco": 14,
+    "militantes": 580,
+    "melhoria": "movuni"
+   },
+   "escritorios": {
+    "bloco": 16,
+    "militantes": 700,
+    "melhoria": "oficina"
+   }
+  },
+  "sede": {
+   "aluguel": 2000,
+   "dias": 7,
+   "compra": 100000,
+   "desconto": 0.3,
+   "acolhe": 45,
+   "lugares": [
+    60,
+    140,
+    260,
+    420,
+    620,
+    900
+   ]
+  },
+  "melhorias": {
+   "tamanho": {
+    "nome": "Tamanho da sede",
+    "custo": [
+     12000,
+     45000,
+     130000,
+     300000,
+     700000
+    ],
+    "nivel": [
+     6,
+     9,
+     13,
+     19,
+     25
+    ],
+    "madeira": [
+     0,
+     0,
+     0,
+     40,
+     120
+    ]
+   },
+   "nucleo": {
+    "nome": "Núcleo de formação",
+    "custo": [
+     8000,
+     25000,
+     60000,
+     120000,
+     220000
+    ],
+    "nivel": [
+     5,
+     8,
+     12,
+     16,
+     20
+    ],
+    "consciencia": 0.03
+   },
+   "cafe": {
+    "nome": "Café da manhã",
+    "custo": [
+     4000,
+     10000,
+     20000,
+     36000,
+     60000
+    ],
+    "nivel": [
+     6,
+     8,
+     9,
+     10,
+     11
+    ],
+    "alegria": 0.6
+   },
+   "banca": {
+    "nome": "Banca da cooperativa",
+    "custo": [
+     2500,
+     5000,
+     9000,
+     14000,
+     22000
+    ],
+    "nivel": [
+     6,
+     6,
+     7,
+     7,
+     8
+    ],
+    "vende": 0.05,
+    "consumo": 0.04
+   },
+   "plantio": {
+    "nome": "Plantio",
+    "custo": [
+     6000,
+     12000,
+     22000,
+     35000,
+     52000
+    ],
+    "nivel": [
+     8,
+     9,
+     9,
+     10,
+     11
+    ]
+   },
+   "turmas": {
+    "nome": "Turmas",
+    "custo": [
+     18000,
+     30000,
+     46000,
+     68000,
+     98000
+    ],
+    "nivel": [
+     12,
+     13,
+     13,
+     14,
+     15
+    ]
+   },
+   "serraria": {
+    "nome": "Serraria",
+    "custo": [
+     25000,
+     42000,
+     65000,
+     95000,
+     140000
+    ],
+    "nivel": [
+     15,
+     16,
+     16,
+     17,
+     18
+    ],
+    "madeira": [
+     0,
+     10,
+     20,
+     35,
+     50
+    ]
+   },
+   "oficina": {
+    "nome": "Oficina",
+    "custo": [
+     60000,
+     90000,
+     130000,
+     190000,
+     270000
+    ],
+    "nivel": [
+     18,
+     20,
+     21,
+     23,
+     24
+    ],
+    "metal": [
+     0,
+     10,
+     20,
+     35,
+     50
+    ]
+   },
+   "movuni": {
+    "nome": "Movimento universitário",
+    "custo": [
+     50000,
+     70000,
+     100000,
+     145000,
+     200000
+    ],
+    "nivel": [
+     21,
+     21,
+     21,
+     22,
+     22
+    ],
+    "consciencia": 0.015
+   }
+  },
+  "org": {
+   "conversa": 8,
+   "de_novo": 3,
+   "dono": [
+    20,
+    45,
+    70
+   ]
+  },
+  "tarefas": {
+   "reuniao": {
+    "minutos": 20,
+    "ocupa": 6,
+    "custo": 0,
+    "org": 4,
+    "alegria": 1
+   },
+   "mutirao": {
+    "minutos": 20,
+    "ocupa": 8,
+    "custo": 100,
+    "org": 6,
+    "aprov": 2,
+    "alegria": 1
+   },
+   "campanha": {
+    "minutos": 30,
+    "ocupa": 10,
+    "custo": 400,
+    "org": 6,
+    "gente": 3
+   },
+   "posto": {
+    "minutos": 40,
+    "ocupa": 8,
+    "custo": 600,
+    "org": 4,
+    "remedios": 5,
+    "alegria": 1
+   },
+   "social": {
+    "minutos": 40,
+    "ocupa": 12,
+    "custo": 400,
+    "org": 6,
+    "aprov": 3,
+    "gente": 2
+   },
+   "fundamental": {
+    "minutos": 60,
+    "ocupa": 10,
+    "custo": 800,
+    "org": 4,
+    "formados": 5
+   },
+   "medio": {
+    "minutos": 120,
+    "ocupa": 15,
+    "custo": 1500,
+    "org": 5,
+    "formados": 10
+   },
+   "vestibular": {
+    "minutos": 90,
+    "ocupa": 10,
+    "custo": 1000,
+    "org": 4,
+    "consc": 5
+   },
+   "gremio": {
+    "minutos": 45,
+    "ocupa": 10,
+    "custo": 1000,
+    "mov": "secundarista",
+    "passo": 6
+   },
+   "avancada": {
+    "minutos": 120,
+    "ocupa": 25,
+    "custo": 5000,
+    "org": 6,
+    "consc": 15
+   },
+   "movimento": {
+    "minutos": 45,
+    "ocupa": 15,
+    "custo": 3000,
+    "mov": "universitario",
+    "passo": 4
+   },
+   "chapa": {
+    "minutos": 45,
+    "ocupa": 20,
+    "custo": 1500,
+    "sind": 5
+   },
+   "comicio": {
+    "minutos": 45,
+    "ocupa": 25,
+    "custo": 6000,
+    "campanha": 6,
+    "aprov": 1
+   },
+   "fora": {
+    "minutos": 45,
+    "ocupa": 25,
+    "custo": 5000,
+    "forca": 5,
+    "aprov": 1
+   }
+  },
+  "formados": {
+   "cada": 25,
+   "mais_rapido": 0.02,
+   "maximo": 0.2
+  },
+  "sindicato": {
+   "bloco": 8,
+   "conversa": 5
+  },
+  "coop": {
+   "salarios": [
+    {
+     "nome": "baixo",
+     "paga": 2,
+     "rende": 0.9,
+     "alegria": -1
+    },
+    {
+     "nome": "justo",
+     "paga": 4,
+     "rende": 1,
+     "alegria": 0
+    },
+    {
+     "nome": "alto",
+     "paga": 7,
+     "rende": 1.1,
+     "alegria": 1
+    }
+   ],
+   "pessoas_por_insumo": 5,
+   "parte_zapatista": 0.25,
+   "cansa": 0.5,
+   "fazenda": {
+    "preco": 40000,
+    "gente": 15,
+    "rende": 1.0,
+    "melhoria": "plantio"
+   },
+   "madeireira": {
+    "preco": 90000,
+    "gente": 25,
+    "rende": 0.6,
+    "melhoria": "serraria"
+   },
+   "metalurgica": {
+    "preco": 150000,
+    "gente": 35,
+    "rende": 0.45,
+    "melhoria": "oficina"
+   }
+  },
+  "precos": {
+   "alimentos": 8,
+   "madeira": 14,
+   "metal": 20,
+   "insumos": 6
+  },
+  "banca_por_dia": 60,
+  "alimentos_por_cesta": 5,
+  "cafe": {
+   "por_pessoa": 0.6,
+   "alegria": 2.5
+  },
+  "formacao": {
+   "vagas": 6,
+   "por_hora": 0.2
+  },
+  "vantagem": {
+   "sindicato": 0.15,
+   "padaria": 0.25,
+   "mercado": 0.15,
+   "farmacia": 0.15,
+   "escola": 0.15,
+   "secundarista": 0.15,
+   "madeireira": 0.1,
+   "metalurgica": 0.15,
+   "universidade": 0.1,
+   "prefeitura": 0.15
+  },
+  "reclamacao": 0.25,
+  "crise": {
+   "saida": 20,
+   "sai_por_dia": 0.02,
+   "racha": 10,
+   "racha_leva": 0.2,
+   "conversas": 3
+  },
+  "pref": {
+   "dias": 20,
+   "vence": 60,
+   "resposta": 3,
+   "disputa": [
+    "leninista",
+    "social-democrata",
+    "trotskista"
+   ],
+   "governa": [
+    "social-democrata"
+   ],
+   "tribuna": [
+    "leninista",
+    "trotskista"
+   ],
+   "mandato": 50
+  },
+  "greve": {
+   "custo": 25000,
+   "dias": 3,
+   "cansa": 2,
+   "cestas": 10,
+   "conquista": 0.05,
+   "geral": {
+    "custo": 250000,
+    "dias": 7,
+    "militantes": 800,
+    "cestas": 200,
+    "remedios": 60
+   }
+  }
+ }
 }

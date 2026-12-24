@@ -66,7 +66,7 @@ var Bandeira = (function () {
   function detalhe(c) { return CLARAS[c] ? CORES.preto : CORES.creme; }
   function objeto(o) { var d = S[o.i] || S.estrela, t = TAM[o.t] || 82; return '<svg x="' + (o.x * 3 - t / 2) + '" y="' + (o.y * 2 - t / 2) + '" width="' + t + '" height="' + t + '" viewBox="0 0 100 100" fill="currentColor" overflow="visible" style="color:' + cor(o.c) + ";--f:" + detalhe(o.c) + '">' + d[1] + "</svg>"; }
   function partes(b) { return (MODELOS[b.m] || MODELOS.lisa)[1]; }
-  function miolo(b) { return partes(b).map(function (x, i) { return '<g fill="' + cor(b.c[i]) + '" data-parte="' + i + '">' + x[1] + "</g>"; }).join("") + (b.o || []).map(objeto).join(""); }
+  function miolo(b) { b = b || { m: "lisa", c: ["vermelho"] }; return partes(b).map(function (x, i) { return '<g fill="' + cor(b.c[i]) + '" data-parte="' + i + '">' + x[1] + "</g>"; }).join("") + (b.o || []).map(objeto).join(""); }
   /* solta: só o pano, sem moldura, para encaixar no cenário */
   function desenho(b, solta) {
     b = b || { m: "lisa", c: ["cinza"], o: [] };

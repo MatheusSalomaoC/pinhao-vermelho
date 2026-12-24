@@ -7,8 +7,8 @@
   var lugarAtual = "mapa", painel = null, sujo = false, ultimoSalvo = 0, parado = false, espera = null, larga = false, W = 1080, H = 1920;
   var ic = Desenhos.icone, $ = function (id) { return document.getElementById(id); };
   var jogo = $("jogo"), palco = $("palco"), barra = $("barra"), faixa = $("faixa"), rodape = $("rodape"), camada = $("camada"), avisos = $("avisos"), cartaz = $("cartaz");
-  var ARTE = "arte/", VA = "9", V = ".webp?v=" + VA, MIN = 60000;     /* trocar VA quando a arte mudar */
-  var MAIS, SEDE, PARQUE, ABERTURA = {}, CARTAS = {}, temMapas = false, momento = false, naCapa = false;
+  var ARTE = "arte/", VA = "10", V = ".webp?v=" + VA, MIN = 60000;     /* trocar VA quando a arte mudar */
+  var MAIS, SEDE, PARQUE, CASA, CAP = null, ABERTURA = {}, CARTAS = {}, temMapas = false, momento = false, naCapa = false;
 
   /* ---- Ajudas ---- */
   function tempo() { return base + (performance.now() - p0) + ((s && s.salto) || 0); }
@@ -34,6 +34,10 @@
   function mistura(v) { v = v.slice(); for (var i = v.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = v[i]; v[i] = v[j]; v[j] = x; } return v; }
   function retrato(id) { return ARTE + "retrato-" + id + V; }
   function pct(v, t) { return (v / t * 100).toFixed(3) + "%"; }
+  function numero_t(x) { return +x.id.slice(1); }
+  /* no Prólogo o livro tem 5 trechos; no Capítulo 1, 18 blocos de 5 */
+  function livroTodo() { return s.c1 ? C.trechos : C.trechos.filter(function (x) { return numero_t(x) <= 5; }); }
+  function blocoDe(x) { return Math.ceil(numero_t(x) / 5) - 1; }
   function trechoDe(id) { return C.trechos.filter(function (t) { return t.id === id; })[0]; }
   function pergunta(qid) { return trechoDe("t" + qid.split(".")[0]).perguntas.filter(function (q) { return q.id === qid; })[0]; }
   function visto(k) { if (s.vistas[k]) return true; s.vistas[k] = 1; return false; }
@@ -66,7 +70,8 @@
     cartazAberto = setTimeout(proximoCartaz, 5200 + (c.linhas ? 900 * c.linhas.length : 0));
   }
   function guardaCartaz() { if (!noCartaz) return; if (performance.now() - abriuCartaz < 2500) { noCartaz.som = null; filaCartaz.unshift(noCartaz); } cartaz.textContent = ""; clearTimeout(cartazAberto); cartazAberto = noCartaz = null; }
-  function avisaLotou() { destaque({ ic: "gente", titulo: "Grupo lotado: " + num(s.militantes) + " de " + M.lugares(s), txt: "Não cabe mais gente. Melhore o canto de reunião, no vestiário do porto.", som: "cheio", tipo: "alerta" }); }
+  function ondeCabe() { return s.c1 && s.c1.abertos.partido && s.up.canto >= 5 ? "Aumente o tamanho da sede." : "Melhore o canto de reunião, no vestiário do porto."; }
+  function avisaLotou() { destaque({ ic: "gente", titulo: "Grupo lotado: " + num(s.militantes) + " de " + M.lugares(s), txt: "Não cabe mais gente. " + ondeCabe(), som: "cheio", tipo: "alerta" }); }
 
   /* ---- Salvar ---- */
   function mudou() { sujo = true; if (!espera) espera = setTimeout(function () { espera = null; salvar(); }, 2500); }
@@ -109,8 +114,8 @@
   /* Personagem grande com balão. acoes: [[texto, função, classe]] ; mais: {nota, topo, antes, pular} */
   function fala(quem, nome, txt, acoes, mais) {
     mais = mais || {}; painel = { fala: true }; guardaCartaz(); avisos.textContent = "";
-    var ac = el("div", { class: "acoes" }), at = Ator.criar(quem);
-    Ator.humor(at, mais.ruim);
+    var ac = el("div", { class: "acoes" }), gente1 = typeof quem === "object" ? quem : null, at = gente1 ? el("div", { class: "quem ator gente1", "data-id": quem.id, "aria-hidden": "true", html: quem.svg }) : Ator.criar(quem);
+    if (gente1) quem = gente1.id; else Ator.humor(at, mais.ruim);
     acoes.forEach(function (a) { ac.appendChild(a[2] === "op" ? el("button", { type: "button", class: "op", txt: a[0], clique: a[1] }) : btn(a[0], a[1], a[2] || "am")); });
     if (mais.pular) ac.appendChild(el("button", { type: "button", class: "pular", txt: "Pular", clique: mais.pular }));
     var balao = el("div", { class: "balao" }, [el("small", { txt: nome }), mais.antes ? el("p", { class: "antes", txt: mais.antes }) : null, el("div", { txt: txt }), mais.nota ? el("p", { class: "av", txt: mais.nota }) : null]);
@@ -120,7 +125,7 @@
     var cx = el("section", { class: "fala", role: "dialog", "aria-modal": "true", "aria-label": nome }, [mais.topo, at, el("div", { class: "texto" }, [balao, eu, ac])]);
     limpar(); camada.appendChild(el("div", { class: "veu" })); camada.appendChild(cx);
     ac.firstChild.focus({ preventScroll: true });
-    dizer(at, quem, (mais.antes ? mais.antes + " " : "") + txt);
+    dizer(at, gente1 ? gente1.voz : quem, (mais.antes ? mais.antes + " " : "") + txt);
     return cx;
   }
   /* Palavras de quem já milita, explicadas a quem é de fora. Só quando a pessoa pediu (s.explica), uma vez cada. */
@@ -201,6 +206,8 @@
     rodape.appendChild(el("button", { type: "button", id: "ir", class: "redondo", "aria-label": "Voltar ao mapa", html: ic("mapa"), clique: function () { irPara(lugarAtual === "visita" ? "parque" : "mapa"); } }));
     rodape.appendChild(el("button", { type: "button", id: "meta", clique: function () { var o = objetivo(); if (o.f) o.f(); } }));
     rodape.appendChild(el("button", { type: "button", id: "b-mel", class: "redondo", "aria-label": "Melhorias", clique: pMelhorias }, [el("span", { html: ic("sobe") }), el("small", { txt: "Melhorias" })]));
+    rodape.appendChild(el("button", { type: "button", id: "b-arruma", class: "redondo", "aria-label": "Arrumar a casa", clique: function () { CASA.escolha(); } }, [el("span", { html: ic("casa") }), el("small", { txt: "Arrumar" })]));
+    rodape.appendChild(el("button", { type: "button", id: "b-nucleo", class: "redondo", "aria-label": "Núcleo deste lugar", clique: function () { CAP.nucleo(lugarAtual); } }, [el("b"), el("small", { txt: "Núcleo" })]));
     [["b-frases", "Frases", "ideia", function () { PARQUE.frases(); }], ["b-gestos", "Gestos", "mao", function () { PARQUE.gestos(); }], ["b-amigos", "Amigos", "gente", function () { PARQUE.amigos(); }]].forEach(function (b) { rodape.appendChild(el("button", { type: "button", id: b[0], class: "social", clique: b[3] }, [el("span", { html: ic(b[2]) }), el("b", { txt: b[1] })])); });
   }
   function som(c) { Som.ajustar(c); s.som = { musica: Som.cfg.musica, voz: Som.cfg.voz, efeito: Som.cfg.efeito, mudo: Som.cfg.mudo }; pintaSom(); mudou(); }
@@ -221,7 +228,7 @@
     if (ant.obj !== k) { ant.obj = k; $("meta").innerHTML = ic(o.ic || "exclusiva"); $("meta").appendChild(el("span", {}, [el("small", { txt: o.sub || "Próximo passo" }), el("span", { txt: o.t })])); }
     $("ir").hidden = lugarAtual === "mapa"; var junto = lugarAtual === "parque" || lugarAtual === "visita"; jogo.classList.toggle("junto", junto);
     if (junto) { var nv = PARQUE.novos(); $("b-amigos").dataset.n = nv || ""; }
-    var qt = Object.keys(s.up).filter(podeComprar).length; $("b-mel").classList.toggle("tem", qt > 0 && !noite()); $("b-mel").hidden = !s.conversas || junto; $("meta").hidden = junto;
+    var qt = Object.keys(s.up).filter(podeComprar).length; $("b-mel").classList.toggle("tem", qt > 0 && !noite()); $("b-arruma").hidden = lugarAtual !== "casa"; var nu = CAP && s.c1 && CAP.organiza(), cid = CAP && s.c1 && CAP.eLugar(lugarAtual); $("b-mel").hidden = !s.conversas || junto || lugarAtual === "casa" || cid; $("b-nucleo").hidden = !nu; if (nu) $("b-nucleo").querySelector("b").textContent = CAP.quanto() + "%"; $("meta").hidden = junto;
     /* luz do dia: escurece perto da metade do ciclo e clareia no fim */
     var g = 0.03, esc = f < 0.5 - g ? (f < g ? 0.5 - f / g / 2 : 0) : f < 0.5 + g ? (f - 0.5 + g) / (2 * g) : f > 1 - g ? 1 - (f - 1 + g) / g / 2 : 1;
     jogo.style.setProperty("--noite", esc.toFixed(3)); jogo.style.setProperty("--crep", (Math.sin(esc * Math.PI) * 0.42).toFixed(3));
@@ -283,7 +290,7 @@
   }
   function sufixo() { return larga ? "-larga" : ""; }
   function duas(nome, classe) { return [el("img", { src: ARTE + nome + "-dia" + V, alt: "", class: classe }), el("img", { src: ARTE + nome + "-noite" + V, alt: "", class: "noite " + (classe || "") })]; }
-  function liberado(id) { return id === "porto" || id === "casa" || id === "sede" || id === "parque" || id === "visita" || (id === "biblioteca" && M.bibliotecaAberta(s)) || (id === "escritorios" && !!s.comissao); }
+  function liberado(id) { return id === "porto" || id === "casa" || id === "sede" || id === "parque" || id === "visita" || (id === "biblioteca" && M.bibliotecaAberta(s)) || (id === "escritorios" && !!s.comissao && !s.c1) || (!!CAP && CAP.aberto(id)); }
   function irPara(l) { lugarAtual = l; mudaCena(); fechar(); if (l === "visita") aviso("Você está na casa de " + PARQUE.dono().nome + ".", "casa"); }
   /* Câmera do parque: segue o boneco e para nas bordas. No passeio, fica no ponto que o Salomão mostra. */
   var mundo = null, cam = null, camFixa = null, paraVida = null;
@@ -297,17 +304,19 @@
     camFixa = [(r.left + r.width / 2 - q.left) / q.width * mundo.w, (r.top + r.height / 2 - q.top) / q.height * mundo.h]; camera(null, 0);
   }
   function mudaCena() {
-    var visita = lugarAtual === "visita", l = visita ? "casa" : lugarAtual, d = P[l], mapa = l === "mapa", parque = !!d.mundo, X = parque ? d.mundo[0] : W, Y = parque ? d.mundo[1] : H, arte = parque ? l : l + sufixo();
+    var visita = lugarAtual === "visita", l = visita ? "casa" : lugarAtual, d = l === "casa" ? CASA.cena(P.casa, visita) : P[l], mapa = l === "mapa", parque = !!d.mundo, X = parque ? d.mundo[0] : W, Y = parque ? d.mundo[1] : H, arte = parque ? l : l + sufixo();
     var cena = el("div", { class: "cena c-" + l + (parque ? " grande-c" : "") }), dentro = cena;
     PARQUE.sair(); if (paraVida) paraVida(); mundo = cam = camFixa = null;
     if (parque) { dentro = el("div", { class: "mundo", css: "width:" + X / W * 100 + "%;height:" + Y / H * 100 + "%" }); cena.appendChild(dentro); mundo = { el: dentro, w: X, h: Y }; }
     duas(arte).forEach(function (i) { dentro.appendChild(i); });
-    function onde(o) { return "left:" + pct(o.x, X) + ";top:" + pct(o.y, Y) + ";width:" + pct(o.w, X) + ";height:" + pct(o.h, Y); }
+    function onde(o) { if (o.length) o = { x: o[0], y: o[1], w: o[2], h: o[3] }; return "left:" + pct(o.x, X) + ";top:" + pct(o.y, Y) + ";width:" + pct(o.w, X) + ";height:" + pct(o.h, Y); }
+    if (mapa && d.casinha) dentro.appendChild(CASA.fachada(d.casinha, onde(d.casinha), sufixo()));
     if (mapa) (d.sobreposicoes || []).forEach(function (o) { if (liberado(o.id)) duas("mapa" + sufixo() + "-" + o.id).forEach(function (i) { i.style.cssText = onde(o); dentro.appendChild(i); }); });
-    if (l === "casa" && (visita || s.bandeira)) (d.lugares || []).forEach(function (o) { var p = o.pano || (o.id === "bandeira" && d.pano); if (p) dentro.appendChild(el("div", { class: "pano", css: onde(p), html: Bandeira.desenho(visita ? PARQUE.pano() : s.bandeira, true) })); });
-    paraVida = Vida.monta({ nome: arte, vida: d.vida }, dentro, X, Y, function (n) { return ARTE + n + V; }, noite, function () { return !!s.calmo; });
+    if (l === "casa" && d.moveis) dentro.appendChild(CASA.moveis(P.casa, W, H, visita));
+    if ((l === "casa" || l === "partido") && (visita || s.bandeira)) (d.lugares || []).forEach(function (o) { var p = o.pano || (o.id === "bandeira" && d.pano); if (p) dentro.appendChild(el("div", { class: "pano", css: onde(p), html: Bandeira.desenho(visita ? PARQUE.pano() : s.bandeira, true) })); });
+    paraVida = Vida.monta({ nome: arte, vida: d.vida }, dentro, X, Y, function (n) { return ARTE + n + V; }, noite, function () { return !!s.calmo; }, function () { return M.minutoDoDia(s, tempo()) / 60; });
     dentro.appendChild(el("div", { class: "crep" }));
-    function caixa(o, classe, f, filhos) { dentro.appendChild(el("button", { type: "button", class: classe, "data-lug": o.id, "data-nome": o.rotulo, "aria-label": o.rotulo, clique: f, css: onde(o) }, filhos)); }
+    function caixa(o, classe, f, filhos) { dentro.appendChild(el("button", { type: "button", class: classe, "data-lug": o.id, "data-nome": nomeDe(o) || null, "aria-label": nomeDe(o) || "Prédio sem nome", clique: f, css: onde(o) }, filhos)); }
     var teto = parque ? 0 : larga ? 185 : 330, borda = larga ? 90 : 130;
     /* só o sinal "!" quando há algo a fazer; o nome aparece ao passar o mouse */
     function marca(id, x, y) { dentro.appendChild(el("span", { class: "marca", "data-et": id, "aria-hidden": "true", css: "left:" + pct(Math.max(borda, Math.min(X - borda, x)), X) + ";top:" + pct(Math.max(y, teto), Y) })); }
@@ -328,6 +337,8 @@
     if (d.andar && s.boneco) PARQUE.entrar({ lugar: lugarAtual, dados: d, el: dentro, W: X, H: Y, tela: cena, camera: parque ? camera : null, visivel: function (b) { return !cam || (Math.abs(b.x - cam[0]) < W / 2 + 260 && b.y > cam[1] - H / 2 - 40 && b.y - d.andar.altura * 1.5 < cam[1] + H / 2); } });
     $("fundo").style.backgroundImage = "url(" + ARTE + arte + "-dia" + V + ")";
   }
+  /* O prédio ao lado da casa não tem nome até o grupo abrir a sede. */
+  function nomeDe(o) { return o.id === "partido" ? (s.c1 && CAP ? CAP.nomeSede(true) : "") : o.rotulo; }
   function guardaRoupa() { painel = { fala: true }; MAIS.criar(function () { PARQUE.vestir(); fechar(); }, fechar); }
   function etiquetas() {
     var fecha = lugarAtual === "mapa" && noite();
@@ -341,6 +352,9 @@
   function alerta(id) {
     var t = tempo();
     if (id.slice(0, 2) === "p:") return (lugarAtual === "porto" || lugarAtual === "biblioteca") && !noite() && t >= s.conversa_em && !lotado() && primeiroDaFila() === id.slice(2);
+    if (CAP && s.c1 && CAP.eLugar(lugarAtual)) return CAP.alerta(id);
+    if (CAP && s.c1 && lugarAtual === "mapa" && CAP.eLugar(CAP.cena(id))) return CAP.alerta(id);
+    if (id === "quadro") return !!CAP && CAP.alertaPorto();
     if (id === "mural") return podeComprar("mural") || (s.up.mural > 0 && !s.panfletagem && !M.podePanfletar(s));
     if (id === "cozinha") return podeComprar("caixinha") || !s.rifas.length && N.rifas.some(function (r, i) { return !M.podeRifa(s, i); });
     if (id === "vestiario") return podeComprar("canto");
@@ -350,7 +364,7 @@
     if (id === "revisao") return falta5();
     if (id === "caderno") return falta5() || (!!livre() && !(s.trechos[livre().id] || {}).lido);
     if (id === "cama") return noite();
-    if (id === "porto") return !noite() && ["mural", "cozinha", "vestiario", "armazem", "mesa"].some(alerta);
+    if (id === "porto") return !noite() && ["mural", "cozinha", "vestiario", "armazem", "mesa", "quadro"].some(alerta);
     if (id === "biblioteca") return M.bibliotecaAberta(s) && (falta5() || (noite() && !!livre() && !(s.trechos[livre().id] || {}).lido));
     if (id === "parque") return PARQUE.novos() > 0;
     if (id === "casa") return noite();
@@ -392,20 +406,25 @@
   }
 
   /* ---- Próximo passo: sempre diz o que fazer e por quê ---- */
-  function proximoTrecho() { return C.trechos.filter(function (t) { return !(s.trechos[t.id] || {}).pronto; })[0]; }
+  function proximoTrecho() { return livroTodo().filter(function (t) { return !(s.trechos[t.id] || {}).pronto; })[0]; }
   function livre() { var p = proximoTrecho(); return p && tempo() >= ((s.trechos[p.id] || {}).trava || 0) ? p : null; }
   function noPorto(f) { return function () { if (!M.funciona(s, "porto", tempo())) return anoiteceu(); if (lugarAtual !== "porto") irPara("porto"); f(); }; }
   function objetivo() {
     var t = tempo(), p = proximoTrecho(), pl = livre(), x = M.comissao(s), g = x.itens[2], d = x.itens[3], canto = M.melhoria(s, "canto");
     if (!s.vistas.f_porto && !noite()) return { t: "Entre no porto", sub: "É lá que o grupo se reúne", ic: "porto", f: function () { if (lugarAtual !== "mapa") irPara("mapa"); tocar("porto"); } };
     if (s.modelo && !s.nome) return { t: "Escolha nome e bandeira", sub: "O grupo precisa de uma cara", ic: "exclusiva", f: function () { identidade(true); } };
-    if (s.vistas.entregou) return { t: "Prólogo concluído!", sub: s.nome, ic: "exclusiva", f: fimDoPrologo };
+    if (s.vistas.entregou && !s.c1) return { t: "Comece o Capítulo 1", sub: "Prólogo concluído!", ic: "exclusiva", f: fimDoPrologo };
     if (noite()) {
       /* de noite o grupo não está: só o que dá para fazer sozinho */
       var so = lugarAtual === "biblioteca" || lugarAtual === "casa";
       if (pl && !(s.trechos[pl.id] || {}).lido) return { t: "Adiante a leitura", sub: "De dia é só responder com o grupo", ic: "livro", f: function () { if (!so) irPara("casa"); ler(pl.id); } };
       if (falta5()) return { t: "Faça a revisão diária", sub: "Rende cotização em dobro", ic: "livro", f: function () { if (!so) irPara("casa"); revisar(); } };
       return { t: "O porto abre às " + abre(), sub: "Durma para pular a noite", ic: "lua", f: function () { if (lugarAtual !== "casa") irPara("casa"); pDormir(); } };
+    }
+    if (s.c1) {
+      if (lotado()) { var tam = s.c1.abertos.partido && (!canto || canto.falta === "max"); if (!tam && canto && !canto.falta) return { t: "Melhore o canto de reunião", sub: "Lotou: não cabe mais gente", ic: "canto", f: noPorto(pVestiario) }; if (tam && !CAP.obra("tamanho").falta) return { t: "Aumente a sede", sub: "Lotou: não cabe mais gente", ic: "tamanho", f: function () { CAP.irMelhoria("tamanho"); } }; }
+      if (CAP.faltaGente() && !lotado() && !s.panfletagem && !M.podePanfletar(s) && (s.trechos[(livroTodo()[5] || {}).id] || {}).pronto) return { t: "Ligue a panfletagem, no mural", sub: "Falta gente para o próximo lugar", ic: "panfleto", f: noPorto(pMural) };
+      return CAP.objetivo(pl ? { t: "Estude: " + pl.titulo, sub: "Bloco " + blocoDe(pl) + " de " + N.cap1.blocos, ic: "livro", f: noPorto(function () { ler(pl.id); }) } : null);
     }
     if (lugarAtual === "casa") return { t: "Volte para o porto", sub: "Já é dia: o pessoal está lá", ic: "sol", f: function () { irPara("porto"); } };
     if (s.comissao) return { t: "Entregue a pauta nos Escritórios", sub: "É para isso que o grupo se formou", ic: "pauta", f: function () { irPara("mapa"); entrega(); } };
@@ -430,14 +449,17 @@
     if (lugarAtual === "mapa") {
       var nome = o ? o.rotulo : "";
       if (id === "biblioteca" && !liberado(id)) return aviso("Biblioteca: abre no nível " + N.abre.biblioteca_nivel + " de Consciência.", "cadeado");
-      if (id === "escritorios" && !liberado(id)) return aviso("Escritórios: abrem quando a comissão de fábrica estiver formada.", "cadeado");
-      if (!liberado(id)) return aviso(nome + ": fechado por enquanto. Abre nos próximos capítulos.", "cadeado");
+      if (id === "escritorios" && !s.c1 && !liberado(id)) return aviso("Escritórios: abrem quando a comissão de fábrica estiver formada.", "cadeado");
+      if (!liberado(id)) return CAP && s.c1 ? CAP.fechado(id) : aviso(id === "partido" ? "Este prédio está fechado e sem placa. Ninguém do grupo sabe ainda o que vai ser dele." : nome + ": fechado por enquanto. Abre no Capítulo 1.", "cadeado");
       if (!M.funciona(s, id, tempo())) { if (id === "porto") return anoiteceu(); return aviso(nome + ": fechado à noite. Abre às " + abre() + ".", "lua"); }
-      if (id === "escritorios") return s.vistas.entregou ? aviso("A pauta foi entregue. O capítulo 1 vem aí.", "pauta") : entrega();
+      if (id === "escritorios" && !s.c1) return s.vistas.entregou ? fimDoPrologo() : entrega();
+      if (CAP) id = CAP.cena(id);
       irPara(id); mudou();
       if (id === "porto" && !s.vistas.f_porto) salomao("porto", function () { passeioPorto(function () { manhaCheia(); salomao("primeira_conversa", fechar, "Certo"); }); }, "Mostrar o porto");
       return conhecer();
     }
+    if (CAP && s.c1 && CAP.eLugar(lugarAtual)) return CAP.tocar(id);
+    if (id === "quadro" && CAP && s.c1 && s.c1.abertos.partido) return CAP.quadroDoPorto();
     ({ mural: pMural, mesa: pMesa, cozinha: pCozinha, vestiario: pVestiario, armazem: pArmazem, quadro: pQuadro, guardaroupa: guardaRoupa, loja: SEDE.loja, apoiase: SEDE.apoia, estudio: SEDE.estudio, redacao: SEDE.redacao, sugestoes: SEDE.sugestoes, provador: SEDE.provador, livros: pLivros, revisao: pRevisao, glossario: pGlossario, estudo: pMesa, cama: pDormir, caderno: pCaderno, saida: function () { irPara("mapa"); }, feira: function () { if (PARQUE.viuFeira) return; PARQUE.viuFeira = true; aviso("A feira ainda vai ganhar uma atividade. Em breve!", "exclusiva"); }, bandeira: function () { if (s.nome) identidade(); else pGrupo(); } }[id] || function () {})();
   }
 
@@ -453,7 +475,11 @@
     conversar(o);
   }
   function conversar(o) {
-    var minhas = C.conversas.filter(function (c) { return c.quem === o.id; }), k = "c2_" + o.id, n = s.vistas[k] || 0, c = minhas[n % minhas.length], i = 0, pontos = 0, max = 0, antes = "", notas = [], ultima = 2;
+    var minhas = C.conversas.filter(function (c) { return c.quem === o.id; }), k = "c2_" + o.id, n = s.vistas[k] || 0; if (minhas.length) dialogo(o, minhas[n % minhas.length], k, n);
+  }
+  /* o: { id, rotulo } de quem fala. No Capítulo 1 vêm também: ator, c (a conversa), vale(pontos, max), info(r), depois() */
+  function dialogo(o, c, k, n) {
+    c = c || o.c; var i = 0, pontos = 0, max = 0, antes = "", notas = [], ultima = 2, ator = o.ator || o.id;
     if (!c) return;
     function topo() {
       var b = el("div", { class: "bolas", role: "img", "aria-label": "Pergunta " + Math.min(i + 1, c.passos.length) + " de " + c.passos.length + (i ? ". Respostas até aqui: " + notas.map(function (v) { return ["ruim", "mais ou menos", "boa"][v]; }).join(", ") : "") });
@@ -462,17 +488,18 @@
     }
     (function passo() {
       var p = c.passos[i];
-      fala(o.id, o.rotulo, p.fala, mistura(p.opcoes).map(function (op) {
+      fala(ator, o.rotulo, p.fala, mistura(p.opcoes).map(function (op) {
         return [op.t, function () { pontos += op.p; max += 2; antes = op.r; ultima = op.p; notas[i] = op.p; i++; if (i < c.passos.length) passo(); else fim(); }, "op"];
       }), { antes: antes, topo: topo(), ruim: ultima === 0, eu: true });
     })();
     function fim() {
-      var r = M.conversar(s, o.id, pontos, max, tempo()); if (!r) return fechar();
-      s.vistas[k] = n + 1; mudou();
-      var info = { sim: r.entrou ? ["b", r.entrou > 1 ? "Entraram " + gente(r.entrou) + "!" : "Entrou 1 pessoa!", r.entrou > 1 ? "Conversa perfeita: a pessoa trouxe mais gente." : "Mais felicidade e mais uma cotização por dia."] : ["r", "Convenceu, mas não coube", "O grupo está lotado. Melhore o canto de reunião, no vestiário."],
+      var r = o.vale ? o.vale(pontos, max) : M.conversar(s, o.id, pontos, max, tempo()); if (!r) return fechar();
+      if (k) s.vistas[k] = n + 1; mudou();
+      var info = (o.info && o.info(r)) || { sim: r.entrou ? ["b", r.entrou > 1 ? "Entraram " + gente(r.entrou) + "!" : "Entrou 1 pessoa!", r.entrou > 1 ? "Conversa perfeita: a pessoa trouxe mais gente." : "Mais felicidade e mais uma cotização por dia."] : ["r", "Convenceu, mas não coube", "O grupo está lotado. Melhore o canto de reunião, no vestiário."],
         quase: ["d", "Ficou em dúvida", "Na próxima conversa com essa pessoa, você começa em vantagem."], nao: ["r", "Não foi desta vez", "O pessoal volta a conversar " + quando(s.conversa_em) + ". Tente de outro jeito."] }[r.resultado];
       Som.efeito(r.entrou ? "gente" : "toque");
-      var cx = fala(o.id, o.rotulo, c[r.resultado], [[r.resultado === "sim" ? "Combinado" : "Entendi", function () {
+      var cx = fala(ator, o.rotulo, c[r.resultado], [[r.resultado === "sim" ? "Combinado" : "Entendi", function () {
+        if (o.depois) return o.depois(r);
         if (r.entrou && lotado()) avisaLotou();
         if (r.resultado === "sim" && !s.vistas.f_depois_conversa) salomao("depois_conversa", function () { salomao("mural", function () { if (lugarAtual === "porto" && !s.up.mural && !noite()) pMural(); else fechar(); }, "Ver o mural"); });
         else if (r.resultado === "quase" && !s.vistas.f_conversa_duvida) salomao("conversa_duvida", fechar, "Certo");
@@ -493,15 +520,16 @@
     if (k === "caixinha") return [l("Cotização a cada amanhecer", M.cotizacao, function (n) { return n < 20 ? "R$ " + dec(n) : reais(Math.round(n)); })];
     if (k === "estudo") return [l("Consciência por acerto", M.ganhoAcerto, num)];
     if (k === "canto") return [l("Lugares no grupo", M.lugares, num), l("Rende com o jogo fechado", M.horasFora, h)];
-    return [{ leninista: l("Pessoas por dia, na panfletagem", M.panfletagem, dec), anarquista: l("Rende com o jogo fechado", M.horasFora, h), "social-democrata": l("Custo da comissão de fábrica", function (x) { return M.comissao(x).custo; }, reais) }[s.modelo]];
+    return [{ leninista: l("Pessoas por dia, na panfletagem", M.panfletagem, dec), anarquista: l("Rende com o jogo fechado", M.horasFora, h), "social-democrata": s.c1 ? l("Resultado das negociações", function (x) { return M.exclusiva(x, "acordo") * 100; }, function (n) { return "+" + num(n) + "%"; }) : l("Custo da comissão de fábrica", function (x) { return M.comissao(x).custo; }, reais),
+      trotskista: l("Felicidade por acerto no estudo", function (x) { return N.felicidade.acerto + M.exclusiva(x, "acerto_alegra"); }, function (n) { return "+" + dec(n); }), maoista: l("Espera entre as conversas", function (x) { return N.conversa.espera_segundos * (1 - M.exclusiva(x, "conversa_espera")); }, function (n) { return num(n) + " s"; }), zapatista: l("Felicidade que cai por dia", function (x) { return M.desgaste(x, tempo())[0][1]; }, function (n) { return "−" + dec(n); }) }[s.modelo]];
   }
   function melhoria(k, onde) {
     var x = M.melhoria(s, k), e = C.exp.melhorias[k], max = x.falta === "max", pinos = el("span", { class: "pinos", role: "img", "aria-label": "Nível " + x.nivel + " de " + x.maximo });
     for (var i = 0; i < x.maximo; i++) pinos.appendChild(el("i", { class: i < x.nivel ? "s" : "" }));
-    var fora = noite(), rot = max ? "No máximo" : x.falta === "nivel" ? "Pede Consciência nível " + x.pede : x.falta === "fundos" ? reais(x.custo) + " (faltam " + reais(Math.ceil(x.custo - s.fundos)) + ")" : fora ? reais(x.custo) + " (só com o porto aberto)" : (x.nivel ? "Melhorar por " : "Montar por ") + reais(x.custo);
+    var fora = noite(), rot = max ? "No máximo" : x.obra ? "A assembleia decide " + quando(x.obra.fim) : x.falta === "nivel" ? "Pede Consciência nível " + x.pede : x.falta === "fundos" ? reais(x.custo) + " (faltam " + reais(Math.ceil(x.custo - s.fundos)) + ")" : fora ? reais(x.custo) + " (só com o porto aberto)" : (x.nivel ? "Melhorar por " : "Montar por ") + reais(x.custo);
     var b = btn(rot, function () {
-      if (noite()) return comOGrupo()(); var antes = comparar(k); if (!M.comprar(s, k)) return;
-      mudou();
+      if (noite()) return comOGrupo()(); var antes = comparar(k), foi = M.comprar(s, k, tempo()); if (!foi) return;
+      mudou(); if (foi === "consulta") { aviso("Levado à assembleia. A resposta sai " + quando(M.melhoria(s, k).obra.fim) + ".", "gente"); refazPainel(); return pintar(); }
       destaque({ ic: k, titulo: x.nome + ": nível " + s.up[k], linhas: antes.map(function (l) { return [l[0], l[1] + " → " + l[2]]; }), som: "melhoria", tipo: "festa" });
       if (k === "mural" && s.up.mural === 1) return salomao("panfletagem", function () { pMural(); }, "Ver a panfletagem");
       refazPainel(); pintar();
@@ -557,7 +585,7 @@
   }
   function militantes(n) { return n + (n === 1 ? " militante" : " militantes"); }
   function andamento(r) { return el("div", { class: "larga-toda" }, [el("div", { class: "barrinha" }, el("i", { "data-de": r.comeco, "data-fim": r.fim })), el("p", { css: "text-align:right;margin-top:4px", txt: "Fica pronta " + quando(r.fim) })]); }
-  function emAndamento(r) { var x = N.rifas[r.i]; return cartao("rifa", "Rifa: " + x.nome, militantes(x.ocupa) + ". No fim, entram " + reais(x.arrecada) + ".", { acao: andamento(r) }); }
+  function emAndamento(r) { var x = N.rifas[r.i]; return cartao("rifa", "Rifa: " + x.nome, militantes(x.ocupa) + ". No fim, entram " + reais(M.valorRifa(s, r.i)) + ".", { acao: andamento(r) }); }
   function pCozinha() {
     abrirPainel("Cozinha", function (c) {
       c.appendChild(livres());
@@ -566,7 +594,7 @@
       N.rifas.forEach(function (r, i) {
         var f = M.podeRifa(s, i), falta = r.ocupa - M.disponiveis(s), tem = M.rifasIguais(s, i), txt = { limite: "Espere uma terminar", satisfacao: "O grupo está insatisfeito", ocupados: falta === 1 ? "Falta 1 militante livre" : "Faltam " + falta + " militantes livres", mural: "Precisa do mural para divulgar", militantes: "Precisa de " + militantes(r.ocupa), fundos: "Faltam " + reais(Math.ceil(r.custo - s.fundos)) }[f];
         var b = btn(f ? txt : "Iniciar rifa (" + militantes(r.ocupa) + ")", comOGrupo(function () { if (M.rifar(s, i, tempo())) { mudou(); Som.efeito("toque"); aviso("Rifa na rua!", "rifa"); refazPainel(); pintar(); } }), "am", f ? null : "rifa"); if (f) b.disabled = true;
-        c.appendChild(cartao("rifa", r.nome, C.exp.rifas[i], { acao: el("div", { class: "larga-toda" }, [el("div", { class: "conta tres-c" }, [["Custa", reais(r.custo)], ["Entram", reais(r.arrecada)], ["Sobram", reais(r.arrecada - r.custo)]].map(function (v) { return el("span", { class: v[0] === "Sobram" ? "bom" : "" }, [el("small", { txt: v[0] }), el("b", { txt: v[1] })]); })), el("ul", { class: "efeitos" }, [efeito("sobe", "Tarefa divertida: +" + r.alegria + " de felicidade quando termina")]),
+        c.appendChild(cartao("rifa", r.nome, C.exp.rifas[i], { acao: el("div", { class: "larga-toda" }, [el("div", { class: "conta tres-c" }, [["Custa", reais(r.custo)], ["Entram", reais(M.valorRifa(s, i))], ["Sobram", reais(M.valorRifa(s, i) - r.custo)]].map(function (v) { return el("span", { class: v[0] === "Sobram" ? "bom" : "" }, [el("small", { txt: v[0] }), el("b", { txt: v[1] })]); })), el("ul", { class: "efeitos" }, [efeito("sobe", "Tarefa divertida: +" + r.alegria + " de felicidade quando termina")]),
           el("p", { class: "nota" }, ["Começando agora, fica pronta " + quando(tempo() + M.minutosRifa(s, i, tempo()) * MIN) + " (" + duracao(M.minutosRifa(s, i, tempo()) * MIN) + " de verdade)." , tem ? el("b", { class: "quantas", txt: tem + " de " + N.rifas_iguais + " na rua" }) : null]), b]) }));
       });
       c.appendChild(melhoria("caixinha", true));
@@ -586,9 +614,10 @@
       var NOME = { dia: "Cansaço do dia a dia", panfletagem: "Panfletagem, que é cansativa", tarefas: "Muitas tarefas ao mesmo tempo" }, cai = M.desgaste(s, t);
       c.appendChild(el("h3", { class: "sec", txt: "Felicidade: " + Math.round(s.felicidade) + "%, grupo " + M.satisfacao(s) }));
       c.appendChild(el("p", { class: "nota", txt: "O que baixa, a cada amanhecer:" }));
-      c.appendChild(el("ul", { class: "efeitos" }, cai.map(function (x) { return efeito("baixa", NOME[x[0]] + ": −" + dec(x[1])); })));
+      c.appendChild(el("ul", { class: "efeitos" }, cai.map(function (x) { return efeito(x[1] < 0 ? "sobe" : "baixa", (NOME[x[0]] || CAP.motivos[x[0]]) + (x[1] < 0 ? ": +" : ": −") + dec(Math.abs(x[1]))); })));
       c.appendChild(el("p", { class: "nota", txt: "O que aumenta:" }));
       c.appendChild(el("ul", { class: "efeitos" }, s.rifas.map(function (r) { return efeito("sobe", "Rifa: " + N.rifas[r.i].nome + ", quando terminar: +" + N.rifas[r.i].alegria); }).concat([efeito("sobe", "Conversa que convence: +" + N.felicidade.conversa), efeito("sobe", "Acerto no estudo: +" + N.felicidade.acerto)])));
+      if (CAP) CAP.quadro(c);
       c.appendChild(el("h3", { class: "sec", txt: "Balanço do grupo" }));
       c.appendChild(el("ul", { class: "linhas" }, [
         li("Militantes", num(s.militantes) + " de " + M.lugares(s)), li("Próxima cotização", "às " + abre()), li("Valor previsto", reais(previsto(t))),
@@ -612,7 +641,8 @@
       if (grupoAqui() && !s.comissao && M.comissao(s).pronta) c.appendChild(cartao("pauta", "Comissão de fábrica", "Está tudo pronto.", { acao: btn("Formar por " + reais(M.comissao(s).custo), comOGrupo(formar), "", "pauta") }));
       c.appendChild(el("h3", { class: "sec", txt: "Estudar: " + C.exp.livro.titulo }));
       var tr = el("div", { class: "trilha" });
-      C.trechos.forEach(function (x, i) {
+      var ref = prox || C.trechos[C.trechos.length - 1], bl = blocoDe(ref); if (s.c1) c.appendChild(el("p", { class: "nota", txt: prox ? "Bloco " + bl + " de " + N.cap1.blocos + ": " + (C.cap1.blocos[bl - 1] || "") : "Livro terminado! Dá para reler na estante de casa." }));
+      livroTodo().filter(function (x) { return blocoDe(x) === bl; }).forEach(function (x, i) {
         var e = s.trechos[x.id] || {}, vez = prox && prox.id === x.id, preso = vez && t < (e.trava || 0);
         var b = el("button", { type: "button", class: e.pronto ? "feito" : vez && !preso ? "vez" : "", "aria-label": "Trecho " + (i + 1) + ": " + x.titulo + (e.pronto ? ", estudado" : ""), clique: function () { ler(x.id); } }, [el("span", { txt: i + 1 }), el("span", { html: ic(e.pronto ? "certo" : preso ? "relogio" : vez ? "livro" : "cadeado") })]);
         if (!e.pronto && !vez) b.disabled = true;
@@ -671,7 +701,7 @@
     else if (!grupoAqui()) ir = e.lido ? btn("Fechar", fechar, "cl") : btn("Terminei de ler", function () { calma(function () { mudou(); fechar(); aviso("Leitura adiantada! As perguntas são com o grupo, no porto" + (M.bibliotecaAberta(s) ? " ou na biblioteca" : "") + ", das " + abre() + " às " + fecha() + ".", "livro"); }); }, "", "certo");
     else ir = btn("Responder com o grupo", function () { calma(comecar); }, "", "gente");
     function comecar() { mudou(); salomao("formacao", function () { formacao(id); }, "Bora"); }
-    folha(el("div", { class: "topo" }, [el("span", { txt: C.exp.livro.titulo + " · Trecho " + (i + 1) }), botaoX()]),
+    folha(el("div", { class: "topo" }, [el("span", { txt: C.exp.livro.titulo + " · " + (i < 5 ? "Trecho " + (i + 1) : "Bloco " + blocoDe(x) + ", trecho " + (i % 5 + 1)) }), botaoX()]),
       el("div", { class: "rola" }, [el("h1", { txt: x.titulo }), el("div", { class: "obra" }, comGlossario(x, mostra)), x.nota ? el("p", { class: "nota", css: "margin-top:16px", txt: x.nota }) : null]),
       el("div", { class: "pe" }, [dica, btn("Explica pra mim", function () { fala(x.autor, x.autor === "marx" ? "Marx explica" : "Engels explica", x.fala, [["Voltar ao texto", function () { ler(id); }]], { nota: "Fala criada para o jogo. Não é citação." }); }, "am autor"), ir]));
     if (!e.pronto && t < e.trava) refazEm(e.trava, function () { var f = camada.querySelector(".folha"), y = f ? f.scrollTop : 0; ler(id); f = camada.querySelector(".folha"); if (f) f.scrollTop = y; });
@@ -707,7 +737,7 @@
   }
   function subiu() {
     momento = true;
-    var n = M.nivel(s), abre = Object.keys(s.up).filter(function (k) { var x = M.melhoria(s, k); return x && x.pede === n; }).map(function (k) { return M.melhoria(s, k).nome; });
+    var n = M.nivel(s), abre = Object.keys(s.up).filter(function (k) { var x = M.melhoria(s, k); return x && x.pede === n; }).map(function (k) { return M.melhoria(s, k).nome; }).concat(s.c1 ? CAP.nivel() : []);
     destaque({ ic: "livro", titulo: "Consciência nível " + n + "!", txt: abre.length ? "Agora dá para melhorar: " + abre.join(", ") + "." : "O grupo entende melhor a própria situação.", som: "melhoria", tipo: "festa" });
   }
   function formacao(id) {
@@ -735,15 +765,15 @@
   function capa() { return el("span", { class: "capa", "aria-hidden": "true" }, [el("i", { txt: C.exp.livro.titulo }), el("small", { txt: "Marx e Engels" })]); }
   function pLivros() {
     abrirPainel("Livros lidos", function (c) {
-      var n = lidos().length, T = C.trechos.length;
+      var n = lidos().length, T = livroTodo().length;
       if (!n) return c.appendChild(el("p", { class: "lembrete", txt: "A estante ainda está vazia. Quando o grupo concluir um trecho, o livro aparece aqui." }));
-      c.appendChild(el("div", { class: "livro" }, [capa(), el("div", {}, [el("h3", { txt: C.exp.livro.titulo }), el("p", { txt: C.exp.livro.autor + ", " + C.exp.livro.ano }), el("div", { class: "barrinha" }, el("i", { css: "width:" + n / T * 100 + "%" })), el("p", { txt: n + " de " + T + " trechos do Prólogo estudados" })]), btn("Reler", pReler, "", "livro")]));
+      c.appendChild(el("div", { class: "livro" }, [capa(), el("div", {}, [el("h3", { txt: C.exp.livro.titulo }), el("p", { txt: C.exp.livro.autor + ", " + C.exp.livro.ano }), el("div", { class: "barrinha" }, el("i", { css: "width:" + n / T * 100 + "%" })), el("p", { txt: n + " de " + T + " trechos estudados" })]), btn("Reler", pReler, "", "livro")]));
     }, "livros");
   }
   function pReler() {
     abrirPainel("Escolha o trecho", function (c) {
       var ja = lidos(); c.appendChild(el("div", { class: "livro pq" }, [capa(), el("div", {}, [el("h3", { txt: C.exp.livro.titulo }), el("p", { txt: C.exp.livro.autor })])]));
-      C.trechos.forEach(function (x, i) { var ok = ja.indexOf(x) >= 0, b = el("button", { type: "button", class: "linha", clique: function () { ler(x.id); } }, [el("b", { txt: i + 1 }), el("span", { txt: ok ? x.titulo : "Ainda não estudado" }), el("span", { html: ic(ok ? "livro" : "cadeado") })]); b.disabled = !ok; c.appendChild(b); });
+      livroTodo().slice(0, Math.max(5, ja.length + 1)).forEach(function (x, i) { var ok = ja.indexOf(x) >= 0, b = el("button", { type: "button", class: "linha", clique: function () { ler(x.id); } }, [el("b", { txt: i + 1 }), el("span", { txt: ok ? x.titulo : "Ainda não estudado" }), el("span", { html: ic(ok ? "livro" : "cadeado") })]); b.disabled = !ok; c.appendChild(b); });
       c.appendChild(btn("Voltar à estante", pLivros, "cl"));
     });
   }
@@ -779,13 +809,16 @@
   }
 
   /* ---- Assembleia ---- */
-  var DEFENDE = { leninista: "operador", anarquista: "estivadora", "social-democrata": "analista" };
+  var DEFENDE = { leninista: "operador", anarquista: "estivadora", "social-democrata": "analista", trotskista: "motorista", maoista: "cozinheira", zapatista: "conferente" };
   function efeitos(k) { var e = C.exp.modelos[k]; return el("ul", { class: "pros" }, [["mais", "Vantagem", e.vantagem], ["menos", "Desvantagem", e.desvantagem], ["so", "Melhoria exclusiva", e.exclusiva]].map(function (p) { return el("li", { class: p[0] }, [el("b", { txt: p[1] }), el("span", { txt: p[2] })]); })); }
-  function assembleia() { salomao("assembleia", function () { escolher(null, mistura(Object.keys(C.modelos))); }, "Ouvir os três"); }
-  function escolher(sel, ordem) {
+  function assembleia() { salomao("assembleia", function () { escolher(null, mistura(Object.keys(C.modelos))); }, "Ouvir os seis"); }
+  /* Seis colegas, três por tela. A ordem é sorteada, para nenhuma linha sair na frente. */
+  function escolher(sel, ordem, tela) {
+    tela = sel ? Math.floor(ordem.indexOf(sel) / 3) : tela || 0;
     abrirPainel("Assembleia", function (c) {
-      c.appendChild(el("div", { class: "tres" }, ordem.map(function (k) { return el("button", { type: "button", "aria-pressed": String(sel === k), clique: function () { escolher(k, ordem); if (sel !== k) Som.falar(DEFENDE[k], C.modelos[k].fala); } }, [el("img", { src: retrato(DEFENDE[k]), alt: "" }), el("span", { txt: C.modelos[k].nome })]); })));
-      if (!sel) return c.appendChild(el("p", { class: "grande", txt: "Toque em cada colega para ouvir a defesa." }));
+      c.appendChild(el("div", { class: "vira" }, [el("button", { type: "button", class: "mini", "aria-label": "Colegas anteriores", html: ic("volta"), clique: function () { escolher(null, ordem, 1 - tela); } }), el("span", { txt: "Colegas " + (tela * 3 + 1) + " a " + (tela * 3 + 3) + " de 6" }), el("button", { type: "button", class: "mini vai", "aria-label": "Próximos colegas", html: ic("volta"), clique: function () { escolher(null, ordem, 1 - tela); } })]));
+      c.appendChild(el("div", { class: "tres" }, ordem.slice(tela * 3, tela * 3 + 3).map(function (k) { return el("button", { type: "button", "aria-pressed": String(sel === k), clique: function () { escolher(k, ordem); if (sel !== k) Som.falar(DEFENDE[k], C.modelos[k].fala); } }, [el("img", { src: retrato(DEFENDE[k]), alt: "" }), el("span", { txt: C.modelos[k].nome })]); })));
+      if (!sel) { c.appendChild(el("p", { class: "grande", txt: "Toque em cada colega para ouvir a defesa." })); return c.appendChild(btn(tela ? "Ver os três primeiros" : "Ver os outros três", function () { escolher(null, ordem, 1 - tela); }, "cl", "gente")); }
       var m = C.modelos[sel];
       c.appendChild(el("div", { class: "balao", css: "margin-bottom:12px" }, [el("small", { txt: "O que defendemos: " + m.defende, class: "def" }), el("div", { txt: m.fala })]));
       c.appendChild(el("h3", { class: "sec", txt: "O que muda no jogo" })); c.appendChild(efeitos(sel));
@@ -802,7 +835,7 @@
         if (n === 3) d.appendChild(el("p", { class: "lembrete", txt: L.nova }));
         d.appendChild(btn("Voltar", volta, "am", "volta"));
         if (n < 3) return d.appendChild(btn(n === 1 ? "Sim, quero esta linha" : "Entendi, continuar", comOGrupo(function () { confirmaLinha(n + 1); }), "cl"));
-        d.appendChild(segurar("Segure para aprovar", 2000, comOGrupo(function () { s.modelo = sel; mudou(); fala(DEFENDE[sel], "O grupo", C.decisao.replace("{modelo}", sel), [["Criar nome e bandeira", function () { salomao("definitivo", function () { identidade(true); }, "Entendi"); }]]); })));
+        d.appendChild(segurar("Segure para aprovar", 2000, comOGrupo(function () { s.modelo = sel; mudou(); fala(DEFENDE[sel], "O grupo", C.decisao.replace("{modelo}", C.modelos[sel].nome.toLowerCase()), [["Criar nome e bandeira", function () { salomao("definitivo", function () { identidade(true); }, "Entendi"); }]]); })));
       });
     }
     camada.querySelector(".painel").scrollTop = 0;
@@ -905,11 +938,19 @@
       el("p", { class: "conto", txt: "Eram quatro na mesa do refeitório. Hoje são " + num(s.militantes) + ". A pauta foi entregue, e a empresa vai ter que responder." }),
       el("h2", { txt: "O balanço da luta" }),
       el("ul", { class: "linhas" }, [li("Dias no porto", num(dias)), li("Pessoas que entraram", num(s.total.recrutados)), li("Conversas", num(s.conversas)), li("Dinheiro arrecadado", reais(s.total.arrecadado)), li("Perguntas certas", num(s.total.acertos)), li("Linha política", C.modelos[s.modelo].nome)]),
-      el("div", { class: "resumo-f" }, [el("h3", { txt: "O que vocês estudaram" }), el("p", { class: "nota", txt: C.exp.livro.titulo + ", de " + C.exp.livro.autor }), el("ol", {}, lidos().map(function (x) { return el("li", { txt: x.titulo }); }))]),
+      el("div", { class: "resumo-f" }, [el("h3", { txt: "O que vocês estudaram" }), el("p", { class: "nota", txt: C.exp.livro.titulo + ", de " + C.exp.livro.autor }), el("ol", {}, lidos().slice(0, 5).map(function (x) { return el("li", { txt: x.titulo }); }))]),
       el("div", { class: "resumo-f" }, [el("h3", { txt: "Cartas ganhas: " + cartas.length + " de " + C.album.cartas.length }), el("p", { txt: cartas.length ? cartas.map(function (c) { return c.n; }).join(", ") + "." : "Nenhuma por enquanto." })]),
-      el("p", { class: "vem" }, [el("b", { txt: "Capítulo 1: em breve" }), "A história continua em Cargueiro Azul, agora com a cidade inteira."]),
-      btn("Continuar jogando", function () { irPara("mapa"); }, "am")])]);
+      el("p", { class: "vem" }, [el("b", { txt: "Capítulo 1" }), "A história continua em Cargueiro Azul, agora com a cidade inteira."]),
+      s.c1 ? null : btn("Começar o Capítulo 1", function () { fechar(); CAP.comecar(); }, "am", "exclusiva"), btn("Continuar jogando", function () { irPara("mapa"); }, s.c1 ? "am" : "cl")])]);
     camada.appendChild(cx); Bandeira.tremular(pano, s.bandeira, !!s.calmo); if (!s.calmo) MAIS.fogos(cx, 7); Som.premio("lendaria");
+  }
+
+  /* cena de fim de capítulo: { titulo, sub, conto, linhas, vem } */
+  function fimCena(o) {
+    painel = { fim: true }; limpar(); var pano = el("canvas", { class: "tremula", role: "img", "aria-label": "Bandeira do grupo ao vento" });
+    var cx = el("section", { class: "fimcena", role: "dialog", "aria-label": o.titulo }, [el("h1", { txt: o.titulo }), el("div", { class: "lado" }, [el("div", { class: "mastro" }, pano), el("p", { class: "an nome", txt: s.nome }), el("p", { class: "conto sub", txt: o.sub })]), el("div", { class: "lado" }, [el("p", { class: "conto", txt: o.conto }), el("h2", { txt: "O balanço da luta" }),
+      el("ul", { class: "linhas" }, o.linhas.map(function (l) { return el("li", {}, [el("span", { txt: l[0] }), el("b", { txt: l[1] })]); })), el("p", { class: "vem" }, [el("b", { txt: o.vem[0] }), o.vem[1]]), btn("Continuar jogando", function () { irPara("mapa"); }, "am")])]);
+    camada.appendChild(cx); Bandeira.tremular(pano, s.bandeira, !!s.calmo); if (!s.calmo) MAIS.fogos(cx, 9); Som.premio("lendaria");
   }
 
   /* ---- Ajustes e painel de teste ---- */
@@ -978,6 +1019,13 @@
       Object.keys(A.raridades).forEach(function (r) { var l = A.cartas.filter(function (x) { return x.r === r && !s.album[x.id]; }), b = btn(A.raridades[r] + (l.length ? "" : ": todas ganhas"), function () { var x = l[Math.floor(Math.random() * l.length)]; M.darCarta(s, x.id, tempo()); s.vistas.testou = 1; mudou(); MAIS.ganhar(x.id, testeCarta); }, "cl", "album"); b.disabled = !l.length; c.appendChild(b); });
     });
   }
+  function pular(f) { C.trechos.forEach(function (x) { if (!f(numero_t(x))) return; var e = s.trechos[x.id]; if (e) e.trava = 0; x.perguntas.forEach(function (q) { M.responder(s, x.id, q.id, true, x.perguntas.length, tempo()); }); }); }
+  /* atalho de teste: deixa a partida como ela sai do Prólogo */
+  function prontoParaCap1() {
+    pular(function (n) { return n <= 5; }); s.modelo = s.modelo || "leninista"; s.nome = s.nome || "Grupo de teste"; s.bandeira = s.bandeira || Bandeira.nova(); s.comissao = s.comissao || tempo(); s.explica = !!s.explica;
+    ["mural", "caixinha", "estudo"].forEach(function (k) { s.up[k] = Math.max(s.up[k], 2); }); s.up.canto = Math.max(s.up.canto, 3); s.militantes = Math.max(s.militantes, 40); s.fundos = Math.max(s.fundos, 300);
+    ["entregou", "f_abertura", "f_porto", "t_porto", "f_mapa", "f_cidade", "aviso_ass"].concat(["primeira_conversa", "como_conversar", "depois_conversa", "conversa_duvida", "conversa_ruim", "mural", "panfletagem", "primeiro_trecho", "formacao", "primeiro_erro", "primeira_noite", "casa", "assembleia", "fundacao", "biblioteca", "comissao", "definitivo"].map(function (x) { return "f_" + x; })).forEach(function (k) { s.vistas[k] = 1; });
+  }
   function ajustes() {
     abrirPainel("Ajustes", function (c) {
       c.appendChild(btn("Partidas salvas", partidas, "", "album"));
@@ -992,7 +1040,7 @@
       c.appendChild(el("p", { class: "nota", txt: "Só existe no protótipo, para você ver tudo sem esperar." }));
       c.appendChild(btn("Avançar meio dia (10 min)", function () { s.salto = (s.salto || 0) + M.DIA / 2; s.vistas.testou = 1; passar(); mudou(); fechar(); }, "cl", "sol"));
       c.appendChild(btn("Pular o livro (5 trechos)", function () {
-        C.trechos.forEach(function (x) { var e = s.trechos[x.id]; if (e) e.trava = 0; x.perguntas.forEach(function (q) { M.responder(s, x.id, q.id, true, x.perguntas.length, tempo()); }); });
+        pular(function (n) { return n <= 5; });
         s.vistas.testou = 1; mudou(); fechar(); aviso("Livro pulado: os 5 trechos contam como estudados", "livro"); novidades();
       }, "cl", "livro"));
       var satisfazer = function (quanto) {
@@ -1005,6 +1053,7 @@
       c.appendChild(btn("Ganhar 10 militantes", function () { s.militantes = Math.max(s.militantes, Math.min(M.lugares(s), s.militantes + 10)); s.vistas.testou = 1; mudou(); pintar(); }, "cl", "gente"));
       c.appendChild(btn("Subir um nível de Consciência", function () { var l = N.consciencia.niveis[M.nivel(s)]; if (l == null) return; s.consciencia = l; s.vistas.testou = 1; mudou(); pintar(); subiu(); }, "cl", "livro"));
       c.appendChild(btn("Ganhar uma carta", testeCarta, "cl", "album"));
+      if (CAP) { c.appendChild(el("h3", { class: "sec", txt: "Teste do Capítulo 1" })); CAP.teste(c); }
     });
   }
 
@@ -1016,12 +1065,15 @@
       if (s.panfletagem) l.push(r.militantes ? ["Panfletagem", "+" + gente(r.militantes)] : r.recusou ? ["Panfletagem: o grupo está insatisfeito e não foi", "+0"] : ["Panfletagem", "ninguém coube"]);
       if (r.panfletos) l.push(["Gráfica dos panfletos", "−" + reais(r.panfletos)]);
       if (r.barrados && r.militantes) l.push(["Não couberam", gente(r.barrados)]);
+      if (CAP) l = l.concat(CAP.linhas(r));
       destaque({ ic: r.inspirados ? "raio" : "sol", titulo: r.inspirados ? "Amanheceu, e o grupo estava inspirado: tudo em dobro!" : "Amanheceu!", linhas: l, som: "manha" });
       if (antes < M.lugares(s) && lotado()) avisaLotou();
     }
     if (r.semDinheiro) destaque({ ic: "panfleto", titulo: "A panfletagem parou", txt: C.falas.sem_dinheiro_panfleto[0], som: "cheio", tipo: "alerta" });
     if (r.rifas.length) { destaque({ ic: "rifa", titulo: r.rifas.length > 1 ? r.rifas.length + " rifas acabaram!" : "A rifa acabou!", linhas: juntas(r.rifas), som: "moeda", tipo: "festa" }); if (painel && (painel.titulo === "Cozinha" || painel.titulo === "Quadro de organização")) refazPainel(); }
-    if (r.dias || r.rifas.length) mudou();
+    (r.obras || []).forEach(function (o) { var x = N.cap1.melhorias[o.k] ? CAP.obra(o.k) : M.melhoria(s, o.k); if (!x) return; destaque({ ic: o.k, titulo: "A assembleia aprovou: " + x.nome, txt: "Agora no nível " + x.nivel + ".", som: "melhoria", tipo: "festa" }); if (o.k === "mural" && x.nivel === 1) s.vistas.f_panfletagem_espera = 1; if (painel && painel.titulo) refazPainel(); });
+    if (r.dias || r.rifas.length || (r.obras || []).length) mudou();
+    if (CAP) CAP.eventos(r);
     var n = noite(); if (ant.noite != null && ant.noite !== n) { Som.trilha(n ? "noite" : "dia"); if (n) Som.efeito("noite"); } ant.noite = n;
     return r;
   }
@@ -1031,11 +1083,12 @@
     if (r.rifas.length) linhas.push([r.rifas.length > 1 ? "Rifas" : "Rifa", "+" + reais(r.rifas.reduce(function (n, x) { return n + x.valor; }, 0))]);
     if (r.panfletos) linhas.push(["Gráfica dos panfletos", "−" + reais(r.panfletos)]);
     if (r.semDinheiro) linhas.push(["Panfletagem", "parou sem dinheiro"]);
-    linhas.push(["Militantes", "+" + g]); if (r.barrados) linhas.push(["Não couberam", gente(r.barrados)]);
-    var cx = fala("salomao", "Salomão", C.falas.volta[0], [["Voltar ao trabalho", function () { fechar(); novidades(); }]]), tx = cx.querySelector(".texto");
+    if (CAP) linhas = linhas.concat(CAP.linhas(r));
+    linhas.push(["Militantes", (g < 0 ? "−" : "+") + Math.abs(g)]); if (r.barrados) linhas.push(["Não couberam", gente(r.barrados)]);
+    var cx = fala("salomao", "Salomão", C.falas.volta[0], [["Voltar ao trabalho", function () { fechar(); novidades(); }]]), tx = cx.querySelector(".texto"); if (CAP) CAP.eventos(r);
     tx.insertBefore(el("ul", { class: "linhas", css: "width:100%;margin:12px 0 0;flex:none" }, linhas.map(function (l) { return el("li", {}, [el("span", { txt: l[0] }), el("b", { txt: l[1] })]); })), tx.lastChild);
   }
-  function batida() { if (parado || !s) return; passar(); pintar(); turno(); conhecer(); convidar(); if (performance.now() - ultimoSalvo > 60000) { sujo = true; salvar(); } }
+  function batida() { if (parado || !s) return; passar(); pintar(); turno(); conhecer(); if (CAP) CAP.batida(); convidar(); if (performance.now() - ultimoSalvo > 60000) { sujo = true; salvar(); } }
   /* Convite raro para conhecer a sede: só depois de um momento marcante e no máximo uma vez a cada três dias de verdade. */
   function agoraReal() { return tempo() - (s.salto || 0); }
   function convidar() {
@@ -1056,7 +1109,7 @@
   function tela(no) { painel = { fala: true }; guardaCartaz(); avisos.textContent = ""; limpar(); camada.appendChild(no); }
   function chegar() {                       /* conta o tempo em que a partida ficou parada */
     s.ultimo = Math.min(s.ultimo, tempo());
-    var antes = { m: s.militantes }, ultimo = s.ultimo, r = M.avancar(s, tempo());
+    var antes = { m: s.militantes }, ultimo = s.ultimo, r = M.avancar(s, tempo(), true);
     return tempo() - ultimo > 3 * MIN && s.vistas.f_porto ? { r: r, antes: antes } : null;
   }
   function inicio(r) {
@@ -1089,7 +1142,7 @@
   }
   function adiantar() {                     /* baixa as próximas imagens com calma, para a cena não piscar ao abrir */
     var l = [], x = sufixo();
-    ["porto", "casa", "sede", "biblioteca", "parque"].forEach(function (c) { if (!P[c]) return; if (c === "parque") return l.push("parque-dia", "parque-noite"); if (c === "biblioteca" && M.nivel(s) < 2) return; l.push(c + x + "-dia", c + x + "-noite"); (P[c].pessoas || []).forEach(function (o) { ["dia-1", "noite-1", "dia-2", "noite-2"].forEach(function (y) { l.push(c + "-" + o.id + "-" + y); }); }); });
+    ["porto", "casa", "sede", "biblioteca", "parque"].concat(s.c1 ? Object.keys(s.c1.abertos) : []).forEach(function (c) { if (!P[c]) return; if (c === "parque") return l.push("parque-dia", "parque-noite"); if (c === "biblioteca" && M.nivel(s) < 2) return; l.push(c + x + "-dia", c + x + "-noite"); (P[c].pessoas || []).forEach(function (o) { ["dia-1", "noite-1", "dia-2", "noite-2"].forEach(function (y) { l.push(c + "-" + o.id + "-" + y); }); }); });
     Ator.nomes().forEach(function (id) { if (M.nivel(s) < 2 && (id === "bibliotecaria" || id === "estudante")) return; ["corpo-1", "corpo-2", "corpo-3", "cabeca", "boca-1", "boca-2", "boca-3", "olhos"].forEach(function (y) { l.push("fala-" + id + "-" + y); }); });
     var i = 0; (function lote() { l.slice(i, i += 6).forEach(function (n) { new Image().src = ARTE + n + V; }); if (i < l.length) setTimeout(lote, 500); })();
   }
@@ -1100,13 +1153,19 @@
       painelTeste = r.painel_teste === true; volta(r);
       return Promise.all([Nuvem.conteudo(), Nuvem.json("numeros.json"), Nuvem.json("arte/cenas.json?v=" + VA), Nuvem.json("arte/cenas-larga.json?v=" + VA), Nuvem.json("arte/falas.json?v=" + VA), Nuvem.json("arte/abertura.json?v=" + VA).catch(function () { return null; }), Nuvem.json("arte/cartas.json?v=" + VA).catch(function () { return {}; })]).then(function (x) {
         CARTAS = x[6] || {}; ABERTURA = x[5] || {}; temMapas = !!x[5];
-        C = x[0]; N = x[1]; PECAS = { alta: x[2], larga: x[3] }; Ator.preparar(x[4], V); M = Motor(N);
+        C = x[0]; N = x[1]; PECAS = { alta: x[2], larga: x[3] }; Ator.preparar(x[4], V); M = Motor(N); var X1 = C.cap1 ? Motor1(M) : null;
         document.title = "Luta de Classes | Pinhão-Vermelho";
         var H = { ic: ic, reais: reais, num: num, cartao: cartao, fechar: fechar, aviso: aviso, cartas: function () { return CARTAS; }, el: el, btn: btn, tela: tela, abrirPainel: abrirPainel, mudou: mudou, confirmar: confirmar, dizer: dizer, sufixo: sufixo, v: function () { return V; }, s: function () { return s; }, C: function () { return C; },
           ondas: function () { return ABERTURA.ondas; }, abertura: function () { return ABERTURA[larga ? "larga" : "alta"] || []; } };
-        MAIS = Mais(H); H.boneco = MAIS.boneco; H.junta = MAIS.junta; H.refaz = refazPainel; H.silencio = Som.pausar; SEDE = Sede(H);
+        H.lugar = function () { return lugarAtual; }; H.peca = function (l) { return P[l]; }; H.irPara = irPara; H.refaz = refazPainel; H.modo = function (m) { jogo.classList.toggle("arruma", m === "arruma"); painel = m ? { fala: true } : null; }; H.tamanho = function () { return mundo ? [mundo.w, mundo.h] : [W, H_()]; };
+        CASA = Casa(H); H.casa = CASA; MAIS = Mais(H); H.boneco = MAIS.boneco; H.junta = MAIS.junta; H.refaz = refazPainel; H.silencio = Som.pausar; SEDE = Sede(H);
         H.mistura = mistura; H.agora = agoraReal; H.irPara = irPara; H.pinta = pintar; H.destaque = destaque; H.quando = refazEm; H.voz = function (x) { Som.falar("voce", x); };
-        H.tamanho = function () { return mundo ? [mundo.w, mundo.h] : [W, H_()]; }; H.alcance = function () { return P.parque.andar.altura * 3.2; }; PARQUE = Parque(H);
+        H.alcance = function () { return P.parque.andar.altura * 3.2; }; PARQUE = Parque(H);
+        if (X1) {
+          var H1 = Object.create(H), mais1 = { M: M, X: X1, tempo: tempo, quando: quando, noite: noite, fala: fala, salomao: salomao, passeio: passeio, dialogo: dialogo, comOGrupo: comOGrupo, dec: dec, duracao: duracao, numero: numero, efeito: efeito, previsto: previsto, melhorias: pMelhorias, quadro: pQuadro, fimCena: fimCena, pular: pular, prontoParaCap1: prontoParaCap1, som: Som.efeito,
+            momento: function () { momento = true; }, aberto: function () { return painel; }, temCartaz: function () { return !!cartazAberto || filaCartaz.length > 0; }, bandeira: function () { if (s.nome) identidade(); else pGrupo(); } };
+          Object.keys(mais1).forEach(function (k) { H1[k] = mais1[k]; }); CAP = Cap1(H1); H.povo = CAP.povo;
+        }
         conta = M.conta(r.estado); s = conta.partidas[conta.atual] || partidaNova(); conta.partidas[conta.atual] = s;
         s.ultimo = Math.min(s.ultimo, salvoEm + (s.salto || 0) + 5000);   /* o tempo fora conta pelo relógio do servidor */
         var volto = chegar();
@@ -1122,7 +1181,7 @@
   }
   function H_() { return H; }
   $("falha-de-novo").onclick = function () { location.reload(); };
-  window.addEventListener("resize", function () { if (!s || !P) return; if (medir()) { mudaCena(); pintar(); } else PARQUE.refaz(); });
+  window.addEventListener("resize", function () { if (!s || !P) return; if (medir()) { if (CASA.editando()) { CASA.esquece(); jogo.classList.remove("arruma"); fechar(); } mudaCena(); pintar(); } else PARQUE.refaz(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && painel && painel.titulo && !parado && camada.querySelector(".x:not([hidden])")) fechar(); });
   var saiu = 0, painelTeste = false;
   document.addEventListener("visibilitychange", function () {
@@ -1131,7 +1190,7 @@
     /* o relógio da página pode parar com a tela apagada: ao voltar, confere com o servidor */
     else if (saiu && Date.now() - saiu > 30000) Nuvem.salvar(conta).then(function (r) {
       var antes = { m: s.militantes }, ultimo = s.ultimo; base = r.agora; p0 = performance.now();
-      var a = M.avancar(s, tempo()); mudou(); pintar();
+      var a = M.avancar(s, tempo(), true); mudou(); pintar();
       if (tempo() - ultimo > 3 * MIN && !painel) resumo(a, antes); else if (a.dias) destaque({ ic: "sol", titulo: "Enquanto isso, amanheceu", linhas: [["Cotização", "+" + reais(a.fundos)]] });
     }).catch(function (e) { if (e.tipo === "outro") travar("O jogo foi aberto em outro aparelho.", "Continuar neste aqui"); });
   });
