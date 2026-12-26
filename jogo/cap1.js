@@ -449,6 +449,7 @@ var Cap1 = function (H) {
       if (g.falta.length) nota(c, "Falta organizar: " + g.falta.map(function (l) { return nome(l); }).join(", ") + ".", "lembrete");
       if (!V && X.defesa(s()) < K.defesa.niveis.length) { nota(c, T().defesa.porque, "lembrete"); c.appendChild(X.temDefesa(s()) ? btn("Ver: " + L().defesa[0], pDefesa, "cl", "gente") : btn("Primeiro: " + doPorto().toLowerCase(), pSindicato, "cl", "gente")); }
       if (!X.aberto(s(), "escritorios")) nota(c, "A etapa final só começa com os escritórios desbloqueados.", "lembrete"); else c.appendChild(btn("Ir até o fundo de greve", ir("escritorios", pCofre), "cl", "moeda"));
+      if (s().c1.fim) c.appendChild(btn("Ver de novo os sete dias", rever, "am", "mapa"));
       if (V) return c.appendChild(desliga(btn(s().c1.fim ? "A cidade já venceu" : g.pronta ? V.botao : "Ainda não está tudo pronto", GRUPO(function () { H.confirmar(V.titulo, V.confirma, V.botao, etapa); }), "am", g.pronta ? "pauta" : "cadeado"), !g.pronta));
       c.appendChild(desliga(btn(s().c1.fim ? "A cidade já venceu" : g.pronta ? "Convocar a greve geral" : "Ainda não está tudo pronto", GRUPO(function () { H.salomao("greve_geral", function () { pGeral(); H.confirmar("Parar a cidade?", L().greve, "Greve geral!", etapa); }, "Vamos"); }), "am", g.pronta ? "certo" : "cadeado"), !g.pronta));
     });
@@ -457,13 +458,13 @@ var Cap1 = function (H) {
   /* Juntou tudo: a cidade para (ou vota) e o capítulo termina, sem espera. */
   function etapa() { if (!X.parar(s(), "geral", t())) return; vencer(); }
   function vencer() { X.terminar(s(), t()); H.mudou(); passagem(final); }
-  /* Passagem provisória dos sete dias: a animação de verdade será feita junto com o gerente. */
+  /* O filme dos sete dias (filme.js). Acabou ou pulou: vêm as falas da linha e o balanço. */
+  var FILME = null;
   function passagem(depois) {
-    var calmo = !!s().calmo, fim = false, jogo = document.getElementById("jogo"), n = el("b", { txt: "Dia 1" }), cx = el("section", { class: "passagem", role: "dialog", "aria-modal": "true", "aria-label": "A passagem dos sete dias" }, [el("div", { class: "dias" }, [n, el("p", { txt: voto() ? L().geral.durante : T().sete_dias }), btn("Continuar", vai, "cl")])]);
-    function vai() { if (fim) return; fim = true; jogo.classList.remove("passando"); depois(); }
-    H.irPara("mapa"); H.tela(cx); jogo.classList.add("passando"); H.som("melhoria"); var d = 1;
-    (function dia() { n.textContent = "Dia " + d; setTimeout(function () { if (fim || !cx.isConnected) return; if (d++ < 7) dia(); else vai(); }, calmo ? 700 : 1300); })();
+    if (!FILME) { var F = Object.create(H); F.T = T; F.L = L; F.pessoa = pessoa; F.voto = voto; F.nome = nome; F.mapa = MAPA; FILME = Filme(F); }
+    H.irPara("mapa"); FILME.ver(depois);
   }
+  function rever() { passagem(final); }
 
   /* ---- Sede: o que veio do porto ---- */
   function pNucleoSede() { painel("Núcleo de formação", "nucleo", function (c) { H.trilha(c); sec(c, "Melhorias"); c.appendChild(H.mel0("estudo", true)); c.appendChild(melhoria("nucleo")); c.appendChild(melhoria("reuniao")); }); }
@@ -618,6 +619,7 @@ var Cap1 = function (H) {
     b("Pular um bloco do livro (5 trechos)", function () { var n = X.bloco(s()); if (n > K.blocos) return; H.pular(function (i) { return Math.ceil(i / 5) - 1 === n; }); H.fechar(); H.aviso("Bloco " + n + " pulado", "livro"); }, "livro");
     b("Abrir o próximo lugar", function () { var l = X.proximo(s()); if (!l) return; var cd = X.condicoes(s(), l), m = cd.itens[2], a = K.abre[l]; while (X.bloco(s()) < a.bloco) { var n = X.bloco(s()); H.pular(function (i) { return Math.ceil(i / 5) - 1 === n; }); } if (N.melhorias[m.q]) s().up[m.q] = m.pede; else s().c1.up[m.q] = m.pede; s().up.canto = 5; while (M.lugares(s()) < a.militantes && X.up(s(), "tamanho") < 5) s().c1.up.tamanho = X.up(s(), "tamanho") + 1; s().militantes = Math.max(s().militantes, a.militantes); s().c1.divida = 0; s().fundos = Math.max(s().fundos, cd.custo + 5000); abrir(l); }, "mapa");
     b("Ganhar R$ 100.000", function () { s().fundos += 100000; }, "moeda"); b("Ganhar 100 militantes", function () { s().militantes = Math.max(s().militantes, Math.min(M.lugares(s()), s().militantes + 100)); }, "gente");
+    if (T().filme) c.appendChild(btn("Ver o filme do final", function () { passagem(function () { H.irPara("mapa"); }); }, "cl", "mapa"));
     b("Terminar as tarefas da cidade", function () { s().c1.tar.forEach(function (x) { x.fim = Math.min(x.fim, t()); }); s().obras.forEach(function (x) { x.fim = Math.min(x.fim, t()); }); H.fechar(); }, "relogio");
     b("Liberar os minijogos de hoje de novo", function () { s().c1.mini = {}; }, "mapa"); b("Organizar este lugar por inteiro", function () { var l = H.lugar(); if (X.ORG.indexOf(l) >= 0) { X.org(s(), l).pct = 100; s().c1.sinds[l] = K.sindicato.passos; conferir(); } else H.aviso("Entre em um lugar com núcleo antes.", "mapa"); }, "gente");
     b(voto() ? "Deixar tudo pronto para a campanha final" : "Deixar tudo pronto para a greve geral", function () { pronto(); H.fechar(); H.aviso("Tudo pronto. Vá à sede.", "certo"); }, "certo");

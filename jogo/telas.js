@@ -771,10 +771,11 @@
     camada.appendChild(el("div", { class: "veu forte" }));
     if (o.so) camada.appendChild(el("section", { class: "fala caderno", role: "dialog", "aria-modal": "true", "aria-label": "Revisão" }, [o.topo, el("div", { class: "texto" }, [el("div", { class: "pagina" }, [el("small", { txt: "Caderno de estudo" }), el("div", { txt: q.enunciado })]), area])]));
     else { camada.appendChild(el("section", { class: "fala prova", role: "dialog", "aria-modal": "true", "aria-label": "Pergunta" }, [o.topo, at, el("div", { class: "texto" }, [el("div", { class: "balao", txt: q.enunciado }), area])])); dizer(at, quem, q.enunciado); }
-    function fim(certo, bt) {
+    function fim(certo, bt, dado) {
       if (travou) return; travou = true; Som.calar(); Som.efeito(certo ? "certo" : "errado");
       area.querySelectorAll(".op").forEach(function (b) { b.disabled = true; if (b !== bt) b.remove(); });
       bt.classList.add(certo ? "certa" : "errada");
+      if (!certo) { var ruim = o.feito(false), p = painel; return setTimeout(function () { if (painel === p) autorExplica(q, dado || bt.textContent, ruim); }, s.calmo ? 0 : 750); }
       var r = o.feito(certo), b = btn(r.rotulo, r.f, certo ? "am" : "cl");
       area.appendChild(el("div", { class: "res " + (certo ? "b" : "r"), role: "status" }, [el("b", { txt: r.titulo }), el("span", { txt: r.texto })])); area.appendChild(b); b.focus({ preventScroll: true }); b.scrollIntoView({ block: "end" });
     }
@@ -784,9 +785,20 @@
       (function passo() {
         area.textContent = "";
         area.appendChild(el("p", { css: "margin-bottom:10px" }, [el("b", { class: "an", css: "font-size:23px;color:var(--am)", txt: pares[i][0] }), el("span", { css: "float:right;color:#fff", txt: (i + 1) + " de " + pares.length })]));
-        mistura(q.opcoes).forEach(function (t) { area.appendChild(el("button", { type: "button", class: "op", txt: t, clique: function () { if (t !== pares[i][1]) bom = false; if (!bom || ++i === pares.length) fim(bom, this); else passo(); } })); });
+        mistura(q.opcoes).forEach(function (t) { area.appendChild(el("button", { type: "button", class: "op", txt: t, clique: function () { if (t !== pares[i][1]) bom = false; if (!bom || ++i === pares.length) fim(bom, this, pares[bom ? 0 : i][0] + ": " + t); else passo(); } })); });
       })();
     } else mistura(q.opcoes.map(function (t, i) { return [t, i]; })).forEach(function (v) { area.appendChild(el("button", { type: "button", class: "op", txt: v[0], clique: function () { fim(v[1] === q.certa, this); } })); });
+  }
+  /* Errou: quem escreveu o texto aparece, mostra o que a pessoa marcou, o que era certo e por quê. */
+  function autorExplica(q, dado, r) {
+    var x = trechoDe("t" + q.id.split(".")[0]), nome = x.autor.charAt(0).toUpperCase() + x.autor.slice(1);
+    var certo = q.tipo === "vf" ? [q.certa ? "Verdadeiro" : "Falso"] : q.tipo === "ligar" ? q.pares.map(function (p) { return p[0] + ": " + p[1]; }) : [q.opcoes[q.certa]];
+    var cx = fala(x.autor, nome + " explica", q.porque, [[r.rotulo, r.f]]), balao = cx.querySelector(".balao");
+    cx.classList.add("explica");
+    balao.insertBefore(el("div", { class: "correcao" }, [el("p", { class: "perg", txt: q.enunciado }),
+      el("p", { class: "nao" }, [el("b", { txt: "Você marcou" }), el("span", { txt: dado })]),
+      el("p", { class: "sim" }, [el("b", { txt: certo.length > 1 ? "As ligações certas" : "O certo é" })].concat(certo.map(function (t) { return el("span", { txt: t }); })))]), balao.children[1]);
+    balao.appendChild(el("p", { class: "volta-em", role: "status", txt: r.texto }));
   }
   function subiu() {
     momento = true;
@@ -800,7 +812,7 @@
     x.perguntas.forEach(function (_, i) { bolas.appendChild(el("i", { class: i < e.certas.length ? "s" : i === e.certas.length ? "a" : "" })); });
     perguntar({ q: q, topo: el("div", { class: "topo" }, [bolas, botaoX()]), feito: function (certo) {
       var r = M.responder(s, id, q.id, certo, x.perguntas.length, tempo()); mudou(); pintar();
-      if (!certo) return { titulo: "Ainda não", texto: (r.ganho ? r.ganho + " de Consciência. " : "") + "Este trecho volta " + quando(s.trechos[id].trava) + ". O que você acertou continua valendo.", rotulo: "Voltar ao grupo", f: function () { salomao("primeiro_erro", fechar, "Certo"); } };
+      if (!certo) return { texto: (r.ganho ? r.ganho + " de Consciência. " : "") + "Este trecho volta " + quando(s.trechos[id].trava) + ". O que você acertou continua valendo.", rotulo: "Voltar ao grupo", f: function () { salomao("primeiro_erro", fechar, "Certo"); } };
       return { titulo: "Certo! +" + r.ganho + " de Consciência", texto: q.porque, rotulo: r.pronto ? "Concluir" : "Próxima", f: function () {
         if (r.subiu) subiu();
         if (r.pronto) { fechar(); aviso("“" + x.titulo + "” estudado!", "livro"); novidades(); } else formacao(id);
@@ -857,7 +869,7 @@
     if (!q || r.feitas >= N.meta_diaria.perguntas) return pRevisao();
     perguntar({ q: q, so: true, topo: el("div", { class: "topo" }, [el("span", { txt: "Revisão · " + (r.feitas + 1) + " de " + N.meta_diaria.perguntas }), botaoX()]), feito: function (certo) {
       var x = M.revisar(s, q.id, certo, tempo()); mudou(); pintar();
-      return { titulo: certo ? "Certo! +" + x.ganho + " de Consciência" : "Ainda não", texto: certo ? q.porque : "Ela volta para a fila. Vale reler “" + trechoDe("t" + q.id.split(".")[0]).titulo + "”.", rotulo: x.fim ? "Concluir a meta" : "Próxima", f: function () { if (x.fim) destaque({ ic: "exclusiva", titulo: "Meta do dia cumprida!", txt: "As próximas " + s.dobro + " cotizações valem o dobro.", som: "melhoria", tipo: "festa" }); if (x.subiu) subiu(); revisar(); } };
+      return { titulo: "Certo! +" + x.ganho + " de Consciência", texto: certo ? q.porque : "Ela volta para a fila. Vale reler “" + trechoDe("t" + q.id.split(".")[0]).titulo + "”.", rotulo: x.fim ? "Concluir a meta" : "Próxima", f: function () { if (x.fim) destaque({ ic: "exclusiva", titulo: "Meta do dia cumprida!", txt: "As próximas " + s.dobro + " cotizações valem o dobro.", som: "melhoria", tipo: "festa" }); if (x.subiu) subiu(); revisar(); } };
     } });
   }
 
@@ -1215,7 +1227,7 @@
         H.mistura = mistura; H.agora = agoraReal; H.irPara = irPara; H.pinta = pintar; H.destaque = destaque; H.quando = refazEm; H.voz = function (x) { Som.falar("voce", x); };
         H.alcance = function () { return P.parque.andar.altura * 3.2; }; PARQUE = Parque(H);
         if (X1) {
-          var H1 = Object.create(H), mais1 = { M: M, X: X1, tempo: tempo, quando: quando, noite: noite, fala: fala, salomao: salomao, passeio: passeio, dialogo: dialogo, comOGrupo: comOGrupo, dec: dec, duracao: duracao, numero: numero, efeito: efeito, previsto: previsto, melhorias: pMelhorias, quadro: pQuadro, mural: pMural, cozinha: pCozinha, mel0: melhoria, base: alertaBase, trilha: function (c) { trilha(c, tempo(), proximoTrecho()); }, carta: function (id, depois) { if (!M.darCarta(s, id, tempo())) return depois(); mudou(); MAIS.ganhar(id, depois); }, abre: abre, fimCena: fimCena, pular: pular, prontoParaCap1: prontoParaCap1, som: Som.efeito,
+          var H1 = Object.create(H), mais1 = { M: M, X: X1, tempo: tempo, quando: quando, noite: noite, fala: fala, salomao: salomao, passeio: passeio, dialogo: dialogo, comOGrupo: comOGrupo, dec: dec, duracao: duracao, numero: numero, efeito: efeito, previsto: previsto, melhorias: pMelhorias, quadro: pQuadro, mural: pMural, cozinha: pCozinha, mel0: melhoria, base: alertaBase, trilha: function (c) { trilha(c, tempo(), proximoTrecho()); }, carta: function (id, depois) { if (!M.darCarta(s, id, tempo())) return depois(); mudou(); MAIS.ganhar(id, depois); }, abre: abre, fimCena: fimCena, pular: pular, prontoParaCap1: prontoParaCap1, som: Som.efeito, tambor: Som.tambor, notas: Som.notas, premio: Som.premio, fogos: function (cx, n) { MAIS.fogos(cx, n); }, arte: function (n) { return ARTE + n + V; },
             momento: function () { momento = true; }, ate: ate, aoLado: aoLado, rotina: rotina, aberto: function () { return painel; }, temCartaz: function () { return !!cartazAberto || filaCartaz.length > 0; }, bandeira: function () { if (s.nome) identidade(); else pGrupo(); } };
           Object.keys(mais1).forEach(function (k) { H1[k] = mais1[k]; }); CAP = Cap1(H1);
         }

@@ -140,8 +140,9 @@ var Som = (function () {
     if (n >= 4) for (var i = 0; i < (n === 5 ? 12 : 5); i++) tambor(i * 0.42, n === 5 ? 0.6 : 0.4);
     gMus.gain.setTargetAtTime(cfg.musica * 0.12, ctx.currentTime, 0.1); gMus.gain.setTargetAtTime(cfg.musica * 0.75, ctx.currentTime + 1 + n * 1.1, 0.8);
   }
+  function toca_() { return ctx && ctx.state === "running" && !cfg.mudo && cfg.efeito; }
   function tambor(em, forca) { var t = ctx.currentTime + 0.02 + em, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.2); g.gain.setValueAtTime(forca, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.34); o.connect(g); g.connect(gEfe); o.start(t); o.stop(t + 0.36); }
   ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(function (e) { document.addEventListener(e, ligar, { passive: true, capture: true }); });
   document.addEventListener("visibilitychange", function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else { ctx.resume(); if (ponte) ponte.play().catch(function () {}); } });
-  return { testar: testar, relato: relato, guardaModo: guardaModo, ajustar: function (c) { Object.keys(c).forEach(function (k) { cfg[k] = c[k]; }); aplicar(); }, cfg: cfg, trilha: trilha, falar: falar, calar: calar, efeito: efeito, premio: premio, pausar: function (sim) { if (pausada !== sim) { pausada = sim; aplicar(); } }, estado: function () { return { ctx: ctx && ctx.state, atual: atual, ctxObj: ctx, saida: gVoz, musica: gMus }; } };
+  return { testar: testar, relato: relato, guardaModo: guardaModo, ajustar: function (c) { Object.keys(c).forEach(function (k) { cfg[k] = c[k]; }); aplicar(); }, cfg: cfg, trilha: trilha, falar: falar, calar: calar, efeito: efeito, premio: premio, notas: function (l) { if (toca_()) notas(l); }, tambor: function (em, forca) { if (toca_()) tambor(em, forca); }, pausar: function (sim) { if (pausada !== sim) { pausada = sim; aplicar(); } }, estado: function () { return { ctx: ctx && ctx.state, atual: atual, ctxObj: ctx, saida: gVoz, musica: gMus }; } };
 })();
