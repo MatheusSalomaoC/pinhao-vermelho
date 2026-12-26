@@ -7,7 +7,7 @@
   var lugarAtual = "mapa", painel = null, sujo = false, ultimoSalvo = 0, parado = false, espera = null, larga = false, W = 1080, H = 1920;
   var ic = Desenhos.icone, $ = function (id) { return document.getElementById(id); };
   var jogo = $("jogo"), palco = $("palco"), barra = $("barra"), faixa = $("faixa"), rodape = $("rodape"), camada = $("camada"), avisos = $("avisos"), cartaz = $("cartaz");
-  var ARTE = "arte/", VA = "13", V = ".webp?v=" + VA, MIN = 60000;     /* trocar VA quando a arte mudar */
+  var ARTE = "arte/", VA = "14", V = ".webp?v=" + VA, MIN = 60000;     /* trocar VA quando a arte mudar */
   var MAIS, SEDE, LOJA, PARQUE, CASA, CAP = null, ABERTURA = {}, CARTAS = {}, temMapas = false, momento = false, naCapa = false;
 
   /* ---- Ajudas ---- */
