@@ -33,12 +33,11 @@ var Parque = function (H) {
   /* onde: { lugar: "casa"|"parque"|"visita", dados: a cena, el: elemento do tamanho da cena, W, H, tela: elemento que recebe os toques, camera } */
   function entrar(o) {
     sair(); lugar = o.lugar; var s = H.s(); if (!o.dados.andar || !s.boneco) return;
-    cena = Andar.cena({ onde: o.el, W: o.W, H: o.H, andar: o.dados.andar, camera: o.camera && function (dt) { o.camera(eu, dt); }, visivel: o.visivel });
-    eu = cena.novo({ svg: boneco(s.boneco), rapidez: o.lugar === "parque" ? 1.05 : 0.85 }); eu.el.classList.add("eu-b");
+    cena = Andar.cena({ onde: o.el, W: o.W, H: o.H, andar: o.dados.andar, tapa: o.dados.tapa, fundo: o.fundo, camera: o.camera && function (dt) { o.camera(eu, dt); }, visivel: o.visivel });
+    eu = cena.novo({ svg: boneco(s.boneco), rapidez: o.lugar === "parque" ? 1.05 : 1.35 }); eu.el.classList.add("eu-b");
     if (o.camera) o.camera(eu, 0);
     o.tela.addEventListener("contextmenu", function (e) { e.preventDefault(); if (cena) andar(cena.ponto(e)); });
-    /* no celular, um toque no chão; no computador o clique comum continua servindo só para os objetos */
-    o.tela.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"), feira = b && b.dataset.lug === "feira"; if (!feira && (b || e.pointerType === "mouse")) return; if (cena) andar(cena.ponto(e)); });
+    o.tela.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"), feira = b && b.dataset.lug === "feira"; if (b && !feira) return; if (cena) andar(cena.ponto(e)); });
     if (o.lugar === "parque") turma(o.dados);
     else if (o.lugar === "visita") recebe(dono, o.dados);
     else if (visita && o.lugar === "casa") recebe(visita, o.dados);

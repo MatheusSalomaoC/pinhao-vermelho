@@ -19,8 +19,33 @@ var Mais = function (H) {
     var j = el("div", { class: "jan", css: "-webkit-mask-image:url(" + ARTE + "carta-" + raridade + "-janela" + H.v() + ");mask-image:url(" + ARTE + "carta-" + raridade + "-janela" + H.v() + ")" }, dentro);
     return el("div", { class: "carta r-" + raridade }, [img("carta-" + raridade + "-fundo", "cf"), j, img("carta-" + raridade + "-moldura", "cm"), nome ? placa(nome, cx.nome, "c-nome") : null, placa(H.C().album.raridades[raridade], cx.raridade, "c-rar")]);
   }
+  /* Figuras das cartas que não são pessoas: 590 x 656, a janela da carta. Mesmo traço do jogo. */
+  var T = 'stroke="#1b0a25" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"';
+  function raios(cx, cy, cor, n) { var h = ""; for (var i = 0; i < n; i++) { var a = i * 2 * Math.PI / n, b = a + Math.PI / n; h += "M" + cx + " " + cy + "L" + (cx + 900 * Math.cos(a)).toFixed(0) + " " + (cy + 900 * Math.sin(a)).toFixed(0) + "L" + (cx + 900 * Math.cos(b)).toFixed(0) + " " + (cy + 900 * Math.sin(b)).toFixed(0) + "z"; } return '<path d="' + h + '" fill="' + cor + '" opacity=".3"/>'; }
+  function arvore(x, y, k) { return '<g transform="translate(' + x + " " + y + ") scale(" + k + ')"><path d="M-9 0l4-70h10l4 70z" fill="#7a4a2b" ' + T + '/><path d="M-62-86q-20-46 22-62 6-46 50-38 44-4 44 40 36 22 8 58-12 26-44 16-22 22-46 2-26 8-34-16z" fill="#2f8f46" ' + T + '/><path d="M-44-104q-4-26 22-34M8-162q24-2 30 18" fill="none" stroke="#7fcf6a" stroke-width="8" stroke-linecap="round"/></g>'; }
+  var FIGURA = {
+    "sede": function () {
+      var arco = function (x) { return '<path d="M' + x + " 356v-58a36 36 0 0 1 72 0v58z" + '" fill="url(#fs-v)" ' + T + '/><path d="M' + (x + 36) + " 264v92M" + x + ' 304h72" stroke="#1b0a25" stroke-width="5"/><path d="M' + (x + 12) + " 344l22-34" + '" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>'; };
+      var jan = function (x) { return '<rect x="' + x + '" y="424" width="86" height="96" rx="5" fill="url(#fs-v)" ' + T + '/><path d="M' + (x + 43) + " 424v96M" + x + ' 470h86" stroke="#1b0a25" stroke-width="5"/><rect x="' + (x - 6) + '" y="520" width="98" height="15" rx="4" fill="#f7e2b0" ' + T + "/>"; };
+      return '<svg class="quem" viewBox="0 0 590 656" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="fs-c" x2="0" y2="1"><stop stop-color="#ff9d3f"/><stop offset="1" stop-color="#ffe08a"/></linearGradient><linearGradient id="fs-p" x2="1"><stop stop-color="#e0506a"/><stop offset=".62" stop-color="#c22f4c"/><stop offset="1" stop-color="#96203b"/></linearGradient><linearGradient id="fs-v" x2="1" y2="1"><stop stop-color="#e5f8ff"/><stop offset="1" stop-color="#6db6d8"/></linearGradient></defs>' +
+        '<rect width="590" height="656" fill="url(#fs-c)"/>' + raios(295, 250, "#fff6c9", 16) + '<path d="M-10 470V330h70v-60h60v80h50v120zM600 470V300h-60v-50h-66v90h-44v130z" fill="#8a3fa8" opacity=".55"/><path d="M-10 560h610v110H-10z" fill="#5a3a86"/><path d="M-10 562h610v30H-10z" fill="#e8d4b0" ' + T + '/><path d="M20 630h80m60 0h80m60 0h80m60 0h80m60 0h80" stroke="#f5c400" stroke-width="9"/>' +
+        '<path d="M295 122V26" ' + T + '/><path d="M299 30q34-18 62 0t60 0v52q-32 16-60 0t-62 0z" fill="#d61f2c" ' + T + '/><path d="M356 42l6 13 14 1-11 9 4 14-13-8-12 8 3-14-10-9 14-1z" fill="#f5c400"/>' +
+        '<rect x="96" y="196" width="398" height="366" fill="url(#fs-p)" ' + T + '/><path d="M96 196h398v22H96z" fill="#7d1730" opacity=".5"/><g stroke="#8c1f39" stroke-width="4" opacity=".6"><path d="M112 250h20M452 268h26M116 330h22M458 340h22M116 398h24M452 408h28M112 548h22M458 550h24"/></g>' +
+        '<rect x="76" y="166" width="438" height="36" rx="6" fill="#f7e2b0" ' + T + '/><path d="M168 166v-44h254v44z" fill="#9b1228" ' + T + '/><text x="295" y="157" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="33" fill="#f5c400" letter-spacing="2">SEDE</text><rect x="90" y="376" width="410" height="20" rx="4" fill="#f7e2b0" ' + T + "/>" + arco(126) + arco(259) + arco(392) + jan(122) + jan(382) +
+        '<path d="M236 562V446a59 59 0 0 1 118 0v116z" fill="#6b3016" ' + T + '/><path d="M295 390v172" stroke="#1b0a25" stroke-width="6"/><path d="M252 470h28v66h-28zM310 470h28v66h-28z" fill="#8f4823" stroke="#1b0a25" stroke-width="5"/><circle cx="282" cy="508" r="6" fill="#f5c400"/><circle cx="308" cy="508" r="6" fill="#f5c400"/><rect x="216" y="560" width="158" height="18" rx="4" fill="#d9c3cf" ' + T + '/>' +
+        '<path d="M214 388h162v-34H214zM238 354v34M264 354v34M295 354v34M326 354v34M352 354v34" fill="none" ' + T + '/><path d="M494 196v366h-44V196z" fill="#1b0a25" opacity=".14"/>' + arvore(42, 578, 0.92) + arvore(552, 580, 1) + "</svg>";
+    },
+    "manifesto-comunista": function () {
+      return '<svg class="quem" viewBox="0 0 590 656" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="fm-f"><stop stop-color="#ffcf5a"/><stop offset=".55" stop-color="#d63a3a"/><stop offset="1" stop-color="#4a0d3a"/></radialGradient><linearGradient id="fm-c" x2="1" y2="1"><stop stop-color="#d92a45"/><stop offset=".6" stop-color="#a5142e"/><stop offset="1" stop-color="#6f0b20"/></linearGradient></defs>' +
+        '<rect width="590" height="656" fill="url(#fm-f)"/>' + raios(295, 320, "#ffe98a", 20) + '<ellipse cx="300" cy="604" rx="220" ry="26" fill="#1b0a25" opacity=".45"/><g transform="rotate(-5 295 330)"><path d="M470 74l34 22v492l-34 22z" fill="#6f0b20" ' + T + '/><path d="M136 590l22 20h332l-20-20z" fill="#fff3d6" ' + T + '/><path d="M150 598h326M156 604h330" stroke="#c9b48a" stroke-width="3"/><path d="M472 84l20 14v482l-20 14z" fill="#fff3d6" stroke="#1b0a25" stroke-width="5"/><path d="M479 92v494M486 96v486" stroke="#c9b48a" stroke-width="3"/>' +
+        '<rect x="112" y="66" width="362" height="528" rx="10" fill="url(#fm-c)" ' + T + '/><path d="M112 76q0-10 10-10h34v528h-34q-10 0-10-10z" fill="#5a0b1c" ' + T + '/><rect x="176" y="88" width="278" height="484" rx="6" fill="none" stroke="#f5c400" stroke-width="5"/><rect x="186" y="98" width="258" height="464" rx="3" fill="none" stroke="#f5c400" stroke-width="2"/>' +
+        '<g font-family="Anton,Impact,sans-serif" text-anchor="middle" fill="#ffe27a"><text x="315" y="168" font-size="52" letter-spacing="1">MANIFESTO</text><text x="315" y="222" font-size="51" letter-spacing="1">COMUNISTA</text><text x="315" y="508" font-size="28" letter-spacing="1" fill="#fff3d6">MARX E ENGELS</text><text x="315" y="545" font-size="24" fill="#f5c400">1848</text></g><path d="M206 244h218M206 474h218" stroke="#f5c400" stroke-width="4"/>' +
+        '<circle cx="315" cy="360" r="92" fill="#7d1026" stroke="#f5c400" stroke-width="5"/><g fill="#f5c400" stroke="#1b0a25" stroke-width="5" stroke-linejoin="round"><path d="M236 372l28-26 34 20-20 34z"/><path d="M394 372l-28-26-34 20 20 34z"/><path d="M286 366q10-28 40-22l26 14q14 12 2 26l-30 28q-12 8-22-2l-20-24q-6-10 4-20z" fill="#ffd9a0"/></g><path d="M306 384l18 16M318 372l20 18M330 362l20 18" stroke="#1b0a25" stroke-width="5" stroke-linecap="round"/><path d="M315 282l7 15 17 2-13 11 4 17-15-9-15 9 4-17-13-11 17-2z" fill="#f5c400"/>' +
+        '<path d="M176 100l70-12-90 470z" fill="#fff" opacity=".1"/><path d="M404 66h30v50l-15-12-15 12z" fill="#5a1f82" ' + T + "/></g></svg>";
+    }
+  };
   function figura(c, tem) {
-    if (tem) return carta(c.r, QUEM[c.id] ? Ator.criar(QUEM[c.id]) : el("span", { class: "oculta", html: ic(TIPO[c.t] || "certo") }), c.n);
+    if (tem) return carta(c.r, QUEM[c.id] ? Ator.criar(QUEM[c.id]) : FIGURA[c.id] ? el("div", { class: "fig", html: FIGURA[c.id]() }) : el("span", { class: "oculta", html: ic(TIPO[c.t] || "certo") }), c.n);
     return el("div", { class: "carta fechada" }, img("carta-fechada", "cf"));
   }
   /* Surpresa total: a carta que falta não mostra nome, figura nem a forma de ganhar. */
@@ -182,6 +207,10 @@ var Mais = function (H) {
     var agua = H.ondas(), LA = x ? [1920, 1080] : [1080, 1920];
     function plano(n) {
       var p = el("div", { class: "plano" }, img("abertura" + x + "-" + (n + 1), "")), l = agua && agua[x ? "larga" : "alta"];
+      if (n === 0 && H.ceu().length) {                               /* estrelas em volta do planeta e uma estrela cadente */
+        var ceu = el("div", { class: "ceu-m", "aria-hidden": "true" }, H.ceu().map(function (e, k) { return el("i", { css: "left:" + e[0] / LA[0] * 100 + "%;top:" + e[1] / LA[1] * 100 + "%;width:" + e[2] * 2 / LA[0] * 100 + "%;animation-duration:" + (2 + k * 0.37 % 2.6).toFixed(2) + "s;animation-delay:-" + (k * 0.71 % 5).toFixed(2) + "s" }); }));
+        ceu.appendChild(el("b")); p.appendChild(ceu);
+      }
       if (l && l[n]) p.appendChild(Vida.ondas({ cor: [].concat(agua.cor)[0], grossura: agua.grossura, l: l[n] }, LA[0], LA[1]));
       return p;
     }

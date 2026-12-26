@@ -1,0 +1,15 @@
+/* Luta de Classes: aparência de quem mora nos cenários do porto, da biblioteca e da sede do Pinhão, no mesmo desenho do boneco do jogador. */
+var MORADORES = {
+  estivadora: {pele:'p7',cabelo:'black',cabeloCor:'#1c1214',blusa:'camiseta',blusaCor:'#5a1f82',paleto:'refletivo',paletoCor:'#e96a2c',calca:'cargo',calcaCor:'#27334d',tenis:'bota',tenisCor:'#7a4a28',acessorios:{cabeca:'faixa',orelha:'argolas'},acessoriosCor:{faixa:'#f5c400'},peso:.6},
+  operador: {genero:'masculino',pele:'p8',cabelo:'raspado',barba:'cheia',blusa:'camisa',blusaCor:'#2d6cae',paleto:'refletivo',paletoCor:'#e8b423',calca:'jeans',tenis:'bota',tenisCor:'#7a4a28',acessorios:{cabeca:'capacete'},acessoriosCor:{capacete:'#f4f0f5'},musculos:.7,altura:.7},
+  conferente: {genero:'masculino',pele:'p5',cabelo:'curto',cabeloCor:'#ece7ee',barba:'morsa',barbaCor:'#ece7ee',blusa:'camisa',blusaCor:'#2d6cae',calca:'social',calcaCor:'#5b4636',tenis:'social',tenisCor:'#2a2430',acessorios:{cabeca:'bone'},acessoriosCor:{bone:'#9b1228'},altura:.4},
+  analista: {cadeirante:1,pele:'p6',cabelo:'longo',blusa:'camisa',blusaCor:'#e0568c',calca:'social',calcaCor:'#2a2430',tenis:'sapatilha',tenisCor:'#5a1f82',acessorios:{olhos:'oculosQuadrado'},acessoriosCor:{oculosQuadrado:'#5a1f82'}},
+  cozinheira: {pele:'p2',rosto:'redondo',cabelo:'curto',cabeloCor:'#8e8690',blusa:'camiseta',blusaCor:'#f5c400',calca:'saiaLonga',calcaCor:'#34404e',tenis:'sapatilha',tenisCor:'#f4f0f5',acessorios:{cabeca:'gorro',orelha:'brinco'},acessoriosCor:{gorro:'#f4f0f5'},peso:.85,altura:.3},
+  motorista: {genero:'masculino',pele:'p6',cabelo:'curto',barba:'porfazer',blusa:'flanela',blusaCor:'#9b1228',paleto:'colete',paletoCor:'#3f5c46',calca:'jeans',tenis:'bota',tenisCor:'#7a4a28',acessorios:{cabeca:'bone'},acessoriosCor:{bone:'#1a8d4f'},peso:.7},
+  vigia: {pele:'p4',cabelo:'franjaCaida',blusa:'camisa',blusaCor:'#6d6a78',calca:'social',calcaCor:'#2a2430',tenis:'coturno',tenisCor:'#2a2430',acessorios:{orelha:'brinco',peito:'cracha'},altura:.6,peso:.4},
+  aderbal: {genero:'masculino',peso:.7,musculos:.2,altura:.6,pele:'p2',rosto:'cheio',cabelo:'curto',cabeloCor:'#6b3f25',barba:'bigode',blusa:'camisa',blusaCor:'#ffffff',calca:'social',calcaCor:'#4a4650',tenis:'social',tenisCor:'#2a2430',acessorios:{pescoco:'gravata'}},
+  salomao: {genero:'masculino',pele:'p4',cabelo:'topete',barba:'cavanhaque',blusa:'gravata',blusaCor:'#fff3bd',paleto:'social',paletoCor:'#8f1024',calca:'social',calcaCor:'#2a2430',tenis:'social',tenisCor:'#2a2430',acessorios:{peito:'botton',cabeca:'coco'},acessoriosCor:{botton:'#f5c400',coco:'#2e2735'}},
+  bibliotecaria: {pele:'p7',cabelo:'coque',cabeloCor:'#ece7ee',blusa:'camiseta',blusaCor:'#fff3bd',paleto:'aberto',paletoCor:'#3f5c46',calca:'saiaLonga',calcaCor:'#4a3a52',tenis:'sapatilha',tenisCor:'#7a4a28',acessorios:{olhos:'oculosRedondo',pescoco:'contas'},acessoriosCor:{oculosRedondo:'#9b1228'}},
+  estudante: {genero:'masculino',pele:'p5',cabelo:'cacheado',cabeloCor:'#3b2219',blusa:'moletom',blusaCor:'#9b1228',calca:'jeans',tenis:'canoAlto',tenisCor:'#f4f0f5',altura:.45,peso:.35}
+};
+if (typeof module !== "undefined" && module.exports) module.exports = MORADORES;

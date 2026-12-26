@@ -7,6 +7,7 @@ var Cap1 = function (H) {
   var ICONE = { partido: "exclusiva", padaria: "cafe", mercado: "banca", fazenda: "plantio", farmacia: "saude", escola: "livro", madeireira: "serraria", metalurgica: "oficina", universidade: "nucleo", prefeitura: "pauta", escritorios: "porto", sindicato: "gente", defesa: "gente" };
   var REC = { alimentos: ["Alimentos", "plantio"], madeira: ["Madeira", "serraria"], metal: ["Metal", "oficina"], insumos: ["Insumos", "banca"], cestas: ["Cestas de greve", "rifa"], remedios: ["Remédios", "saude"] };
   var MOV = { secundarista: "Movimento secundarista", universitario: "Movimento universitário" };
+  var DO = { padaria: "da padaria", mercado: "do mercado", farmacia: "da farmácia", escola: "da escola", universidade: "da universidade", escritorios: "dos escritórios" };
   var ultimaQueixa = 0, turma = [];
 
   function s() { return H.s(); }
@@ -24,6 +25,12 @@ var Cap1 = function (H) {
   function nomeNoMapa() { return X.aberto(s(), "partido") ? nomeSede() : ""; }
   function aberto(id) { var l = cenaDe(id); return ligado() && K.ordem.indexOf(l) >= 0 && X.aberto(s(), l); }
   function eLugar(l) { return K.ordem.indexOf(l) >= 0; }
+  /* mercado e farmácia não fecham: à noite sobra pouca gente, mas dá para conversar, comprar e vender */
+  function noturno(l) { return l === "mercado" || l === "farmacia"; }
+  function aqui(f) { return H.noite() && noturno(H.lugar()) ? f : GRUPO(f); }
+  function ir(l, f) { return function () { if (H.lugar() !== l) H.irPara(l); if (f) f(); }; }
+  function S_() { return L().sind; }                                 /* o sindicato, do jeito da linha */
+  function doPorto() { return (s().modelo === "zapatista" ? "Assembleia" : "Sindicato") + " do porto"; }
 
   /* ---- Gente da cidade: aparência fixa, sempre a mesma para a mesma pessoa ---- */
   var ROUPA = { padaria: ["#fff3bd", "#b3162f"], mercado: ["#1a8d4f", "#f5c400"], fazenda: ["#c9a26b", "#6b8f3a"], farmacia: ["#e8f3f0", "#2d6cae"], escola: ["#5a1f82", "#2d6cae"], madeireira: ["#b5651d", "#4b6b3a"], metalurgica: ["#2f4f7f", "#6b6f7a"], universidade: ["#9b1228", "#27334d"], prefeitura: ["#e9e2d0", "#4a4650"], escritorios: ["#dfe6f2", "#27334d"], partido: ["#b3162f", "#5a1f82"], sindicato: ["#d98a1f", "#4a4650"] };
@@ -45,23 +52,32 @@ var Cap1 = function (H) {
   function pelego() { var d = T().pelego; return { id: "pelego", nome: d[0], papel: d[1], conf: { genero: "masculino", peso: 0.7, musculos: 0.2, altura: 0.6, pele: "p2", rosto: "cheio", cabelo: "curto", cabeloCor: "#6b3f25", barba: "bigode", blusa: "camisa", blusaCor: "#fff", paleto: "nenhum", calca: "social", calcaCor: "#4a4650", tenis: "social", tenisCor: "#2a2430", acessorios: { pescoco: "gravata" } }, voz: "m2" }; }
   function ator(p) { return { id: p.id, svg: H.boneco(p.conf, { busto: true }), voz: p.voz }; }
 
+  /* ---- Minijogos: aparecem no painel do que cada um tem a ver ---- */
+  var JOGO = null;
+  function mini(c, lista) {
+    if (!T().mini) return; if (!JOGO) { var H2 = Object.create(H); H2.nomeDo = nome; H2.nomeGrupo = function () { return s().nome || "O grupo"; }; H2.gente = function (l) { return T().gente[l]; }; H2.alguem = function () { var k = Object.keys(T().gente), l = um(k); return pessoa(l, Math.floor(Math.random() * T().gente[l].length)); }; JOGO = Minijogos(H2); }
+    sec(c, "Mão na massa"); lista.forEach(function (x) { c.appendChild(JOGO.cartao(x[0], x[1])); });
+  }
+  function mural(c) { if (X.aberto(s(), "partido")) mini(c, [["panfletagem", "partido"], ["boletim", "partido"]]); }
+
   /* As pessoas que andam pelo lugar. o: { cena, eu, dados, lugar, depois } */
   function povo(o) {
-    var l = o.lugar, lista = T().gente[l]; if (!lista || H.noite()) return; turma = [];
+    var l = o.lugar, lista = T().gente[l]; turma = []; if (!lista || (H.noite() && !noturno(l))) return;
     var pts = o.dados.pontos || [o.dados.andar.inicio], n = Math.min(lista.length, 6);
+    if (H.noite()) { var d = M.dia(s(), t()); poe(d % n, pts[d % n % pts.length]); poe((d + 3) % n, pts[(d + 3) % n % pts.length]); return sinais(); }     /* o turno da noite muda a cada dia */
     for (var i = 0; i < n; i++) poe(i, pts[i % pts.length]);
     if (T().donos[l]) poe("dono", pts[pts.length - 1]);
     function poe(i, em) {
-      var p = pessoa(l, i), b = o.cena.novo({ id: p.id, svg: H.boneco(p.conf, { pose: "diagonal" }), em: em, rotulo: p.nome + ", " + p.papel + ". Conversar", lado: em[0] > o.eu.x ? -1 : 1, rapidez: 0.6, toque: function () { b.para(); b.vira(o.eu.x); o.eu.vira(b.x); toque(l, i, b); } });
+      var p = pessoa(l, i), b = o.cena.novo({ id: p.id, svg: H.boneco(p.conf, { pose: "diagonal" }), em: em, rotulo: p.nome + ", " + p.papel + ". Conversar", lado: em[0] > o.eu.x ? -1 : 1, rapidez: 0.6, toque: function () { H.ate(p.id, H.aoLado(o, b), function () { b.para(); b.vira(o.eu.x); o.eu.vira(b.x); toque(l, i, b); }); } });
       b.quem = i; b.el.dataset.quem = i; turma.push(b);
-      (function vida() { o.depois(9000 + Math.random() * 14000, function () { if (!b.rota.length && !H.aberto()) { if (Math.random() < 0.45) b.vai(em[0] + (Math.random() - 0.5) * 110, em[1] + (Math.random() - 0.5) * 60); else if (Math.random() < 0.3 && T().ditos[l]) b.diz(um(T().ditos[l])); } vida(); }); })();
+      (function vida() { o.depois(9000 + Math.random() * 14000, function () { if (!b.rota.length && !H.aberto()) { if (Math.random() < 0.35 && T().ditos[l]) b.diz(um(T().ditos[l])); } vida(); }); })(); H.rotina(o, b, em);
     }
     sinais();
   }
   /* o sinal "!" em cima de quem ainda falta ouvir */
   function sinais() {
     var l = H.lugar(); if (!ligado() || !eLugar(l) || !turma.length) return;
-    var pode = !H.noite() && t() >= s().conversa_em && X.ORG.indexOf(l) >= 0, o = pode ? X.org(s(), l) : null;
+    var pode = (!H.noite() || noturno(l)) && t() >= s().conversa_em && X.ORG.indexOf(l) >= 0, o = pode ? X.org(s(), l) : null;
     turma.forEach(function (b) { var q = pode && (b.quem === "dono" ? X.podeDono(s(), l) : !o.gente[b.quem]), e = b.el.querySelector(".n"); if (q && !e) b.el.appendChild(el("span", { class: "n", txt: "!" })); else if (!q && e) e.remove(); });
   }
   function toque(l, i, b) {
@@ -72,14 +88,14 @@ var Cap1 = function (H) {
   /* ---- Conversas que organizam o lugar ---- */
   function conversa(l, i) {
     var p = pessoa(l, i), o = X.org(s(), l), dono = i === "dono", c = T().conversas;
-    if (dono && o.dono >= 3) return H.fala(ator(p), p.nome + ", " + p.papel, T().donos[l][3], [["Combinado", H.fechar]]);
+    if (dono && X.aliado(s(), l)) return H.fala(ator(p), p.nome + ", " + p.papel, T().donos[l][3], [["Combinado", H.fechar]]);
     if (dono && !X.podeDono(s(), l)) return H.fala(ator(p), p.nome + ", " + p.papel, T().dono_espera, [["Entendi", H.fechar]], { nota: "Essa conversa abre com o lugar " + K.org.dono[o.dono] + "% organizado. Agora: " + X.pct(s(), l) + "%." });
     if (!dono && o.gente[i]) return H.fala(ator(p), p.nome + ", " + p.papel, um(T().nucleo_falas), [["Ver o núcleo", function () { pNucleo(l); }], ["Até já", H.fechar, "cl"]], { nota: "Já faz parte do núcleo daqui." });
     if (t() < s().conversa_em) return H.aviso("O pessoal está ocupado. Volte " + H.quando(s().conversa_em) + ".", "relogio");
     H.dialogo({ ator: ator(p), id: p.id, rotulo: p.nome + ", " + p.papel, c: dono ? c.donos[l][o.dono] : c[l][i], vale: function (pontos, max) { return X.conversar(s(), l, i, pontos, max, t(), dono); },
       info: function (r) {
         if (r.resultado !== "sim") return null;
-        return dono ? ["b", ["Primeira conversa feita", "Ele começou a pensar", "Agora está do lado do grupo!"][r.dono - 1], r.dono < 3 ? "Falta" + (3 - r.dono > 1 ? "m " : " ") + (3 - r.dono) + " de 3 conversas com quem é dono." : T().donos[l][4]] : ["b", "Entrou para o núcleo!", "Mais " + r.mais + "% do lugar organizado. Agora: " + X.pct(s(), l) + "%."];
+        return dono ? ["b", ["Primeira conversa feita", "Ficou pensando no assunto", "Já ouve vocês de outro jeito", "Falta só mais uma", "Agora está do lado do grupo!"][r.dono - 1], r.dono < DONO ? "Conversas com quem é dono: " + r.dono + " de " + DONO + "." : T().donos[l][4]] : ["b", "Entrou para o núcleo!", "Mais " + r.mais + "% do lugar organizado. Agora: " + X.pct(s(), l) + "%."];
       }, depois: function () { H.fechar(); if (X.completo(s(), l)) completou(l); } });
   }
   function completou(l) {
@@ -95,7 +111,7 @@ var Cap1 = function (H) {
   function nota(c, txt, classe) { c.appendChild(el("p", { class: classe || "nota", txt: txt })); }
   function desliga(b, sim) { if (sim) b.disabled = true; return b; }
   function painel(titulo, chave, f) { H.abrirPainel(titulo, f, chave); H.pinta(); }
-  var GRUPO = H.comOGrupo;
+  var GRUPO = H.comOGrupo, DONO = K.org.dono.length;
 
   /* Melhorias do capítulo, no mesmo desenho das do porto */
   function comparar(k) {
@@ -104,12 +120,14 @@ var Cap1 = function (H) {
     var pc = function (v) { return Math.round(v) + "%"; }, lug = { plantio: "fazenda", serraria: "madeireira", oficina: "metalurgica" }[k];
     if (k === "tamanho") return [l("Lugares no grupo", M.lugares, num)];
     if (k === "nucleo") return [l("Consciência por acerto", M.ganhoAcerto, num)];
+    if (k === "reuniao") return [l("Cada reunião de núcleo organiza", function (x) { return X.defT("reuniao", x).org; }, function (v) { return "+" + v + "%"; })];
     if (k === "cafe") return [l("Felicidade por café", X.alegriaCafe, function (v) { return "+" + H.dec(v); })];
     if (k === "banca") return [l("Doces e artesanato, por dia", X.banca, reais), a.modelo === "social-democrata" ? l("Preço para comprar", function (x) { return 100 * X.compra(x, "insumos") / K.precos.insumos; }, pc) : l("Preço para vender", function (x) { return 100 * X.venda(x, "alimentos") / K.precos.alimentos; }, pc)];
     if (k === "turmas") return [l("Vagas na formação", X.vagasForm, num), l("Consciência por hora, com todas as vagas", function (x) { return X.up(x, "turmas") * K.formacao.por_hora; }, H.dec)];
     if (k === "movuni") return [l("Força da tarefa do movimento", function (x) { return K.tarefas.movimento.passo * (1 + 0.2 * X.up(x, "movuni")); }, function (v) { return "+" + Math.round(v) + "%"; }), l("Consciência por acerto", M.ganhoAcerto, num)];
     return [l("Vagas de trabalho", function (x) { return X.vagas(x, lug); }, num), l("Produção de cada pessoa", function (x) { return 100 * (1 + 0.15 * X.up(x, k)); }, pc)];
   }
+  function IC(k) { return k === "reuniao" ? "gente" : k; }
   function melhoria(k) {
     var x = X.melhoria(s(), k), max = x.falta === "max", pinos = el("span", { class: "pinos", role: "img", "aria-label": "Nível " + x.nivel + " de " + x.maximo }), fora = H.noite();
     for (var i = 0; i < x.maximo; i++) pinos.appendChild(el("i", { class: i < x.nivel ? "s" : "" }));
@@ -118,28 +136,29 @@ var Cap1 = function (H) {
     var b = desliga(btn(rot, GRUPO(function () {
       var antes = comparar(k), foi = X.comprar(s(), k, t()); if (!foi) return; H.mudou();
       if (foi === "consulta") H.aviso("Levado à assembleia. A resposta sai " + H.quando(X.melhoria(s(), k).obra.fim) + ".", "gente");
-      else H.destaque({ ic: k, titulo: x.nome + ": nível " + X.up(s(), k), linhas: antes.map(function (l) { return [l[0], l[1] + " → " + l[2]]; }), som: "melhoria", tipo: "festa" });
+      else H.destaque({ ic: IC(k), titulo: x.nome + ": nível " + X.up(s(), k), linhas: antes.map(function (l) { return [l[0], l[1] + " → " + l[2]]; }), som: "melhoria", tipo: "festa" });
       H.refaz(); H.pinta();
     }), "am", x.falta || fora ? (x.falta === "nivel" ? "cadeado" : null) : "sobe"), x.falta || fora);
-    return el("section", { class: "mel" + (x.falta || fora ? "" : " pode"), "data-mel": k }, [el("div", { class: "fita" }, [el("span", { html: ic("sobe") }), el("span", { txt: "Melhoria" })]), el("div", { class: "cabm" }, [el("span", { class: "ico", html: ic(k) }), el("span", {}, [el("h3", { txt: x.nome }), pinos])]), el("p", { txt: troca(T().melhorias[k]) }),
+    return el("section", { class: "mel" + (x.falta || fora ? "" : " pode"), "data-mel": k }, [el("div", { class: "fita" }, [el("span", { html: ic("sobe") }), el("span", { txt: "Melhoria" })]), el("div", { class: "cabm" }, [el("span", { class: "ico", html: ic(IC(k)) }), el("span", {}, [el("h3", { txt: x.nome }), pinos])]), el("p", { txt: troca(T().melhorias[k]) }),
       el("div", { class: "ad" }, comparar(k).map(function (l) { return max ? el("div", { class: "l" }, [el("small", { txt: l[0] }), el("b", { txt: l[1] })]) : el("div", { class: "l" }, [el("small", { txt: l[0] }), el("span", { class: "a" }, [el("i", { txt: "agora" }), el("b", { txt: l[1] })]), el("span", { class: "s", "aria-hidden": "true", txt: "→" }), el("span", { class: "d" }, [el("i", { txt: "depois" }), el("b", { txt: l[2] })])]); })), b]);
   }
 
   /* Tarefa com hora para acabar */
-  function textoT(k, n) { if (k === "defesa") { var d = T().defesa.niveis; return d[Math.min(d.length - 1, n == null ? X.defesa(s()) : n)]; } var e = L().tarefas || {}; return e[k] || T().tarefas[k]; }
+  function textoT(k, n, l) { if (k === "sindloc") { var q = S_().passos[Math.min(2, n == null ? X.sindLocal(s(), l) : n)]; return [q[0], q[1].split("{do}").join(DO[l]), "gente"]; } if (k === "defesa") { var d = T().defesa.niveis; return d[Math.min(d.length - 1, n == null ? X.defesa(s()) : n)]; } var e = L().tarefas || {}; return e[k] || T().tarefas[k]; }
   function andamento(x) { return el("div", { class: "larga-toda" }, [el("div", { class: "barrinha" }, el("i", { "data-de": x.ini, "data-fim": x.fim })), el("p", { css: "text-align:right;margin-top:4px", txt: "Fica pronta " + H.quando(x.fim) })]); }
-  function ganhos(k) {
+  function ganhos(k, l) {
+    if (k === "sindloc") return ["Passo " + (X.sindLocal(s(), l) + 1) + " de " + K.sindicato.passos].concat(X.sindLocal(s(), l) === K.sindicato.passos - 1 ? ["Cotização: +" + Math.round(K.sindicato.cotizacao * 100) + "%"] : []);
     var d = X.defT(k, s()), r = []; if (k === "defesa") r.push("Força de defesa: nível " + (X.defesa(s()) + 1));
     if (d.org) r.push("Lugar organizado: +" + d.org + "%"); if (d.mov) r.push(MOV[d.mov] + ": +" + Math.round(d.passo * (d.mov === "universitario" ? 1 + 0.2 * X.up(s(), "movuni") : 1)) + "%"); if (d.sind) r.push("Força no sindicato: +" + d.sind + "%"); if (d.campanha) r.push("Força da campanha: +" + d.campanha); if (d.forca) r.push("Força fora da eleição: +" + d.forca + "%");
     if (d.aprov) r.push("Aprovação: +" + d.aprov); if (d.gente) r.push("Chegam " + d.gente + " pessoas"); if (d.consc) r.push("Consciência: +" + d.consc); if (d.formados) r.push(d.formados + " pessoas formadas"); if (d.remedios) r.push("Remédios: +" + d.remedios); if (d.alegria) r.push("Felicidade: +" + d.alegria); return r;
   }
   function tarefa(k, l, extra) {
-    var x = s().c1.tar.filter(function (y) { return y.k === k && y.l === l; })[0], d = X.defT(k, s()), tx = textoT(k), icone = tx[2] || "gente";
+    var x = s().c1.tar.filter(function (y) { return y.k === k && y.l === l; })[0], d = X.defT(k, s()), tx = textoT(k, null, l), icone = tx[2] || "gente";
     if (x) return H.cartao(icone, tx[0], num(x.n) + " militantes na tarefa.", { acao: andamento(x) });
     var f = extra || X.podeT(s(), k, l), custo = X.custoT(s(), k, l), minutos = X.minutosT(s(), k, t());
     var rot = typeof extra === "string" && extra ? extra : f === "satisfacao" ? "O grupo está insatisfeito" : f === "ocupados" ? "Faltam " + (d.ocupa - M.disponiveis(s())) + " militantes livres" : f === "fundos" ? "Faltam " + reais(Math.ceil(custo - s().fundos)) : "Começar (" + d.ocupa + " militantes)";
     var b = desliga(btn(rot, GRUPO(function () { if (!X.tarefa(s(), k, l, t())) return; H.mudou(); H.som("toque"); H.aviso(tx[0] + ": começou!", icone); H.refaz(); H.pinta(); }), "am", f ? null : icone), f);
-    return H.cartao(icone, tx[0], troca(tx[1]), { acao: el("div", { class: "larga-toda" }, [el("ul", { class: "efeitos" }, ganhos(k).map(function (g) { return H.efeito("sobe", g); })), el("p", { class: "nota", txt: (custo ? "Custa " + reais(custo) + ". " : "Não custa dinheiro. ") + "Fica pronta " + H.quando(t() + minutos * 60000) + " (" + H.duracao(minutos * 60000) + " de verdade)." }), b]) });
+    return H.cartao(icone, tx[0], troca(tx[1]), { acao: el("div", { class: "larga-toda" }, [el("ul", { class: "efeitos" }, ganhos(k, l).map(function (g) { return H.efeito("sobe", g); })), el("p", { class: "nota", txt: (custo ? "Custa " + reais(custo) + ". " : "Não custa dinheiro. ") + "Fica pronta " + H.quando(t() + minutos * 60000) + " (" + H.duracao(minutos * 60000) + " de verdade)." }), b]) });
   }
 
   /* ---- Núcleo de cada lugar ---- */
@@ -149,9 +168,22 @@ var Cap1 = function (H) {
       c.appendChild(H.numero(X.pct(s(), l) + "% organizado", X.completo(s(), l) ? "Este lugar já conta para a vitória" : n + " de " + G.length + " pessoas no núcleo"));
       c.appendChild(medidor(X.pct(s(), l)));
       c.appendChild(el("div", { class: "caras-n" }, G.map(function (g, i) { return el("button", { type: "button", class: o.gente[i] ? "ja" : "", "aria-label": g[0] + (o.gente[i] ? ", no núcleo" : ", falta conversar"), clique: GRUPO(function () { conversa(l, i); }) }, [el("span", { html: H.boneco(pessoa(l, i).conf, { busto: true }) }), el("b", { txt: g[0] })]); })));
-      if (T().donos[l]) { var p = pessoa(l, "dono"); c.appendChild(H.cartao("gente", p.nome + ", " + p.papel, o.dono >= 3 ? "Está do lado do grupo. " + T().donos[l][4] : "Conversas: " + o.dono + " de 3. " + (X.podeDono(s(), l) ? "Dá para conversar agora." : "A próxima abre com " + K.org.dono[o.dono] + "% do lugar organizado."), o.dono < 3 && X.podeDono(s(), l) ? { acao: btn("Conversar", GRUPO(function () { conversa(l, "dono"); }), "", "gente") } : null)); }
+      if (T().donos[l]) { var p = pessoa(l, "dono"); c.appendChild(H.cartao("gente", p.nome + ", " + p.papel, X.aliado(s(), l) ? "Está do lado do grupo. " + T().donos[l][4] : "Conversas: " + o.dono + " de " + DONO + ". " + (X.podeDono(s(), l) ? "Dá para conversar agora." : "A próxima abre com " + K.org.dono[o.dono] + "% do lugar organizado."), X.podeDono(s(), l) ? { acao: btn("Conversar", GRUPO(function () { conversa(l, "dono"); }), "", "gente") } : null)); }
       if (!X.completo(s(), l)) c.appendChild(tarefa("reuniao", l, n ? "" : "Convença alguém primeiro"));
+      if (X.bloco(s()) >= K.sindicato.bloco) c.appendChild(cartaoSind(l));
+      var jg = { mercado: "contracheque", farmacia: "contracheque", padaria: "base", universidade: "estudo", escritorios: "boato" }[l]; if (jg) mini(c, [[jg, l]]);
       nota(c, T().vantagens[l], "lembrete");
+    });
+  }
+
+  /* ---- Um sindicato por local de trabalho, do jeito de cada linha. Quem é dono não entra. ---- */
+  function cartaoSind(l) { var n = X.sindLocal(s(), l), ok = X.temSind(s(), l); return H.cartao(ok ? "certo" : "gente", S_().nome + " " + DO[l], ok ? S_().pronto.replace("{do}", DO[l]) : "Passos: " + n + " de " + K.sindicato.passos + ".", ok ? null : { acao: btn(S_().botao, function () { pSindicatoDe(l); }, "cl", "gente") }); }
+  function pSindicatoDe(l) {
+    painel(S_().nome + " " + DO[l], null, function (c) {
+      var n = X.sindLocal(s(), l), m = K.sindicato.passos, f = X.podeT(s(), "sindloc", l);
+      c.appendChild(H.numero(n + " de " + m, n >= m ? S_().pronto.replace("{do}", DO[l]) : "passos")); c.appendChild(medidor(n / m * 100, n + " de " + m)); nota(c, S_().como, "grande");
+      if (n < m) c.appendChild(tarefa("sindloc", l, f === "bloco" ? "Abre no bloco " + K.sindicato.bloco + " do livro" : f === "organizar" ? "Organize " + K.sindicato.organizado + "% do lugar antes" : ""));
+      else nota(c, "A cotização do grupo rende " + Math.round(K.sindicato.cotizacao * 100) + "% a mais, e este lugar já pode entrar em greve quando estiver 100% organizado.", "lembrete");
     });
   }
 
@@ -163,7 +195,7 @@ var Cap1 = function (H) {
       c.appendChild(el("ul", { class: "linhas" }, a.comprada ? [li("A sede", "é do grupo")] : [li("Aluguel", reais(K.sede.aluguel)), li("Vence em", f + (f === 1 ? " dia do jogo" : " dias do jogo"))]));
       if (x.divida > 0) { nota(c, "Dívida de " + reais(Math.ceil(x.divida)) + ". Enquanto houver dívida, 30% do que entra vai para ela e nenhum lugar novo abre. A sede não fecha.", "lembrete ruim"); c.appendChild(desliga(btn("Pagar agora " + reais(Math.min(Math.ceil(x.divida), Math.floor(s().fundos))), function () { X.quitar(s()); H.mudou(); H.refaz(); H.pinta(); }, "am", "moeda"), s().fundos < 1)); }
       if (!a.comprada) { var v = X.precoSede(s()), falta = v - s().fundos; c.appendChild(H.cartao("porto", "Comprar a sede", "Sem aluguel para sempre.", { acao: desliga(btn(x.divida > 0 ? "Quite a dívida antes" : falta > 0 ? reais(v) + " (faltam " + reais(Math.ceil(falta)) + ")" : "Comprar por " + reais(v), function () { H.confirmar("Comprar a sede?", reais(v) + " saem do caixa do grupo.", "Comprar", function () { if (!X.comprarSede(s())) return; H.mudou(); H.destaque({ ic: "exclusiva", titulo: "A sede agora é do grupo!", txt: "Acabou o aluguel.", som: "melhoria", tipo: "festa" }); H.fechar(); }); }, "am", "moeda"), falta > 0 || x.divida > 0) })); }
-      sec(c, "Por dia do jogo"); c.appendChild(el("ul", { class: "linhas" }, contas()));
+      sec(c, "Por dia do jogo"); c.appendChild(el("ul", { class: "linhas" }, contas())); mini(c, [["contas", "partido"]]);
     });
   }
   function contas() {
@@ -186,10 +218,11 @@ var Cap1 = function (H) {
       var x = s().c1, prox = X.proximo(s());
       nota(c, L().decide, "grande");
       if (x.racha) { var q = x.racha; c.appendChild(H.cartao("gente", "Parte do grupo saiu", num(q.gente) + " pessoas montaram outro grupo. Elas voltam com conversa e com a felicidade acima de " + N.satisfacao.incomodado + "%. Conversas boas: " + q.conversas + " de " + K.crise.conversas + ".", { acao: desliga(btn(t() < s().conversa_em ? "Volte " + H.quando(s().conversa_em) : "Ir conversar", GRUPO(pRacha), "", "gente"), t() < s().conversa_em) })); }
+      if (X.aberto(s(), "partido")) { sec(c, "Da nossa linha"); c.appendChild(H.mel0("exclusiva", true)); }
       if (prox) { sec(c, "Próximo lugar"); c.appendChild(H.cartao(ICONE[prox], nome(prox), T().chamada[prox], { acao: btn("Ver o que falta", function () { fechado(prox); }, "", "mapa") })); }
-      if (X.bloco(s()) >= K.sindicato.bloco) { sec(c, "No porto"); c.appendChild(H.cartao("gente", "O sindicato", L().sindicato, { acao: btn("Ver a disputa", pSindicato, "cl", "gente") })); }
+      if (X.bloco(s()) >= K.sindicato.bloco) { sec(c, "Nos lugares de trabalho"); c.appendChild(H.cartao("gente", doPorto(), L().sindicato, { acao: btn("Ver como está", pSindicato, "cl", "gente") })); X.ORG.forEach(function (l) { if (X.aberto(s(), l)) c.appendChild(cartaoSind(l)); }); }
       if (X.temDefesa(s())) { sec(c, "Aqui na sede"); c.appendChild(H.cartao("gente", L().defesa[0], "Força de defesa: nível " + X.defesa(s()) + " de " + K.defesa.niveis.length + ".", { acao: btn("Ver o grupo", pDefesa, "cl", "gente") })); }
-      if (X.aberto(s(), "escritorios")) c.appendChild(H.cartao(voto() ? "pauta" : "punho", voto() ? L().geral.titulo : "Greve geral", voto() ? L().geral.curto : "Quando a cidade inteira parar junto.", { acao: btn("Ver o que falta", pGeral, "", "certo") }));
+      mini(c, [["assembleia", "partido"]]);
       if (x.pref.vagaLei) c.appendChild(H.cartao("pauta", "Uma lei para escolher", "O mandato pode aprovar uma lei que fica.", { acao: btn("Escolher", pLeis, "", "pauta") }));
     });
   }
@@ -206,12 +239,13 @@ var Cap1 = function (H) {
     if (x.divida > 0) nota(c, "Dívida do aluguel: " + reais(Math.ceil(x.divida)) + ". Nenhum lugar novo abre até quitar.", "lembrete ruim");
     c.appendChild(el("div", { class: "cidade-q" }, K.ordem.concat(X.bloco(s()) >= K.sindicato.bloco ? "sindicato" : []).map(function (l) {
       var ab = l === "sindicato" || X.aberto(s(), l), vez = X.proximo(s()) === l, v = l === "sindicato" ? Math.round(x.sind) : X.pct(s(), l);
-      return el("button", { type: "button", class: ab ? (v >= 100 ? "ok" : "") : vez ? "vez" : "fora", clique: function () { if (l === "sindicato") pSindicato(); else if (!ab) fechado(l); else if (X.ORG.indexOf(l) >= 0) pNucleo(l); else { H.fechar(); H.irPara(l); } } }, [el("span", { html: ic(ab ? ICONE[l] : "cadeado") }), el("b", { txt: l === "sindicato" ? "Sindicato do porto" : ab || vez ? nome(l) : nome(l) }), el("small", { txt: ab ? (l === "partido" ? "aberta" : v + "%") : vez ? "é o próximo" : "depois" })]);
+      return el("button", { type: "button", class: ab ? (v >= 100 ? "ok" : "") : vez ? "vez" : "fora", clique: function () { if (l === "sindicato") pSindicato(); else if (!ab) fechado(l); else if (X.ORG.indexOf(l) >= 0) pNucleo(l); else { H.fechar(); H.irPara(l); } } }, [el("span", { html: ic(ab ? ICONE[l] : "cadeado") }), el("b", { txt: l === "sindicato" ? doPorto() : nome(l) }), el("small", { txt: ab ? (l === "partido" ? "aberta" : v + "%") : vez ? "é o próximo" : "depois" })]);
     })));
     if (X.aberto(s(), "prefeitura")) c.appendChild(el("ul", { class: "linhas" }, [li("Próxima eleição", "em " + Math.max(0, x.pref.dia - M.dia(s(), t())) + " dias do jogo"), li("Aprovação do movimento", Math.round(x.pref.aprov) + "%")]));
     var e = x.est, tem = Object.keys(REC).filter(function (k) { return e[k] >= 1; }); if (tem.length) { sec(c, "Estoque"); c.appendChild(estoque(tem)); }
-    if (x.tar.length) { sec(c, "Tarefas na cidade"); x.tar.forEach(function (y) { c.appendChild(H.cartao(textoT(y.k)[2] || "gente", textoT(y.k)[0], (y.l === "sindicato" ? "Porto" : nome(y.l)) + ", " + num(y.n) + " militantes.", { acao: andamento(y) })); }); }
   }
+  function cartaoT(y) { var x = textoT(y.k, null, y.l); return H.cartao(x[2] || "gente", x[0], (y.l === "sindicato" ? "Porto" : nome(y.l)) + ", " + num(y.n) + " militantes.", { acao: andamento(y) }); }
+  function tarefas(c) { if (ligado()) s().c1.tar.forEach(function (y) { c.appendChild(cartaoT(y)); }); }
   function estoque(l) { var e = s().c1.est; return el("div", { class: "conta tres-c" }, l.map(function (k) { return el("span", {}, [el("small", { txt: REC[k][0] }), el("b", { txt: num(e[k]) })]); })); }
 
   /* ---- Padaria, mercado e farmácia ---- */
@@ -225,7 +259,7 @@ var Cap1 = function (H) {
   function pUrna(l) {
     painel("Reclamações", "urna", function (c) {
       var n = X.naUrna(s(), l), r = X.recolhidas(s()), falta = X.podeT(s(), "mutirao", r[0] && r[0].l);
-      c.appendChild(H.cartao("pauta", n ? "Há " + n + (n === 1 ? " reclamação" : " reclamações") + " na caixa" : "Caixa vazia", n ? s().c1.recl.filter(function (x) { return x.l === l && !x.pego; }).map(function (x) { return "“" + textoR(x) + "”"; }).join(" ") : "O pessoal do bairro escreve de vez em quando. Volte outro dia.", n ? { acao: btn("Recolher", GRUPO(function () { X.recolher(s(), l); H.mudou(); H.refaz(); H.pinta(); }), "", "pauta") } : null));
+      c.appendChild(H.cartao("pauta", n ? "Há " + n + (n === 1 ? " reclamação" : " reclamações") + " na caixa" : "Caixa vazia", n ? s().c1.recl.filter(function (x) { return x.l === l && !x.pego; }).map(function (x) { return "“" + textoR(x) + "”"; }).join(" ") : "O pessoal do bairro escreve de vez em quando. Volte outro dia.", n ? { acao: btn("Recolher", aqui(function () { X.recolher(s(), l); H.mudou(); H.refaz(); H.pinta(); }), "", "pauta") } : null));
       if (r.length) resolver(c, r, falta);
     });
   }
@@ -245,11 +279,11 @@ var Cap1 = function (H) {
       var e = s().c1.est; sec(c, "Vender"); if (["alimentos", "madeira", "metal"].every(function (k) { return e[k] < 1; })) nota(c, "Nada para vender ainda. O que as cooperativas guardarem no estoque aparece aqui.");
       ["alimentos", "madeira", "metal"].forEach(function (k) {
         var n = Math.floor(e[k]), v = X.venda(s(), k); if (!n) return;
-        c.appendChild(H.cartao(REC[k][1], REC[k][0] + ": " + num(n), "Cada um sai por R$ " + H.dec(v) + ".", { acao: el("div", { class: "dois larga-toda" }, [50, 1e9].map(function (q) { var m = Math.min(q, n); return desliga(btn(q > 50 ? "Tudo: " + reais(n * v) : m + ": " + reais(m * v), GRUPO(function () { var g = X.vender(s(), k, q); if (g) { H.mudou(); H.som("moeda"); H.aviso("Vendido: +" + reais(g), "moeda"); H.refaz(); H.pinta(); } }), "cl"), !n); })) }));
+        c.appendChild(H.cartao(REC[k][1], REC[k][0] + ": " + num(n), "Cada um sai por R$ " + H.dec(v) + ".", { acao: el("div", { class: "dois larga-toda" }, [50, 1e9].map(function (q) { var m = Math.min(q, n); return desliga(btn(q > 50 ? "Tudo: " + reais(n * v) : m + ": " + reais(m * v), aqui(function () { var g = X.vender(s(), k, q); if (g) { H.mudou(); H.som("moeda"); H.aviso("Vendido: +" + reais(g), "moeda"); H.refaz(); H.pinta(); } }), "cl"), !n); })) }));
       });
       sec(c, "Comprar"); nota(c, "Insumos são sementes, ferramentas e combustível: sem eles, a cooperativa produz só a metade.");
       ["insumos", "madeira", "metal", "alimentos"].forEach(function (k) {
-        var v = X.compra(s(), k); c.appendChild(H.cartao(REC[k][1], REC[k][0] + ": " + num(e[k]), "Cada um custa R$ " + H.dec(v) + ".", { acao: el("div", { class: "dois larga-toda" }, [20, 100].map(function (q) { var g = Math.ceil(q * v); return desliga(btn(q + " por " + reais(g), GRUPO(function () { if (X.comprarItem(s(), k, q)) { H.mudou(); H.som("moeda"); H.refaz(); H.pinta(); } }), "cl"), s().fundos < g); })) }));
+        var v = X.compra(s(), k); c.appendChild(H.cartao(REC[k][1], REC[k][0] + ": " + num(e[k]), "Cada um custa R$ " + H.dec(v) + ".", { acao: el("div", { class: "dois larga-toda" }, [20, 100].map(function (q) { var g = Math.ceil(q * v); return desliga(btn(q + " por " + reais(g), aqui(function () { if (X.comprarItem(s(), k, q)) { H.mudou(); H.som("moeda"); H.refaz(); H.pinta(); } }), "cl"), s().fundos < g); })) }));
       });
       c.appendChild(btn(s().c1.auto ? "Parar de comprar insumos sozinho" : "Comprar insumos sozinho, todo dia", function () { s().c1.auto = s().c1.auto ? 0 : 1; H.mudou(); H.refaz(); }, "cl", "relogio"));
     });
@@ -257,7 +291,7 @@ var Cap1 = function (H) {
   function pFarmacia(k) {
     painel(textoT(k)[0], k, function (c) {
       var o = X.org(s(), "farmacia"); c.appendChild(tarefa(k, "farmacia"));
-      nota(c, o.dono >= 3 ? "Quem é dono da farmácia está com o grupo: a ação sai de graça." : "Por enquanto, o movimento paga tudo pelo caixa. Se quem é dono for convencido, sai de graça.", "lembrete");
+      nota(c, X.aliado(s(), "farmacia") ? "Quem é dono da farmácia está com o grupo: a ação sai de graça." : "Por enquanto, o movimento paga tudo pelo caixa. Se quem é dono for convencido, sai de graça.", "lembrete");
       if (k === "posto") c.appendChild(H.numero(num(s().c1.est.remedios), "remédios guardados para as greves"));
     });
   }
@@ -274,6 +308,7 @@ var Cap1 = function (H) {
       c.appendChild(btn("Dividir por igual", GRUPO(function () { var alvo = Math.floor(Math.min(v, n + M.disponiveis(s())) / 3); [0, 1, 2].forEach(function (i) { if (k.gente[i] > alvo) X.distribuir(s(), l, i, alvo - k.gente[i]); }); [0, 1, 2].forEach(function (i) { if (k.gente[i] < alvo) X.distribuir(s(), l, i, alvo - k.gente[i]); }); H.mudou(); H.refaz(); H.pinta(); }), "cl", "gente"));
       nota(c, n ? (eq > 0.95 ? "Trabalho equilibrado: rende o máximo." : "Alguém está sobrecarregado: a cooperativa rende " + Math.round(eq * 100) + "%. As três tarefas dependem uma da outra.") : "Ninguém trabalhando ainda.", "lembrete");
       if (n) c.appendChild(H.numero(num(X.producao(s(), l)) + " de " + X.RECURSO[l] + " por dia", "Usa " + X.precisaInsumos(s(), l) + " insumos por dia. No estoque: " + num(s().c1.est.insumos)));
+      mini(c, [[l === "fazenda" ? "visitas" : "inspecao", l]]);
     });
   }
   function pAssembleiaCoop(l) {
@@ -318,7 +353,7 @@ var Cap1 = function (H) {
     painel(uni ? "Movimento universitário" : "Movimento secundarista", uni ? "movimento" : "gremio", function (c) {
       v = s().c1.mov[k]; c.appendChild(H.numero(v >= 100 ? "Fundado!" : Math.round(v) + "%", v >= 100 ? T().vantagens[k] : "do caminho até a fundação")); c.appendChild(medidor(v));
       if (v < 100) c.appendChild(uni ? tarefa("movimento", "universidade", X.up(s(), "movuni") ? "" : "Monte o primeiro nível, abaixo") : tarefa("gremio", "escola"));
-      if (uni) c.appendChild(melhoria("movuni"));
+      if (uni) c.appendChild(melhoria("movuni")); else mini(c, [["pauta", "escola"]]);
     });
   }
   function pTarefa(k, l, chave) { painel(textoT(k)[0], chave || k, function (c) { c.appendChild(tarefa(k, l)); }); }
@@ -342,7 +377,7 @@ var Cap1 = function (H) {
       if (r.length) resolver(c, r, X.podeT(s(), "mutirao", r[0].l)); else nota(c, "Nenhuma reclamação recolhida. Passe nas caixas da padaria, do mercado e da farmácia.", "lembrete");
     });
   }
-  function pTribuna() { painel("Tribuna", "tribuna", function (c) { nota(c, L().tribuna, "grande"); c.appendChild(tarefa(X.disputa(s()) ? "comicio" : "fora", "prefeitura", X.disputa(s()) || s().c1.pref.forca < 100 ? "" : "Já está feito")); }); }
+  function pTribuna() { painel("Tribuna", "tribuna", function (c) { nota(c, L().tribuna, "grande"); c.appendChild(tarefa(X.disputa(s()) ? "comicio" : "fora", "prefeitura", X.disputa(s()) || s().c1.pref.forca < 100 ? "" : "Já está feito")); mini(c, [["audiencia", "prefeitura"]]); }); }
   function pLeis() {
     painel("Leis do mandato", "leis", function (c) {
       var p = s().c1.pref; c.appendChild(H.numero(p.vagaLei ? "Dá para aprovar " + p.vagaLei : "Nenhuma vaga agora", "Cada eleição vencida permite uma lei"));
@@ -352,7 +387,7 @@ var Cap1 = function (H) {
 
   /* ---- Porto: o sindicato ---- */
   function pSindicato() {
-    painel("O sindicato do porto", "sindicato", function (c) {
+    painel(doPorto(), "sindicato", function (c) {
       var v = Math.round(s().c1.sind), p = pelego(), ok = v >= 100;
       c.appendChild(H.numero(v + "%", ok ? L().sindicato_ok : "dos portuários com o grupo")); c.appendChild(medidor(v)); nota(c, L().sindicato, "grande");
       if (ok) return nota(c, T().vantagens.sindicato, "lembrete");
@@ -387,54 +422,79 @@ var Cap1 = function (H) {
       });
     });
   }
-  function emGreve(c) { var g = s().c1.greve; if (!g) return false; if (g.l === "geral" && voto()) { c.appendChild(H.numero("Dia " + g.dia + " de " + g.total, "Campanha da maioria")); c.appendChild(medidor(g.dia / g.total * 100)); nota(c, L().geral.durante, "grande"); return true; }
-    c.appendChild(H.numero("Dia " + g.dia + " de " + g.total, "Em greve: " + nomeG(g.l))); c.appendChild(medidor(g.dia / g.total * 100)); c.appendChild(el("ul", { class: "linhas" }, [li("Gasta por dia", reais(X.custoGreve(s(), g.l))), li("No fundo de greve", reais(s().c1.fundo)), li("Cestas guardadas", num(s().c1.est.cestas)), li("Remédios guardados", num(s().c1.est.remedios))])); return true; }
+  function diaG(g) { return g.dia ? "dia " + g.dia + " de " + g.total : "começou hoje"; }
+  function emGreve(c) { var g = s().c1.greve; if (!g) return false;
+    c.appendChild(H.numero(g.dia ? "Dia " + g.dia + " de " + g.total : "Primeiro dia", "Em greve: " + nomeG(g.l))); c.appendChild(medidor(g.dia / g.total * 100)); c.appendChild(el("ul", { class: "linhas" }, [li("Gasta por dia", reais(X.custoGreve(s(), g.l))), li("No fundo de greve", reais(s().c1.fundo)), li("Cestas guardadas", num(s().c1.est.cestas)), li("Remédios guardados", num(s().c1.est.remedios))])); return true; }
   function pGreve() {
     painel("Greves", "greve", function (c) {
-      if (emGreve(c)) return s().c1.greve.l === "geral" && voto() ? null : nota(c, "Cada amanhecer conta um dia. Se o fundo acabar, o pessoal volta ao trabalho e tenta de novo depois, sem perder o que já tinha.", "lembrete");
-      var sem = s().c1.sind < 100; if (sem) { nota(c, "Toda greve daqui começa pelo sindicato do porto. Hoje ele está " + Math.round(s().c1.sind) + "% com o grupo.", "lembrete"); c.appendChild(btn("Disputar o sindicato", pSindicato, "am", "gente")); }
+      if (emGreve(c)) return nota(c, "Cada amanhecer conta um dia. Se o fundo acabar, o pessoal volta ao trabalho e tenta de novo depois, sem perder o que já tinha.", "lembrete");
       lugaresDeGreve().forEach(function (l) {
-        var p = X.podeGreve(s(), l), v = X.custoGreve(s(), l), R = { feita: "Já conquistou", sindicato: "Primeiro, o sindicato do porto", organizar: "Organizado: " + X.pct(s(), l) + "% (pede 100%)", satisfacao: "O grupo está insatisfeito", fundo: "Fundo mínimo: " + reais(v * K.greve.dias * 0.5), andamento: "Já há uma greve", escritorios: "Fechado" };
-        c.appendChild(H.cartao(p === "feita" ? "certo" : "punho", nomeG(l), p === "feita" ? T().conquista[l] : K.greve.dias + " dias do jogo, " + reais(v) + " por dia do fundo. Cestas e remédios baixam a conta.", p === "feita" || (sem && p === "sindicato") ? null : { acao: desliga(btn(p ? R[p] : "Levar à assembleia", GRUPO(function () { H.confirmar("Entrar em greve?", L().greve, "Entrar em greve", function () { if (X.parar(s(), l, t())) { H.mudou(); H.destaque({ ic: "punho", titulo: nomeG(l) + " parou!", txt: "A greve foi aprovada em assembleia.", som: "gente", tipo: "festa" }); H.refaz(); H.pinta(); } }); }), "am", p ? null : "punho"), p) }));
+        var p = X.podeGreve(s(), l), v = X.custoGreve(s(), l), R = { feita: "Já conquistou", sindicato: S_().botao, organizar: "Organizado: " + X.pct(s(), l) + "% (pede 100%)", satisfacao: "O grupo está insatisfeito", fundo: "Fundo mínimo: " + reais(v * K.greve.dias * 0.5), andamento: "Já há uma greve", escritorios: "Fechado" };
+        c.appendChild(H.cartao(p === "feita" ? "certo" : "pauta", nomeG(l), p === "feita" ? T().conquista[l] : K.greve.dias + " dias do jogo, " + reais(v) + " por dia do fundo. Cestas e remédios baixam a conta.", p === "feita" ? null : p === "sindicato" ? { acao: btn(R.sindicato, function () { if (l === "porto") pSindicato(); else pSindicatoDe(l); }, "cl", "gente") } : { acao: desliga(btn(p ? R[p] : "Levar à assembleia", GRUPO(function () { H.confirmar("Entrar em greve?", L().greve, "Entrar em greve", function () { if (X.parar(s(), l, t())) { H.mudou(); H.destaque({ ic: "pauta", titulo: nomeG(l) + " parou!", txt: "A greve foi aprovada em assembleia.", som: "gente", tipo: "festa" }); H.refaz(); H.pinta(); } }); }), "am", p ? null : "certo"), p) }));
       });
     });
   }
   function pCofre() {
     painel("Fundo de greve", "cofre", function (c) {
       c.appendChild(H.numero(reais(s().c1.fundo), "guardados para as greves")); c.appendChild(H.numero(reais(s().fundos), "no caixa do grupo"));
-      c.appendChild(el("div", { class: "grade c3 escolhe" }, [0.1, 0.5, 1].map(function (q) { var v = Math.floor(s().fundos * q); return desliga(el("button", { type: "button", clique: GRUPO(function () { X.guardar(s(), v); H.mudou(); H.som("moeda"); H.refaz(); H.pinta(); }) }, [el("b", { txt: q === 1 ? "Tudo" : q * 100 + "%" }), el("small", { txt: reais(v) })]), v < 1); })));
+      c.appendChild(el("div", { class: "grade c3 escolhe" }, [0.1, 0.5, 1].map(function (q) { var v = Math.floor(s().fundos * q); return desliga(el("button", { type: "button", clique: GRUPO(function () { function vai() { X.guardar(s(), v); H.mudou(); H.som("moeda"); H.refaz(); H.pinta(); } if (q === 1) H.confirmar("Guardar tudo?", "O caixa do grupo fica vazio, e o que entra no fundo não volta.", "Guardar " + reais(v), vai); else vai(); }) }, [el("b", { txt: q === 1 ? "Tudo" : q * 100 + "%" }), el("small", { txt: reais(v) })]), v < 1); })));
       nota(c, "O que entra no fundo fica no fundo: não volta para o caixa.", "lembrete");
     });
   }
   function pGeral() {
     var V = voto() && L().geral; painel(V ? V.titulo : "Greve geral", V ? null : "geral", function (c) {
-      if (emGreve(c)) return; var g = X.geral(s()), R = { livro: "Blocos do livro", consciencia: "Nível de Consciência", lugares: "Lugares organizados", sindicato: "Sindicato do porto", secundarista: "Movimento secundarista", universitario: "Movimento universitário", sede: "Tamanho da sede", militantes: "Militantes", fundo: "Fundo de greve", cestas: "Cestas de alimentos", remedios: "Remédios", defesa: "Força de defesa", acordos: "Greves vencidas nos lugares", equipes: "Cooperativas com equipe completa", alimentos: "Alimentos no estoque", madeira: "Madeira no estoque", metal: "Metal no estoque" };
-      nota(c, V ? V.pede : "Sete dias do jogo com a cidade inteira parada. Antes de começar, é preciso juntar tudo isto:", "grande");
+      var g = X.geral(s()), R = { livro: "Blocos do livro", consciencia: "Nível de Consciência", lugares: "Lugares organizados", sindicato: doPorto(), sindicatos: s().modelo === "zapatista" ? "Lugares com assembleia própria" : "Lugares com sindicato", secundarista: "Movimento secundarista", universitario: "Movimento universitário", sede: "Tamanho da sede", militantes: "Militantes", fundo: "Fundo de greve", cestas: "Cestas de alimentos", remedios: "Remédios", defesa: "Força de defesa", acordos: "Greves vencidas nos lugares", equipes: "Cooperativas com equipe completa", alimentos: "Alimentos no estoque", madeira: "Madeira no estoque", metal: "Metal no estoque" };
+      nota(c, V ? V.pede : "A cidade inteira parada ao mesmo tempo. Antes de começar, é preciso juntar tudo isto:", "grande");
       c.appendChild(el("ul", { class: "linhas" }, g.itens.map(function (i) { var ok = i.tem >= i.pede, v = i.k === "fundo" ? reais : num, p = /^(sindicato|secundarista|universitario)$/.test(i.k) ? "%" : ""; return li(R[i.k], ok ? "✓ " + v(i.pede) + p : v(i.tem) + p + " de " + v(i.pede) + p, ok ? "ok" : ""); })));
       if (g.falta.length) nota(c, "Falta organizar: " + g.falta.map(function (l) { return nome(l); }).join(", ") + ".", "lembrete");
-      if (!V && X.defesa(s()) < K.defesa.niveis.length) { nota(c, T().defesa.porque, "lembrete"); c.appendChild(X.temDefesa(s()) ? btn("Ver: " + L().defesa[0], pDefesa, "cl", "gente") : btn("Disputar o sindicato primeiro", pSindicato, "cl", "gente")); }
-      if (V) return c.appendChild(desliga(btn(s().c1.fim ? "A cidade já venceu" : g.pronta ? V.botao : "Ainda não está tudo pronto", GRUPO(function () { H.confirmar(V.titulo, V.confirma, V.botao, function () { if (X.parar(s(), "geral", t())) { H.mudou(); H.fechar(); H.destaque({ ic: "pauta", titulo: V.comecou, txt: V.durante, som: "melhoria", tipo: "festa" }); } }); }), "am", g.pronta ? "pauta" : "cadeado"), !g.pronta));
-      c.appendChild(desliga(btn(s().c1.fim ? "A cidade já venceu" : g.pronta ? "Convocar a greve geral" : "Ainda não está tudo pronto", GRUPO(function () { H.salomao("greve_geral", function () { H.fechar(); H.confirmar("Parar a cidade?", L().greve, "Greve geral!", function () { if (X.parar(s(), "geral", t())) { H.mudou(); H.destaque({ ic: "punho", titulo: "Cargueiro Azul parou!", txt: "Sete dias de greve geral.", som: "melhoria", tipo: "festa" }); H.fechar(); } }); }, "Vamos"); }), "am", g.pronta ? "punho" : "cadeado"), !g.pronta));
+      if (!V && X.defesa(s()) < K.defesa.niveis.length) { nota(c, T().defesa.porque, "lembrete"); c.appendChild(X.temDefesa(s()) ? btn("Ver: " + L().defesa[0], pDefesa, "cl", "gente") : btn("Primeiro: " + doPorto().toLowerCase(), pSindicato, "cl", "gente")); }
+      if (!X.aberto(s(), "escritorios")) nota(c, "A etapa final só começa com os escritórios desbloqueados.", "lembrete"); else c.appendChild(btn("Ir até o fundo de greve", ir("escritorios", pCofre), "cl", "moeda"));
+      if (V) return c.appendChild(desliga(btn(s().c1.fim ? "A cidade já venceu" : g.pronta ? V.botao : "Ainda não está tudo pronto", GRUPO(function () { H.confirmar(V.titulo, V.confirma, V.botao, etapa); }), "am", g.pronta ? "pauta" : "cadeado"), !g.pronta));
+      c.appendChild(desliga(btn(s().c1.fim ? "A cidade já venceu" : g.pronta ? "Convocar a greve geral" : "Ainda não está tudo pronto", GRUPO(function () { H.salomao("greve_geral", function () { pGeral(); H.confirmar("Parar a cidade?", L().greve, "Greve geral!", etapa); }, "Vamos"); }), "am", g.pronta ? "certo" : "cadeado"), !g.pronta));
     });
+  }
+
+  /* Juntou tudo: a cidade para (ou vota) e o capítulo termina, sem espera. */
+  function etapa() { if (!X.parar(s(), "geral", t())) return; vencer(); }
+  function vencer() { X.terminar(s(), t()); H.mudou(); passagem(final); }
+  /* Passagem provisória dos sete dias: a animação de verdade será feita junto com o gerente. */
+  function passagem(depois) {
+    var calmo = !!s().calmo, fim = false, jogo = document.getElementById("jogo"), n = el("b", { txt: "Dia 1" }), cx = el("section", { class: "passagem", role: "dialog", "aria-modal": "true", "aria-label": "A passagem dos sete dias" }, [el("div", { class: "dias" }, [n, el("p", { txt: voto() ? L().geral.durante : T().sete_dias }), btn("Continuar", vai, "cl")])]);
+    function vai() { if (fim) return; fim = true; jogo.classList.remove("passando"); depois(); }
+    H.irPara("mapa"); H.tela(cx); jogo.classList.add("passando"); H.som("melhoria"); var d = 1;
+    (function dia() { n.textContent = "Dia " + d; setTimeout(function () { if (fim || !cx.isConnected) return; if (d++ < 7) dia(); else vai(); }, calmo ? 700 : 1300); })();
+  }
+
+  /* ---- Sede: o que veio do porto ---- */
+  function pNucleoSede() { painel("Núcleo de formação", "nucleo", function (c) { H.trilha(c); sec(c, "Melhorias"); c.appendChild(H.mel0("estudo", true)); c.appendChild(melhoria("nucleo")); c.appendChild(melhoria("reuniao")); }); }
+  function pObra() { painel("Obra da sede", "tamanho", function (c) { c.appendChild(H.numero(num(s().militantes) + " de " + num(M.lugares(s())), "militantes que cabem no grupo")); c.appendChild(H.mel0("canto", true)); c.appendChild(melhoria("tamanho")); }); }
+  /* No porto, depois da sede: o trabalho do grupo mudou de endereço */
+  function portoVazio(id) {
+    if ((id === "quadro" || id === "mesa") && X.bloco(s()) >= K.sindicato.bloco) return pSindicato();
+    painel(T().mudou[0], null, function (c) { nota(c, T().mudou[1], "grande"); c.appendChild(btn("Ir para a sede", function () { H.irPara("partido"); }, "am", "exclusiva")); });
+  }
+  function aderbal() {
+    if (X.bloco(s()) >= K.sindicato.bloco && s().c1.sind < 100) return pSindicato();
+    var p = pelego(); H.fala(ator(p), p.nome + ", " + p.papel, s().c1 && s().c1.sind >= 100 ? T().aderbal_fim : T().aderbal_cedo, [["Até já", H.fechar]]);
   }
 
   /* ---- Toques dentro dos lugares ---- */
   function tocar(id) {
     var l = H.lugar();
-    if (l === "partido") return ({ quadro: H.quadro, mesa: pMesaSede, contas: pContas, nucleo: function () { pMelhoria("Núcleo de formação", "nucleo"); }, acolher: pAcolher, obra: function () { pMelhoria("Tamanho da sede", "tamanho"); }, bandeira: H.bandeira })[id]();
+    if (l === "partido") return ({ quadro: H.quadro, mesa: pMesaSede, contas: pContas, nucleo: pNucleoSede, acolher: pAcolher, obra: pObra, mural: H.mural, cozinha: H.cozinha, geral: pGeral, bandeira: H.bandeira })[id]();
     if (id === "urna") return pUrna(l);
     if (X.COOP.indexOf(l) >= 0) return ({ plantio: function () { pMelhoria("Plantio", "plantio"); }, serraria: function () { pMelhoria("Serraria", "serraria"); }, oficina: function () { pMelhoria("Oficina", "oficina"); }, galpao: function () { pEstoque(l); }, estoque: function () { pEstoque(l); }, tarefas: function () { pGenteCoop(l); }, assembleia: function () { pAssembleiaCoop(l); } })[id]();
     ({ padaria: { cafe: pCafe }, mercado: { banca: pBanca, compra: pCompra }, farmacia: { campanha: function () { pFarmacia("campanha"); }, posto: function () { pFarmacia("posto"); } },
       escola: { turmas: function () { pMelhoria("Turmas", "turmas"); }, formacao: pFormacao, gremio: function () { pMovimento("secundarista"); }, social: function () { pTarefa("social", "escola"); }, estudo: function () { pTarefa("vestibular", "escola"); } },
       universidade: { formacao: function () { pTarefa("avancada", "universidade"); }, movimento: function () { pMovimento("universitario"); }, social: function () { pTarefa("social", "universidade"); } },
-      prefeitura: { eleicao: pEleicao, protocolo: pProtocolo, tribuna: pTribuna }, escritorios: { negociar: pNegociar, greve: pGreve, cofre: pCofre, geral: pGeral } }[l][id])();
+      prefeitura: { eleicao: pEleicao, protocolo: pProtocolo, tribuna: pTribuna }, escritorios: { negociar: pNegociar, greve: pGreve, cofre: pCofre } }[l][id])();
   }
   function podeMel(k) { return !X.melhoria(s(), k).falta && !H.noite(); }
   /* sinal "!" nos objetos (lugar aberto) e nos prédios (mapa) */
   function alerta(id, l) {
-    var x = s().c1; if (!x || H.noite()) return false; l = l || H.lugar();
-    if (l === "mapa") { var c = cenaDe(id); if (id === "casa-do-campo" || K.ordem.indexOf(c) < 0) return false; if (!X.aberto(s(), c)) return X.condicoes(s(), c).pronto; return (X.ORG.indexOf(c) >= 0 && X.pct(s(), c) < 100 && t() >= s().conversa_em) || (c !== "partido" && ((H.peca(c) || {}).lugares || []).some(function (o) { return alerta(o.id, c); })) || (c === "partido" && ["nucleo", "obra", "acolher", "mesa"].some(function (k) { return alerta(k, c); })); }
-    if (l === "partido") return id === "nucleo" ? podeMel("nucleo") : id === "obra" ? podeMel("tamanho") : id === "acolher" ? s().felicidade < N.satisfacao.insatisfeito && X.podeAcolher(s(), t()) : id === "mesa" ? !!x.racha || !!x.pref.vagaLei || !X.podeT(s(), "defesa", "partido") || (X.aberto(s(), "escritorios") && X.geral(s()).pronta) : id === "contas" ? x.divida > 0 : false;
+    var x = s().c1; l = l || H.lugar(); if (!x) return false; if (H.noite()) return l === "partido" && id === "nucleo" && H.base("mesa");
+    if (l === "mapa") { var c = cenaDe(id); if (id === "casa-do-campo" || K.ordem.indexOf(c) < 0) return false; if (!X.aberto(s(), c)) return X.condicoes(s(), c).pronto; return (X.ORG.indexOf(c) >= 0 && X.pct(s(), c) < 100 && t() >= s().conversa_em) || (c !== "partido" && ((H.peca(c) || {}).lugares || []).some(function (o) { return alerta(o.id, c); })) || (c === "partido" && ["nucleo", "obra", "acolher", "mesa", "mural", "cozinha", "geral"].some(function (k) { return alerta(k, c); })); }
+    if (l === "partido") return id === "nucleo" ? podeMel("nucleo") || podeMel("reuniao") || H.base("mesa") : id === "mural" || id === "cozinha" ? H.base(id) : id === "geral" ? X.geral(s()).pronta : id === "obra" ? podeMel("tamanho") || H.base("vestiario") : id === "acolher" ? s().felicidade < N.satisfacao.insatisfeito && X.podeAcolher(s(), t()) : id === "mesa" ? !!x.racha || !!x.pref.vagaLei || H.base("armazem") || !X.podeT(s(), "defesa", "partido") : id === "contas" ? x.divida > 0 : false;
     if (id === "urna") return X.naUrna(s(), l) > 0;
     if (id === "tarefas") return X.trabalhando(s(), l) < X.vagas(s(), l) && M.disponiveis(s()) >= 5 && M.satisfacao(s()) !== "insatisfeito";
     var mel = { cafe: "cafe", banca: "banca", plantio: "plantio", serraria: "serraria", oficina: "oficina", turmas: "turmas", movimento: "movuni" }[id]; if (mel && podeMel(mel)) return true;
@@ -443,32 +503,30 @@ var Cap1 = function (H) {
     if (id === "gremio") return x.mov.secundarista < 100 && !X.podeT(s(), "gremio", "escola");
     if (id === "movimento") return x.mov.universitario < 100 && X.up(s(), "movuni") > 0 && !X.podeT(s(), "movimento", "universidade");
     if (id === "protocolo") return X.recolhidas(s()).length > 0 && x.prot.length < 3;
-    if (id === "geral") return X.geral(s()).pronta;
     return false;
   }
-  /* No porto, o quadro virou o quadro do sindicato */
-  function quadroDoPorto() { if (X.bloco(s()) >= K.sindicato.bloco) return pSindicato(); H.aviso("O quadro de organização foi para a sede.", "mapa"); }
   function alertaPorto() { return ligado() && X.bloco(s()) >= K.sindicato.bloco && s().c1.sind < 100 && !H.noite() && t() >= s().conversa_em; }
 
   /* ---- Lugar fechado: o que falta para abrir ---- */
+  /* a cidade já funcionava antes do grupo: só as cooperativas "abrem"; os outros lugares se "desbloqueiam" */
+  function coop(l) { return X.COOP.indexOf(l) >= 0; }
   function fechado(id) {
     var l = cenaDe(id), prox = X.proximo(s());
     if (K.ordem.indexOf(l) < 0) return;
-    if (l !== prox) { var ant = K.ordem[K.ordem.indexOf(l) - 1]; return H.aviso(nome(l) + ": abre depois de " + nome(ant) + ".", "cadeado"); }
+    if (l !== prox) { var ant = K.ordem[K.ordem.indexOf(l) - 1]; return H.aviso(nome(l) + ": " + (coop(l) ? "abre" : "desbloqueia") + " depois de " + nome(ant) + ".", "cadeado"); }
     painel(l === "partido" ? "Um prédio vazio" : nome(l), null, function (c) {
       var x = X.condicoes(s(), l), R = { bloco: "Estudo: chegar ao bloco", militantes: "Militantes", fundos: C_(l), divida: "Quitar a dívida do aluguel" }; nota(c, troca(T().chamada[l]), "grande");
       c.appendChild(el("ul", { class: "linhas" }, x.itens.map(function (i) { var ok = i.tem >= i.pede, v = i.k === "fundos" || i.k === "divida" ? reais : num; return li(i.k === "melhoria" ? (N.melhorias[i.q] || K.melhorias[i.q]).nome + " no máximo" : R[i.k], ok ? "✓" + (i.k === "divida" ? "" : " " + v(i.pede)) : v(i.tem) + " de " + v(i.pede), ok ? "ok" : ""); })));
-      var f = H.noite(); c.appendChild(desliga(btn(!x.pronto ? "Ainda falta" : f ? "Só de dia" : x.custo ? (l === "partido" ? "Alugar por " : "Comprar por ") + reais(x.custo) : "Abrir", GRUPO(function () { abrir(l); }), "am", x.pronto && !f ? "certo" : "cadeado"), !x.pronto || f));
+      var f = H.noite(); c.appendChild(desliga(btn(!x.pronto ? "Ainda falta" : f ? "Só de dia" : x.custo ? (l === "partido" ? "Alugar por " : coop(l) ? "Abrir por " : "Desbloquear por ") + reais(x.custo) : "Desbloquear", GRUPO(function () { abrir(l); }), "am", x.pronto && !f ? "certo" : "cadeado"), !x.pronto || f));
       var m = X.condicoes(s(), l).itens.filter(function (i) { return i.k === "melhoria"; })[0]; if (m.tem < m.pede) c.appendChild(btn("Ir até a melhoria", function () { irMelhoria(m.q); }, "cl", "sobe"));
-      if (M.mult(s(), "x") && l !== "partido") nota(c, "Só um lugar abre por vez.");
     });
   }
   function C_(l) { return l === "partido" ? "Primeiro aluguel" : "Preço"; }
-  var ONDE = { tamanho: "partido", nucleo: "partido", cafe: "padaria", banca: "mercado", plantio: "fazenda", turmas: "escola", serraria: "madeireira", oficina: "metalurgica", movuni: "universidade" };
-  function irMelhoria(k) { if (N.melhorias[k]) return H.melhorias(k); if (H.lugar() !== ONDE[k]) H.irPara(ONDE[k]); if (k === "movuni") pMovimento("universitario"); else if (k === "cafe") pCafe(); else if (k === "banca") pBanca(); else pMelhoria(K.melhorias[k].nome, k); }
+  var ONDE = { tamanho: "partido", nucleo: "partido", reuniao: "partido", cafe: "padaria", banca: "mercado", plantio: "fazenda", turmas: "escola", serraria: "madeireira", oficina: "metalurgica", movuni: "universidade" };
+  function irMelhoria(k) { if (N.melhorias[k]) return H.melhorias(k); if (k === "reuniao" || k === "nucleo") return ir("partido", pNucleoSede)(); if (k === "tamanho") return ir("partido", pObra)(); if (H.lugar() !== ONDE[k]) H.irPara(ONDE[k]); if (k === "movuni") pMovimento("universitario"); else if (k === "cafe") pCafe(); else if (k === "banca") pBanca(); else pMelhoria(K.melhorias[k].nome, k); }
   function abrir(l) {
     if (!X.abrir(s(), l, t())) return; H.mudou(); H.momento(); H.fechar();
-    H.destaque({ ic: ICONE[l], titulo: l === "partido" ? "O grupo tem uma sede!" : nome(l) + ": aberta!".replace("aberta", /^(mercado|escritorios)$/.test(l) ? (l === "mercado" ? "aberto" : "abertos") : "aberta"), txt: "Entre para conhecer.", som: "melhoria", tipo: "festa" });
+    H.destaque({ ic: ICONE[l], titulo: l === "partido" ? "O grupo tem uma sede!" : nome(l) + (coop(l) ? " aberta!" : l === "mercado" ? " desbloqueado!" : l === "escritorios" ? " desbloqueados!" : " desbloqueada!"), txt: "Entre para conhecer.", som: "melhoria", tipo: "festa" });
     H.irPara(l);
   }
 
@@ -484,25 +542,26 @@ var Cap1 = function (H) {
   function objetivo(estudar) {
     var x = s().c1, l = X.proximo(s()), cd = l && X.condicoes(s(), l), f = function (k) { return cd && cd.itens.filter(function (i) { return i.k === k && i.tem < i.pede; })[0]; }, m = f("melhoria");
     if (x.fim) return { t: "Capítulo 1 concluído!", sub: s().nome, ic: "exclusiva", f: final };
-    if (x.greve) return { t: nomeG(x.greve.l) + ": dia " + x.greve.dia + " de " + x.greve.total, sub: x.greve.l === "geral" && voto() ? "A campanha continua" : "A greve continua", ic: "punho", f: function () { if (x.greve.l === "geral") pGeral(); else pGreve(); } };
+    if (x.greve) return { t: nomeG(x.greve.l) + ": " + diaG(x.greve), sub: "A greve continua", ic: "pauta", f: pGreve };
     if (s().felicidade < N.satisfacao.insatisfeito && X.podeAcolher(s(), t())) return { t: "Desabafe com alguém na sede", sub: "O grupo está no limite", ic: "mao", f: function () { if (H.lugar() !== "partido") H.irPara("partido"); pAcolher(); } };
-    if (cd && cd.pronto) return { t: l === "partido" ? "Alugue o prédio vazio" : (cd.custo ? "Compre: " : "Abra: ") + nome(l), sub: "Está tudo pronto", ic: ICONE[l], f: function () { H.irPara("mapa"); fechado(l); } };
+    if (cd && cd.pronto) return { t: l === "partido" ? "Alugue o prédio vazio" : (coop(l) ? "Abra: " : "Desbloqueie: ") + nome(l), sub: "Está tudo pronto", ic: ICONE[l], f: function () { H.irPara("mapa"); fechado(l); } };
     var org = X.ORG.filter(function (k) { return X.aberto(s(), k) && X.pct(s(), k) < 100; })[0]; if (org && t() >= s().conversa_em) return convencer(org);
     var coop = X.COOP.filter(function (k) { return X.aberto(s(), k) && !X.trabalhando(s(), k); })[0]; if (coop) return { t: "Ponha gente para trabalhar", sub: nome(coop), ic: "gente", f: function () { if (H.lugar() !== coop) H.irPara(coop); pGenteCoop(coop); } };
-    if (m) { var y = N.melhorias[m.q] ? M.melhoria(s(), m.q) : X.melhoria(s(), m.q); if (!y.falta) return { t: "Melhore: " + y.nome, sub: "Nível " + m.tem + " de " + m.pede + ", para abrir " + (l === "partido" ? "a sede" : nome(l)), ic: m.q, f: function () { irMelhoria(m.q); } }; }
+    if (m) { var y = N.melhorias[m.q] ? M.melhoria(s(), m.q) : X.melhoria(s(), m.q); if (!y.falta) return { t: "Melhore: " + y.nome, sub: "Nível " + m.tem + " de " + m.pede + ", para chegar a: " + (l === "partido" ? "sede" : nome(l)), ic: IC(m.q), f: function () { irMelhoria(m.q); } }; }
     /* o livro é o próximo passo quando falta bloco para abrir o lugar ou quando ainda não se estudou hoje */
     var hoje = M.dia(s(), t()), leu = Object.keys(s().trechos).some(function (k) { var p = s().trechos[k].pronto; return p > 1 && M.dia(s(), p) === hoje; });
     if (estudar && (f("bloco") || !leu)) return estudar;
     if (org) return convencer(org);
-    if (X.bloco(s()) >= K.sindicato.bloco && x.sind < 100) return { t: "Dispute o sindicato", sub: "No porto: " + Math.round(x.sind) + "%", ic: "gente", f: pSindicato };
+    if (X.bloco(s()) >= K.sindicato.bloco && x.sind < 100) return { t: S_().meta + " do porto", sub: Math.round(x.sind) + "% dos portuários", ic: "gente", f: pSindicato };
+    var sl = X.ORG.filter(function (k) { return X.aberto(s(), k) && !X.podeT(s(), "sindloc", k); })[0]; if (sl) return { t: S_().meta + " " + DO[sl], sub: "Passo " + (X.sindLocal(s(), sl) + 1) + " de " + K.sindicato.passos, ic: "gente", f: function () { pSindicatoDe(sl); } };
     if (m) return { t: "Junte para: " + (N.melhorias[m.q] || K.melhorias[m.q]).nome, sub: "Nível " + m.tem + " de " + m.pede, ic: m.q, f: function () { irMelhoria(m.q); } };
-    if (f("militantes")) return { t: "Chegue a " + f("militantes").pede + " militantes", sub: "Para abrir " + (l === "partido" ? "a sede" : nome(l)), ic: "gente", f: function () { fechado(l); } };
-    if (cd) return { t: "Veja o que falta para abrir " + (l === "partido" ? "a sede" : nome(l)), sub: "Próximo lugar", ic: "mapa", f: function () { fechado(l); } };
+    if (f("militantes")) return { t: "Chegue a " + f("militantes").pede + " militantes", sub: "Para chegar a: " + (l === "partido" ? "sede" : nome(l)), ic: "gente", f: function () { fechado(l); } };
+    if (cd) return { t: "Veja o que falta: " + (l === "partido" ? "sede" : nome(l)), sub: "Próximo lugar", ic: "mapa", f: function () { fechado(l); } };
     if (X.aberto(s(), "universidade") && x.mov.universitario < 100) return { t: "Funde o movimento universitário", sub: Math.round(x.mov.universitario) + "%", ic: "gente", f: function () { if (H.lugar() !== "universidade") H.irPara("universidade"); pMovimento("universitario"); } };
     if (X.aberto(s(), "prefeitura") && !X.prefeituraOk(s())) return { t: X.disputa(s()) ? "Vença a eleição" : "Acumule força fora dela", sub: "Prefeitura", ic: "pauta", f: function () { if (H.lugar() !== "prefeitura") H.irPara("prefeitura"); pEleicao(); } };
     if (!X.podeT(s(), "defesa", "partido")) return { t: "Reforce a defesa do grupo", sub: "Nível " + X.defesa(s()) + " de " + K.defesa.niveis.length, ic: "gente", f: function () { if (H.lugar() !== "partido") H.irPara("partido"); pDefesa(); } };
     if (estudar && !X.geral(s()).pronta) return estudar;
-    return { t: voto() ? (X.geral(s()).pronta ? "Comece a campanha da maioria!" : "Prepare a campanha da maioria") : X.geral(s()).pronta ? "Convoque a greve geral!" : "Prepare a greve geral", sub: "Nos escritórios", ic: "punho", f: function () { if (H.lugar() !== "escritorios") H.irPara("escritorios"); pGeral(); } };
+    return { t: voto() ? (X.geral(s()).pronta ? "Comece a campanha da maioria!" : "Prepare a campanha da maioria") : X.geral(s()).pronta ? "Convoque a greve geral!" : "Prepare a greve geral", sub: "Na sede", ic: "pauta", f: ir("partido", pGeral) };
   }
   /* o que o amanhecer trouxe, para o cartaz e para o resumo da volta */
   function linhas(r) {
@@ -512,21 +571,24 @@ var Cap1 = function (H) {
   function eventos(r) {
     if (!ligado()) return;
     (r.tarefas || []).forEach(function (x) {
-      var e = x.ef, l = [], tx = textoT(x.k, e.antes); if (e.defesa) l.push(["Força de defesa", "nível " + e.defesa]); if (e.org) l.push([nome(x.l) + " organizado", "+" + e.org + "%"]); if (e.mov) l.push([MOV[e.qual], "+" + e.mov + "%"]); if (e.sind) l.push(["Sindicato", "+" + e.sind + "%"]); if (e.campanha) l.push(["Campanha", "+" + e.campanha]); if (e.forca) l.push(["Força do movimento", "+" + e.forca + "%"]); if (e.aprov) l.push(["Aprovação", "+" + e.aprov]); if (e.gente) l.push(["Chegaram", gente(e.gente)]); if (e.consc) l.push(["Consciência", "+" + e.consc]); if (e.formados) l.push(["Formados", "+" + e.formados]); if (e.remedios) l.push(["Remédios", "+" + e.remedios]); if (e.alegria) l.push(["Felicidade", "+" + e.alegria]);
+      var e = x.ef, l = [], tx = textoT(x.k, e.sindloc ? e.sindloc - 1 : e.antes, x.l); if (e.sindloc) l.push([S_().nome + " " + DO[x.l], e.sindloc + " de " + K.sindicato.passos]); if (e.defesa) l.push(["Força de defesa", "nível " + e.defesa]); if (e.org) l.push([nome(x.l) + " organizado", "+" + e.org + "%"]); if (e.mov) l.push([MOV[e.qual], "+" + e.mov + "%"]); if (e.sind) l.push(["Sindicato", "+" + e.sind + "%"]); if (e.campanha) l.push(["Campanha", "+" + e.campanha]); if (e.forca) l.push(["Força do movimento", "+" + e.forca + "%"]); if (e.aprov) l.push(["Aprovação", "+" + e.aprov]); if (e.gente) l.push(["Chegaram", gente(e.gente)]); if (e.consc) l.push(["Consciência", "+" + e.consc]); if (e.formados) l.push(["Formados", "+" + e.formados]); if (e.remedios) l.push(["Remédios", "+" + e.remedios]); if (e.alegria) l.push(["Felicidade", "+" + e.alegria]);
       H.destaque({ ic: tx[2] || "gente", titulo: tx[0] + ": pronto!", linhas: l, som: "moeda", tipo: "festa" });
     });
     (r.c1 || []).slice(-4).forEach(function (e) {
       var E = { divida: ["moeda", "O aluguel não foi pago", "Faltaram " + reais(e.v) + ". Virou dívida, e 30% do que entrar vai para ela. A sede não fecha.", "alerta"], divida_paga: ["certo", "Dívida quitada!", "Já dá para abrir lugares de novo.", "festa"], cafe_parou: ["cafe", "O café parou", "Faltou dinheiro no caixa.", "alerta"], resolvida: ["certo", "Reclamação resolvida", "Veio de " + (nome(e.l) || "um bairro").toLowerCase() + ". A aprovação subiu.", "festa"], arquivada: ["pauta", "Reclamação arquivada", "A prefeitura engavetou o pedido. A aprovação baixou.", "alerta"],
         venceu: ["pauta", "Vitória na eleição!", L().venceu, "festa"], perdeu: ["pauta", "Não foi desta vez", "Força: " + e.v + " de " + K.pref.vence + ". Perder não tira nada do grupo.", "alerta"], sem_campanha: ["pauta", "A eleição passou", "O grupo não fez campanha. A próxima é daqui a " + K.pref.dias + " dias.", ""], eleicao_fora: ["pauta", "Dia de eleição", L().eleicao || "", ""], saida: ["gente", gente(e.v) + (e.v === 1 ? " saiu" : " saíram") + " do grupo", "A felicidade está muito baixa. Passe na sede e desabafe com alguém.", "alerta"], racha: ["gente", "O grupo rachou", gente(e.v) + " montaram outro grupo. Dá para reconquistar: veja a mesa de reunião, na sede.", "alerta"],
-        greve_dia: [e.l === "geral" && voto() ? "pauta" : "punho", nomeG(e.l) + ": dia " + e.v + " de " + e.de, e.l === "geral" && voto() ? "A campanha continua." : "A greve continua.", ""], greve_volta: ["punho", "O fundo acabou", nomeG(e.l) + ": todos voltaram juntos ao trabalho, sem perder o que já tinham. Dá para tentar de novo.", "alerta"], greve_vence: ["punho", nomeG(e.l) + ": a greve venceu!", T().conquista[e.l] || "", "festa"], geral_vence: voto() ? ["pauta", L().geral.venceu, L().geral.venceu_txt, "festa"] : ["punho", "A greve geral venceu!", "Sete dias, a cidade inteira parada.", "festa"] }[e.t];
+        greve_dia: ["pauta", nomeG(e.l) + ": dia " + e.v + " de " + e.de, "A greve continua.", ""], greve_volta: ["pauta", "O fundo acabou", nomeG(e.l) + ": todos voltaram juntos ao trabalho, sem perder o que já tinham. Dá para tentar de novo.", "alerta"], greve_vence: ["certo", nomeG(e.l) + ": a greve venceu!", T().conquista[e.l] || "", "festa"] }[e.t];
       if (E && !(e.t === "sem_campanha" && visto("ev_sem"))) H.destaque({ ic: E[0], titulo: E[1], txt: E[2], tipo: E[3], som: E[3] === "festa" ? "melhoria" : E[3] ? "cheio" : null });
     });
     if ((r.tarefas || []).length || (r.c1 || []).length) { conferir(); H.mudou(); if (H.aberto() && H.aberto().titulo) H.refaz(); }
   }
   /* a cada segundo: fim do capítulo, novidades do Salomão e queixas de quem está cansado */
   function batida() {
-    if (!ligado()) return; sinais(); if (H.aberto() || H.temCartaz()) return; var x = s().c1;
-    if (x.vencer && !x.fim) { X.terminar(s(), t()); H.mudou(); return final(); }
+    if (!ligado()) return; sinais(); if (H.aberto()) return; var x = s().c1;
+    if (x.vencer && !x.fim) return vencer();
+    if (H.temCartaz()) return;
+    if (x.aluguel.comprada && !s().album.sede) return H.carta("sede", H.fechar);
+    if (X.bloco(s()) > K.blocos && !s().album["manifesto-comunista"]) return H.carta("manifesto-comunista", H.fechar);
     if (X.bloco(s()) >= K.sindicato.bloco && !s().vistas.f_sindicato) return H.salomao("sindicato", H.fechar, "Entendi");
     if (s().felicidade < N.satisfacao.insatisfeito && X.aberto(s(), "partido") && !s().vistas.f_desgaste) return H.salomao("desgaste", H.fechar, "Entendi");
     if (s().felicidade < N.satisfacao.incomodado && X.aberto(s(), "partido") && !H.noite() && t() - ultimaQueixa > 5 * 60000) {
@@ -557,15 +619,15 @@ var Cap1 = function (H) {
     b("Abrir o próximo lugar", function () { var l = X.proximo(s()); if (!l) return; var cd = X.condicoes(s(), l), m = cd.itens[2], a = K.abre[l]; while (X.bloco(s()) < a.bloco) { var n = X.bloco(s()); H.pular(function (i) { return Math.ceil(i / 5) - 1 === n; }); } if (N.melhorias[m.q]) s().up[m.q] = m.pede; else s().c1.up[m.q] = m.pede; s().up.canto = 5; while (M.lugares(s()) < a.militantes && X.up(s(), "tamanho") < 5) s().c1.up.tamanho = X.up(s(), "tamanho") + 1; s().militantes = Math.max(s().militantes, a.militantes); s().c1.divida = 0; s().fundos = Math.max(s().fundos, cd.custo + 5000); abrir(l); }, "mapa");
     b("Ganhar R$ 100.000", function () { s().fundos += 100000; }, "moeda"); b("Ganhar 100 militantes", function () { s().militantes = Math.max(s().militantes, Math.min(M.lugares(s()), s().militantes + 100)); }, "gente");
     b("Terminar as tarefas da cidade", function () { s().c1.tar.forEach(function (x) { x.fim = Math.min(x.fim, t()); }); s().obras.forEach(function (x) { x.fim = Math.min(x.fim, t()); }); H.fechar(); }, "relogio");
-    b("Organizar este lugar por inteiro", function () { var l = H.lugar(); if (X.ORG.indexOf(l) >= 0) { X.org(s(), l).pct = 100; conferir(); } else H.aviso("Entre em um lugar com núcleo antes.", "mapa"); }, "gente");
-    b(voto() ? "Deixar tudo pronto para a campanha final" : "Deixar tudo pronto para a greve geral", function () { pronto(); H.fechar(); H.aviso("Tudo pronto. Vá aos escritórios.", "punho"); }, "punho");
+    b("Liberar os minijogos de hoje de novo", function () { s().c1.mini = {}; }, "mapa"); b("Organizar este lugar por inteiro", function () { var l = H.lugar(); if (X.ORG.indexOf(l) >= 0) { X.org(s(), l).pct = 100; s().c1.sinds[l] = K.sindicato.passos; conferir(); } else H.aviso("Entre em um lugar com núcleo antes.", "mapa"); }, "gente");
+    b(voto() ? "Deixar tudo pronto para a campanha final" : "Deixar tudo pronto para a greve geral", function () { pronto(); H.fechar(); H.aviso("Tudo pronto. Vá à sede.", "certo"); }, "certo");
   }
   function pronto() {
     var x = s().c1, g = K.greve.geral; H.pular(function () { return true; }); K.ordem.forEach(function (l) { if (!X.aberto(s(), l)) { x.abertos[l] = t(); if (K.coop[l]) x.coop[l] = { gente: [0, 0, 0], salario: 1, destino: "estoque" }; } });
-    s().consciencia = Math.max(s().consciencia, N.consciencia.niveis[N.consciencia.niveis.length - 1]); X.ORG.forEach(function (l) { X.org(s(), l).pct = 100; }); x.up.tamanho = 5; s().up.canto = 5; s().militantes = Math.max(s().militantes, g.militantes + 40); x.sind = x.mov.secundarista = x.mov.universitario = 100; x.pref.venceu = x.pref.venceu || 1; x.pref.forca = 100; if (!x.pref.dia) x.pref.dia = M.dia(s(), t()) + K.pref.dias; if (!x.aluguel.dia) x.aluguel.dia = M.dia(s(), t());
+    s().consciencia = Math.max(s().consciencia, N.consciencia.niveis[N.consciencia.niveis.length - 1]); X.ORG.forEach(function (l) { X.org(s(), l).pct = 100; x.sinds[l] = K.sindicato.passos; }); x.up.tamanho = 5; s().up.canto = 5; s().militantes = Math.max(s().militantes, g.militantes + 40); x.sind = x.mov.secundarista = x.mov.universitario = 100; x.pref.venceu = x.pref.venceu || 1; x.pref.forca = 100; if (!x.pref.dia) x.pref.dia = M.dia(s(), t()) + K.pref.dias; if (!x.aluguel.dia) x.aluguel.dia = M.dia(s(), t());
     X.COOP.forEach(function (l) { x.up[K.coop[l].melhoria] = 5; var n = Math.ceil(K.coop[l].gente / 3); x.coop[l].gente = [n, n, n]; }); x.est.cestas = Math.max(x.est.cestas, g.cestas); x.est.remedios = Math.max(x.est.remedios, g.remedios); x.fundo = Math.max(x.fundo, g.custo * g.dias); s().felicidade = 90; x.divida = 0; x.defesa = K.defesa.niveis.length;
     if (voto()) { X.ORG.slice(0, K.maioria.acordos).forEach(function (l) { x.vitorias[l] = x.vitorias[l] || 1; }); ["alimentos", "madeira", "metal"].forEach(function (k) { x.est[k] = Math.max(x.est[k], K.maioria.estoque); }); X.COOP.forEach(function (l) { x.coop[l].destino = "estoque"; }); }
   }
-  return { nomeSede: nomeNoMapa, nome: nome, aberto: aberto, eLugar: eLugar, cena: cenaDe, mapa: MAPA, fechado: fechado, tocar: tocar, alerta: alerta, povo: povo, quadro: quadro, quadroDoPorto: quadroDoPorto, alertaPorto: alertaPorto, objetivo: objetivo, faltaGente: faltaGente, irMelhoria: irMelhoria, eventos: eventos, linhas: linhas, batida: batida, comecar: comecar, nivel: nivel, teste: teste, nucleo: pNucleo, final: final, balanco: balanco,
+  return { nomeSede: nomeNoMapa, nome: nome, aberto: aberto, eLugar: eLugar, cena: cenaDe, mapa: MAPA, fechado: fechado, tocar: tocar, alerta: alerta, povo: povo, quadro: quadro, portoVazio: portoVazio, aderbal: aderbal, mural: mural, melhoria: melhoria, obras: ir("partido", pObra), tarefas: tarefas, alertaPorto: alertaPorto, objetivo: objetivo, faltaGente: faltaGente, irMelhoria: irMelhoria, eventos: eventos, linhas: linhas, batida: batida, comecar: comecar, nivel: nivel, teste: teste, nucleo: pNucleo, final: final, balanco: balanco,
     motivos: { cooperativas: "Trabalho nas cooperativas", greve: "Tensão da greve", creche: "Creche municipal" }, obra: function (k) { return X.melhoria(s(), k); }, quanto: function () { return X.pct(s(), H.lugar()); }, organiza: function () { return X.ORG.indexOf(H.lugar()) >= 0; } };
 };

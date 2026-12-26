@@ -2,7 +2,7 @@
  "_leia": "Todos os números do jogo. O jogo e a simulação (simular.js) usam este mesmo arquivo: para ajustar o equilíbrio, mude aqui.",
  "inicio": {
   "militantes": 4,
-  "fundos": 20,
+  "fundos": 30,
   "lugares": 10,
   "horas_fora": 1
  },
@@ -58,6 +58,7 @@
   "bonus_cotizacao": 2,
   "bonus_cotizacoes": 2
  },
+ "_rifas": "dinheiro: arrecada e cansa quem trabalha nela. festa: só se paga (festa_arrecada) e anima (alegria); quanto maior o grupo, mais gente ela pede (parte). A segunda festa do dia anima a metade, a terceira, um terço...",
  "rifas": [
   {
    "nome": "Cesta básica",
@@ -65,23 +66,32 @@
    "minutos": 5,
    "arrecada": 60,
    "ocupa": 3,
-   "alegria": 2
+   "cansa": 0.5,
+   "festa_arrecada": 20,
+   "alegria": 3,
+   "parte": 0.03
   },
   {
    "nome": "Camisa do time",
    "custo": 60,
    "minutos": 15,
-   "arrecada": 180,
+   "arrecada": 200,
    "ocupa": 8,
-   "alegria": 3
+   "cansa": 1,
+   "festa_arrecada": 60,
+   "alegria": 6,
+   "parte": 0.05
   },
   {
    "nome": "Churrasco",
    "custo": 300,
    "minutos": 60,
-   "arrecada": 800,
+   "arrecada": 900,
    "ocupa": 18,
-   "alegria": 5
+   "cansa": 2,
+   "festa_arrecada": 300,
+   "alegria": 10,
+   "parte": 0.1
   }
  ],
  "melhorias": {
@@ -357,8 +367,6 @@
   "prefeitura": "dia",
   "campo": "dia",
   "fazenda": "dia",
-  "mercado": "dia",
-  "farmacia": "dia",
   "escola": "dia",
   "universidade": "dia",
   "madeireira": "dia",
@@ -513,7 +521,7 @@
      16,
      20
     ],
-    "consciencia": 0.03
+    "consciencia": 0.08
    },
    "cafe": {
     "nome": "Café da manhã",
@@ -531,7 +539,7 @@
      10,
      11
     ],
-    "alegria": 0.6
+    "alegria": 0.9
    },
    "banca": {
     "nome": "Banca da cooperativa",
@@ -634,6 +642,25 @@
      50
     ]
    },
+   "reuniao": {
+    "nome": "Reunião de núcleo",
+    "custo": [
+     15000,
+     50000,
+     120000
+    ],
+    "nivel": [
+     8,
+     13,
+     18
+    ],
+    "org": [
+     4,
+     6,
+     8,
+     10
+    ]
+   },
    "movuni": {
     "nome": "Movimento universitário",
     "custo": [
@@ -650,7 +677,7 @@
      22,
      22
     ],
-    "consciencia": 0.015
+    "consciencia": 0.08
    }
   },
   "org": {
@@ -658,9 +685,12 @@
    "de_novo": 3,
    "dono": [
     20,
-    45,
-    70
-   ]
+    40,
+    60,
+    80,
+    100
+   ],
+   "dono_convence": 0.8
   },
   "tarefas": {
    "reuniao": {
@@ -743,6 +773,11 @@
     "mov": "universitario",
     "passo": 4
    },
+   "sindloc": {
+    "minutos": 30,
+    "ocupa": 12,
+    "custo": 1000
+   },
    "chapa": {
     "minutos": 45,
     "ocupa": 20,
@@ -771,7 +806,10 @@
   },
   "sindicato": {
    "bloco": 8,
-   "conversa": 5
+   "conversa": 5,
+   "passos": 3,
+   "organizado": 50,
+   "cotizacao": 0.02
   },
   "coop": {
    "salarios": [
@@ -845,6 +883,7 @@
    "prefeitura": 0.15
   },
   "reclamacao": 0.25,
+  "grupo_grande": 300,
   "crise": {
    "saida": 20,
    "sai_por_dia": 0.02,
@@ -878,6 +917,22 @@
     { "custo": 90000, "ocupa": 50, "minutos": 120 },
     { "custo": 140000, "ocupa": 60, "minutos": 150 }
    ]
+  },
+  "mini": {
+   "_leia": "minijogos: uma vez por dia do jogo em cada lugar, prêmio por estrela (0 a 3). org: % do lugar; dias: quanto dura o bônus",
+   "dias": 3,
+   "contracheque": { "org": 2, "alegria": 0.5 },
+   "base": { "org": 2, "alegria": 0.5 },
+   "boato": { "org": 2, "alegria": 0.5 },
+   "estudo": { "org": 1, "consc": 8 },
+   "inspecao": { "producao": 0.05, "alegria": 1 },
+   "visitas": { "producao": 0.05, "gente": 2 },
+   "panfletagem": { "gente": 4 },
+   "boletim": { "recrutamento": 0.1 },
+   "assembleia": { "alegria": 2 },
+   "contas": { "cotizacao": 0.04, "alegria": 0.5 },
+   "pauta": { "secundarista": 2, "org": 1 },
+   "audiencia": { "aprov": 1.5, "forca": 1.5 }
   },
   "maioria": {
    "acordos": 4,

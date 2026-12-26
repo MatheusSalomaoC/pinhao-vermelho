@@ -12,10 +12,18 @@
 
     function novo() {
       return { ini: 0, abertos: {}, up: {}, org: {}, tar: [], est: { alimentos: 0, madeira: 0, metal: 0, insumos: 0, cestas: 0, remedios: 0 }, coop: {}, aluguel: { dia: 0, comprada: 0 }, divida: 0, cafe: 0, form: 0, passiva: 0,
-        sind: 0, mov: { secundarista: 0, universitario: 0 }, formados: 0, recl: [], prot: [], pref: { aprov: 20, campanha: 0, dia: 0, venceu: 0, leis: [], eleicoes: 0, forca: 0 }, fundo: 0, greve: null, vitorias: {}, neg: {}, racha: null, acolheu: -9, saiu: 0, auto: 1, defesa: 0, fim: 0 };
+        sind: 0, mov: { secundarista: 0, universitario: 0 }, formados: 0, recl: [], prot: [], pref: { aprov: 20, campanha: 0, dia: 0, venceu: 0, leis: [], eleicoes: 0, forca: 0 }, fundo: 0, greve: null, vitorias: {}, neg: {}, racha: null, acolheu: -9, saiu: 0, auto: 1, defesa: 0, sinds: {}, mini: {}, bon: {}, v: 2, fim: 0 };
     }
     function comecar(s, agora) { if (s.c1) return false; s.c1 = novo(); s.c1.ini = agora; return true; }
-    function c(s) { return s.c1; }
+    /* partidas começadas antes desta versão */
+    function migrar(s) {
+      var x = s.c1; x.sinds = x.sinds || {}; x.mini = x.mini || {}; x.bon = x.bon || {}; if (x.v >= 2) return; x.v = 2;
+      COOP.forEach(function (l) { if (x.coop[l]) x.coop[l].gente = x.coop[l].gente.map(function (n) { return Math.max(0, n); }); });
+      DONO.forEach(function (l) { if (x.org[l] && x.org[l].dono >= 3) x.org[l].dono = C.org.dono.length; });          /* quem já tinha convencido não perde */
+      ORG.forEach(function (l) { if (x.vitorias[l]) x.sinds[l] = C.sindicato.passos; });
+      if (x.greve && x.greve.l === "geral") { x.greve = null; x.vencer = 1; }
+    }
+    function aliado(s, l) { return !!s.c1 && org(s, l).dono >= C.org.dono.length; }                                   /* quem é dono ficou do lado do grupo */
     function aberto(s, l) { return !!(s.c1 && s.c1.abertos[l]); }
     function up(s, k) { return (s.c1 && s.c1.up[k]) || 0; }
     function limite(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -37,6 +45,10 @@
       if (l === "prefeitura") return prefeituraOk(s) ? 100 : disputa(s) ? Math.round(Math.min(95, chance(s) * 0.95)) : Math.min(100, s.c1.pref.forca);
       return Math.round(org(s, l).pct);
     }
+    /* ---- Um sindicato por local de trabalho: três passos, do jeito de cada linha ---- */
+    function sindLocal(s, l) { return (s.c1 && s.c1.sinds[l]) || 0; }
+    function temSind(s, l) { return l === "porto" ? s.c1.sind >= 100 : sindLocal(s, l) >= C.sindicato.passos; }
+    function sindicatos(s) { return ORG.filter(function (l) { return temSind(s, l); }).length; }
     function completo(s, l) { return !!s.c1 && (l === "sindicato" ? s.c1.sind >= 100 : pct(s, l) >= 100); }
     function proximo(s) { return C.ordem.filter(function (l) { return !aberto(s, l); })[0] || null; }
     function maximo(k) { return N.melhorias[k] ? N.melhorias[k].custo.length : C.melhorias[k].custo.length; }
@@ -82,8 +94,8 @@
     function bonus(s, campo) {
       if (!s.c1) return 1; var v = C.vantagem;
       if (campo === "consciencia") return 1 + up(s, "nucleo") * C.melhorias.nucleo.consciencia + (completo(s, "universidade") ? v.universidade : 0) + up(s, "movuni") * C.melhorias.movuni.consciencia;
-      if (campo === "recrutamento") return 1 + (completo(s, "escola") ? v.escola : 0) + (s.c1.mov.secundarista >= 100 ? v.secundarista : 0) + (lei(s, "passe") ? 0.1 : 0);
-      if (campo === "cotizacao") return 1 + Object.keys(s.c1.vitorias).length * C.greve.conquista + (lei(s, "tarifa") ? 0.1 : 0);
+      if (campo === "recrutamento") return 1 + (completo(s, "escola") ? v.escola : 0) + (s.c1.mov.secundarista >= 100 ? v.secundarista : 0) + (lei(s, "passe") ? 0.1 : 0) + extra(s, "recrutamento");
+      if (campo === "cotizacao") return 1 + Object.keys(s.c1.vitorias).length * C.greve.conquista + (lei(s, "tarifa") ? 0.1 : 0) + sindicatos(s) * C.sindicato.cotizacao + extra(s, "cotizacao");
       return 1;
     }
     function tarefas(s, t) { return s.c1 ? s.c1.tar.filter(function (x) { return x.fim > t; }).length : 0; }
@@ -91,27 +103,29 @@
     function desgaste(s, k) {
       if (!s.c1) return []; var l = [], n = COOP.filter(function (x) { return trabalhando(s, x) > 0; }).length;
       if (n) l.push(["cooperativas", n * C.coop.cansa * k]);
-      if (s.c1.greve && !(s.c1.greve.l === "geral" && peloVoto(s))) l.push(["greve", C.greve.cansa * k]);
+      if (s.c1.greve) l.push(["greve", C.greve.cansa * k]);
+      if (aberto(s, "partido")) l.push(["grande", s.militantes / C.grupo_grande]);
       if (lei(s, "creche")) l.push(["creche", -0.5]);
       return l;
     }
     function chao(s) { return s.c1 ? (aberto(s, "partido") ? 0 : N.satisfacao.insatisfeito) : null; }
 
     /* ---- Tarefas com hora para acabar ---- */
-    function defT(k, s) { return k === "defesa" ? C.defesa.niveis[Math.min(C.defesa.niveis.length - 1, s ? defesa(s) : 0)] : C.tarefas[k]; }
+    function defT(k, s) { if (k === "reuniao") { var d = C.tarefas.reuniao; return { minutos: d.minutos, ocupa: d.ocupa, custo: d.custo, alegria: d.alegria, org: C.melhorias.reuniao.org[s ? up(s, "reuniao") : 0] }; } return k === "defesa" ? C.defesa.niveis[Math.min(C.defesa.niveis.length - 1, s ? defesa(s) : 0)] : C.tarefas[k]; }
     /* ---- Grupo de defesa: acúmulo de força para a greve geral. Quem vence pelo voto não tem ---- */
     function peloVoto(s) { return C.pref.governa.indexOf(s.modelo) >= 0; }
     function defesa(s) { return (s.c1 && s.c1.defesa) || 0; }
     function temDefesa(s) { return !!s.c1 && !peloVoto(s) && aberto(s, "partido") && completo(s, "sindicato"); }
     function custoT(s, k, l) {
       var d = defT(k, s), v = d.custo || 0;
-      if (l === "farmacia" && (k === "campanha" || k === "posto") && org(s, "farmacia").dono >= 3) v = 0;     /* o dono convencido ajuda */
+      if (l === "farmacia" && (k === "campanha" || k === "posto") && aliado(s, "farmacia")) v = 0;     /* o dono convencido ajuda */
       return Math.round(v);
     }
     function minutosT(s, k, agora) { return defT(k, s).minutos * (M.inspirado(s, M.dia(s, agora)) ? N.inspiracao.tarefa_mais_rapida : 1) * (1 - Math.min(C.formados.maximo, Math.floor(s.c1.formados / C.formados.cada) * C.formados.mais_rapido)); }
     function podeT(s, k, l) {
       var d = defT(k, s);
       if (k === "defesa" && !temDefesa(s)) return "sindicato"; if (k === "defesa" && defesa(s) >= C.defesa.niveis.length) return "max";
+      if (k === "sindloc") { if (bloco(s) < C.sindicato.bloco) return "bloco"; if (sindLocal(s, l) >= C.sindicato.passos) return "max"; if (pct(s, l) < C.sindicato.organizado) return "organizar"; }
       if (s.c1.tar.some(function (x) { return x.k === k && x.l === l; })) return "andamento";
       if (M.satisfacao(s) === "insatisfeito") return "satisfacao";
       if (M.disponiveis(s) < d.ocupa) return "ocupados";
@@ -124,6 +138,7 @@
     function cumprir(s, x, agora) {                                  /* o que cada tarefa deixa quando termina */
       var d = defT(x.k, s), p = s.c1.pref, ef = {};
       if (x.k === "defesa") { ef.antes = defesa(s); s.c1.defesa = Math.min(C.defesa.niveis.length, ef.antes + 1); ef.defesa = s.c1.defesa; }
+      if (x.k === "sindloc") { ef.sindloc = s.c1.sinds[x.l] = Math.min(C.sindicato.passos, sindLocal(s, x.l) + 1); }
       if (d.org && x.l && ORG.indexOf(x.l) >= 0) { ef.org = d.org; maisOrg(s, x.l, d.org); }
       if (d.alegria) { ef.alegria = d.alegria; M.alegrar(s, d.alegria); }
       if (d.aprov) { ef.aprov = d.aprov; p.aprov = limite(p.aprov + d.aprov, 0, 100); }
@@ -141,15 +156,32 @@
 
     /* ---- Conversas nos lugares: quem é convencido entra no núcleo ---- */
     function conversar(s, l, i, pontos, max, agora, dono) {
-      var quem = l + ":" + i, r = M.conversar(s, quem, pontos, max, agora); if (!r) return null;
+      var quem = l + ":" + i, r = M.conversar(s, quem, pontos, max, agora, dono ? C.org.dono_convence : 0); if (!r) return null;
       if (r.resultado !== "sim") return r; var o;
       if (l === "sindicato") { s.c1.sind = limite(s.c1.sind + C.sindicato.conversa, 0, 100); r.mais = C.sindicato.conversa; }
-      else if (dono) { o = org(s, l); o.dono = Math.min(3, o.dono + 1); r.dono = o.dono; }
+      else if (dono) { o = org(s, l); o.dono = Math.min(C.org.dono.length, o.dono + 1); r.dono = o.dono; }
       else if (ORG.indexOf(l) >= 0) { o = org(s, l); r.mais = o.gente[i] ? C.org.de_novo : C.org.conversa; o.gente[i] = 1; maisOrg(s, l, r.mais); }
       return r;
     }
-    function podeDono(s, l) { var o = org(s, l); return o.dono < 3 && o.pct >= C.org.dono[o.dono]; }
+    function podeDono(s, l) { var o = org(s, l); return o.dono < C.org.dono.length && o.pct >= C.org.dono[o.dono]; }
     function nucleo(s, l) { return Object.keys(org(s, l).gente).length; }
+
+    /* ---- Minijogos: tarefas de militância, uma vez por dia do jogo em cada lugar. A nota vai de 0 a 3 estrelas ---- */
+    function extra(s, k) { var b = s.c1 && s.c1.bon[k]; return b ? b.v : 0; }                    /* bônus que dura alguns dias */
+    function podeMini(s, id, l, t) { return !!s.c1 && s.c1.mini[id + ":" + l] !== M.dia(s, t); }
+    function mini(s, id, l, nota, t) {
+      if (!podeMini(s, id, l, t)) return null; var d = C.mini[id], n = limite(Math.round(nota), 0, 3), ef = {}, p = s.c1.pref; s.c1.mini[id + ":" + l] = M.dia(s, t); if (!n) return ef;
+      function dura(k, v) { s.c1.bon[k] = { v: v * n, d: C.mini.dias }; ef.dias = C.mini.dias; return v * n; }
+      if (d.org && ORG.indexOf(l) >= 0) { if (pct(s, l) < 100) { ef.org = d.org * n; maisOrg(s, l, ef.org); } else if (!d.consc) { ef.consc = 3 * n; s.consciencia += ef.consc; } }
+      if (d.consc) { ef.consc = d.consc * n; s.consciencia += ef.consc; }
+      if (d.gente) ef.gente = M.recrutar(s, d.gente * n);
+      if (d.alegria) { ef.alegria = d.alegria * n; M.alegrar(s, ef.alegria); }
+      if (d.secundarista && s.c1.mov.secundarista < 100) { ef.mov = d.secundarista * n; ef.qual = "secundarista"; s.c1.mov.secundarista = limite(s.c1.mov.secundarista + ef.mov, 0, 100); }
+      if (d.aprov) { ef.aprov = d.aprov * n; p.aprov = limite(p.aprov + ef.aprov, 0, 100); }
+      if (d.forca && !disputa(s) && p.forca < 100) { ef.forca = d.forca * n; p.forca = limite(p.forca + ef.forca, 0, 100); }
+      if (d.producao) ef.producao = dura("producao_" + l, d.producao); if (d.recrutamento) ef.recrutamento = dura("recrutamento", d.recrutamento); if (d.cotizacao) ef.cotizacao = dura("cotizacao", d.cotizacao);
+      return ef;
+    }
 
     /* ---- Reclamações: aparecem nos lugares, o grupo recolhe e resolve ---- */
     function recolher(s, l) { var n = 0; s.c1.recl.forEach(function (x) { if (x.l === l && !x.pego) { x.pego = 1; n++; } }); return n; }
@@ -164,13 +196,13 @@
     function equilibrio(g) { var t = g[0] + g[1] + g[2]; return t ? 0.4 + 0.6 * Math.min(g[0], g[1], g[2]) / (t / 3) : 0; }
     function producao(s, l) {
       var k = s.c1.coop[l]; if (!k) return 0;
-      return Math.floor(trabalhando(s, l) * C.coop[l].rende * equilibrio(k.gente) * (1 + 0.15 * up(s, C.coop[l].melhoria)) * C.coop.salarios[k.salario].rende * (completo(s, "metalurgica") ? 1 + C.vantagem.metalurgica : 1) + 1e-9);
+      return Math.floor(trabalhando(s, l) * C.coop[l].rende * equilibrio(k.gente) * (1 + 0.15 * up(s, C.coop[l].melhoria)) * C.coop.salarios[k.salario].rende * (completo(s, "metalurgica") ? 1 + C.vantagem.metalurgica : 1) * (1 + extra(s, "producao_" + l)) + 1e-9);
     }
     function precisaInsumos(s, l) { return Math.ceil(trabalhando(s, l) / C.coop.pessoas_por_insumo); }
     function folhaDePagamento(s, l) { var k = s.c1.coop[l]; return s.modelo === "zapatista" ? 0 : Math.round(trabalhando(s, l) * C.coop.salarios[k.salario].paga); }
     function parte(s) { return s.modelo === "zapatista" ? C.coop.parte_zapatista : 0; }      /* no lugar do salário, uma parte da produção */
     function distribuir(s, l, i, n) {
-      var k = s.c1.coop[l]; n = Math.min(n, n > 0 ? Math.min(vagas(s, l) - trabalhando(s, l), M.disponiveis(s)) : 0) || (n < 0 ? Math.max(n, -k.gente[i]) : 0);
+      var k = s.c1.coop[l]; n = n < 0 ? Math.max(n, -Math.max(0, k.gente[i])) : Math.max(0, Math.min(n, vagas(s, l) - trabalhando(s, l), M.disponiveis(s)));
       if (n > 0 && M.satisfacao(s) === "insatisfeito") return 0;
       k.gente[i] += n; return n;
     }
@@ -178,14 +210,16 @@
 
     /* ---- Mercado ---- */
     function venda(s, rec) { return C.precos[rec] * (1 + up(s, "banca") * C.melhorias.banca.vende) * (completo(s, "mercado") ? 1 + C.vantagem.mercado : 1); }
-    function compra(s, rec) { return C.precos[rec] * (completo(s, "mercado") ? 1 - C.vantagem.mercado : 1) * (org(s, "mercado").dono >= 3 ? 0.9 : 1) * (s.modelo === "social-democrata" ? 1 - up(s, "banca") * C.melhorias.banca.consumo : 1); }
+    /* comprar custa sempre mais do que vender: quem só revende não ganha nada */
+    function compra(s, rec) { var v = precoCompra(s, rec); return rec === "insumos" ? v : Math.max(v, venda(s, rec) * 1.1); }
+    function precoCompra(s, rec) { return C.precos[rec] * (completo(s, "mercado") ? 1 - C.vantagem.mercado : 1) * (aliado(s, "mercado") ? 0.9 : 1) * (s.modelo === "social-democrata" ? 1 - up(s, "banca") * C.melhorias.banca.consumo : 1); }
     function vender(s, rec, n) { n = Math.min(n, Math.floor(s.c1.est[rec])); if (n <= 0) return 0; var v = Math.round(n * venda(s, rec)); s.c1.est[rec] -= n; s.fundos += v; s.total.arrecadado += v; return v; }
     function comprarItem(s, rec, n) { var v = Math.ceil(n * compra(s, rec)); if (s.fundos < v) return false; s.fundos -= v; s.c1.est[rec] += n; return v; }
     function banca(s) { return up(s, "banca") * C.banca_por_dia; }           /* doces e artesanato, a cada amanhecer */
     function cesta(s, n) { n = Math.min(n, Math.floor(s.c1.est.alimentos / C.alimentos_por_cesta)); if (n <= 0) return 0; s.c1.est.alimentos -= n * C.alimentos_por_cesta; s.c1.est.cestas += n; return n; }
 
     /* ---- Café da manhã, acolhimento e formações ---- */
-    function custoCafe(s) { return Math.round(s.militantes * C.cafe.por_pessoa * (completo(s, "padaria") ? 1 - C.vantagem.padaria : 1) * (org(s, "padaria").dono >= 3 ? 0.85 : 1) * (lei(s, "restaurante") ? 0.8 : 1)); }
+    function custoCafe(s) { return Math.round(s.militantes * C.cafe.por_pessoa * (completo(s, "padaria") ? 1 - C.vantagem.padaria : 1) * (aliado(s, "padaria") ? 0.85 : 1) * (lei(s, "restaurante") ? 0.8 : 1)); }
     function alegriaCafe(s) { return C.cafe.alegria + up(s, "cafe") * C.melhorias.cafe.alegria; }
     function podeAcolher(s, t) { return aberto(s, "partido") && s.felicidade < N.satisfacao.incomodado && M.dia(s, t) > s.c1.acolheu; }
     function acolher(s, t) { if (!podeAcolher(s, t)) return 0; var a = s.felicidade; s.c1.acolheu = M.dia(s, t); s.felicidade = Math.max(a + 5, C.sede.acolhe); return Math.round(s.felicidade - a); }
@@ -219,25 +253,31 @@
     }
     function custoGreve(s, l) {                                      /* por dia parado */
       var g = C.greve, v = l === "geral" ? g.geral.custo : g.custo;
-      return Math.round(v * (completo(s, "sindicato") ? 1 - C.vantagem.sindicato : 1) * (1 - M.exclusiva(s, "greve")) * (s.c1.pref.aprov >= 70 ? 1 - C.vantagem.prefeitura : 1) * (org(s, "padaria").dono >= 3 ? 0.95 : 1));
+      return Math.round(v * (completo(s, "sindicato") ? 1 - C.vantagem.sindicato : 1) * (1 - M.exclusiva(s, "greve")) * (s.c1.pref.aprov >= 70 ? 1 - C.vantagem.prefeitura : 1) * (aliado(s, "padaria") ? 0.95 : 1));
     }
     function diasGreve(l) { return l === "geral" ? C.greve.geral.dias : C.greve.dias; }
     function podeGreve(s, l) {
       if (!aberto(s, "escritorios")) return "escritorios"; if (s.c1.greve) return "andamento"; if (s.c1.vitorias[l]) return "feita";
-      if (!completo(s, "sindicato")) return "sindicato"; if (l !== "porto" && pct(s, l) < 100) return "organizar";
+      if (l !== "porto" && pct(s, l) < 100) return "organizar"; if (!temSind(s, l)) return "sindicato";
       if (M.satisfacao(s) === "insatisfeito") return "satisfacao";
       return s.c1.fundo < custoGreve(s, l) * diasGreve(l) * 0.5 ? "fundo" : "";
     }
     function guardar(s, n) { n = Math.min(n, Math.floor(s.fundos)); if (n <= 0) return 0; s.fundos -= n; s.c1.fundo += n; return n; }
-    function parar(s, l, t) { if (l === "geral" ? !geral(s).pronta : podeGreve(s, l)) return false; s.c1.greve = { l: l, dia: 0, total: diasGreve(l), ini: t, cestas: 0 }; return true; }
+    /* A etapa final não faz esperar: juntou tudo, a cidade para (ou vota) e o capítulo termina */
+    function etapaFinal(s) {
+      if (!geral(s).pronta) return false; var e = s.c1.est, ge = C.greve.geral;
+      if (!peloVoto(s)) { s.c1.fundo = Math.max(0, s.c1.fundo - custoGreve(s, "geral") * ge.dias); e.cestas = Math.max(0, e.cestas - ge.cestas); e.remedios = Math.max(0, e.remedios - ge.remedios); }
+      s.c1.vencer = 1; M.alegrar(s, 40); return true;
+    }
+    function parar(s, l, t) { if (l === "geral") return etapaFinal(s); if (podeGreve(s, l)) return false; s.c1.greve = { l: l, dia: 0, total: diasGreve(l), ini: t, cestas: 0 }; return true; }
     function equipes(s) { return COOP.filter(function (l) { return aberto(s, l) && trabalhando(s, l) >= C.coop[l].gente; }).length; }
     function geral(s) {                                              /* tudo o que a etapa final pede: greve geral ou, para quem vence pelo voto, a eleição da maioria */
       var g = C.greve.geral, voto = peloVoto(s), falta = C.ordem.filter(function (l) { return pct(s, l) < 100; });
-      var itens = [["livro", Math.min(C.blocos, bloco(s) - 1), C.blocos], ["consciencia", M.nivel(s), N.consciencia.niveis.length], ["lugares", C.ordem.length - falta.length, C.ordem.length], ["sindicato", Math.round(s.c1.sind), 100],
+      var itens = [["livro", Math.min(C.blocos, bloco(s) - 1), C.blocos], ["consciencia", M.nivel(s), N.consciencia.niveis.length], ["lugares", C.ordem.length - falta.length, C.ordem.length], ["sindicato", Math.round(s.c1.sind), 100], ["sindicatos", sindicatos(s), ORG.length],
         ["secundarista", Math.round(s.c1.mov.secundarista), 100], ["universitario", Math.round(s.c1.mov.universitario), 100], ["sede", up(s, "tamanho"), maximo("tamanho")], ["militantes", Math.floor(s.militantes), g.militantes],
         ["fundo", Math.floor(s.c1.fundo), custoGreve(s, "geral") * g.dias]].concat(voto ? [["acordos", Object.keys(s.c1.vitorias).length, C.maioria.acordos], ["equipes", equipes(s), COOP.length]].concat(COOP.map(function (l) { return [RECURSO[l], Math.floor(s.c1.est[RECURSO[l]]), C.maioria.estoque]; }))
         : [["cestas", Math.floor(s.c1.est.cestas), g.cestas], ["remedios", Math.floor(s.c1.est.remedios), g.remedios], ["defesa", defesa(s), C.defesa.niveis.length]]).map(function (x) { return { k: x[0], tem: x[1], pede: x[2] }; });
-      return { itens: itens, falta: falta, pronta: aberto(s, "escritorios") && !s.c1.greve && !s.c1.fim && itens.every(function (i) { return i.tem >= i.pede; }) };
+      return { itens: itens, falta: falta, pronta: aberto(s, "escritorios") && !s.c1.greve && !s.c1.fim && !s.c1.vencer && itens.every(function (i) { return i.tem >= i.pede; }) };
     }
 
     /* ---- Passagem do tempo ---- */
@@ -261,6 +301,7 @@
         else if (q.destino === "cestas") { x.est.alimentos += p; r.cestas = (r.cestas || 0) + cesta(s, 1e9); }
         else x.est[rec] += p;
       });
+      Object.keys(x.bon).forEach(function (b) { if (--x.bon[b].d <= 0) delete x.bon[b]; });
       if (x.cafe && aberto(s, "padaria")) {
         var custo = custoCafe(s), f = x.coop.fazenda, come = f && f.destino === "cafe" ? Math.min(x.est.alimentos, Math.ceil(custo / C.precos.alimentos)) : 0;
         custo = Math.max(0, Math.round(custo - come * C.precos.alimentos));
@@ -296,15 +337,13 @@
       if (sobra > 0) s.panfletagem = false;
     }
     function greveAmanhece(s, k, ev) {
-      var g = s.c1.greve, voto = g.l === "geral" && peloVoto(s), v = voto ? 0 : custoGreve(s, g.l), e = s.c1.est, ge = C.greve.geral;   /* na campanha da maioria ninguém para: o fundo fica guardado */
-      if (voto) ; else if (g.l === "geral") { e.cestas = Math.max(0, e.cestas - ge.cestas / ge.dias); e.remedios = Math.max(0, e.remedios - ge.remedios / ge.dias); }
-      else { var ces = Math.min(Math.floor(e.cestas), C.greve.cestas); v = Math.round(v * (1 - ces / C.greve.cestas * 0.3)); e.cestas -= ces; if (e.remedios >= 1) { e.remedios--; v = Math.round(v * (completo(s, "farmacia") ? 1 - C.vantagem.farmacia : 0.95)); } }
+      var g = s.c1.greve, v = custoGreve(s, g.l), e = s.c1.est, ces = Math.min(Math.floor(e.cestas), C.greve.cestas);
+      v = Math.round(v * (1 - ces / C.greve.cestas * 0.3)); e.cestas -= ces; if (e.remedios >= 1) { e.remedios--; v = Math.round(v * (completo(s, "farmacia") ? 1 - C.vantagem.farmacia : 0.95)); }
       if (s.c1.fundo < v) { s.c1.greve = null; ev.push({ t: "greve_volta", l: g.l, v: g.dia }); return; }      /* o fundo acabou: volta sem perder nada */
       s.c1.fundo -= v; g.dia++; ev.push({ t: "greve_dia", l: g.l, v: g.dia, de: g.total });
       if (g.dia < g.total) return;
       s.c1.greve = null;
-      if (g.l === "geral") { s.c1.vencer = 1; M.alegrar(s, 40); ev.push({ t: "geral_vence" }); }
-      else { s.c1.vitorias[g.l] = k; M.alegrar(s, 15); if (g.l === "escritorios") maisOrg(s, "escritorios", 20); s.c1.pref.aprov = limite(s.c1.pref.aprov + 6, 0, 100); if (!disputa(s)) s.c1.pref.forca = limite(s.c1.pref.forca + 10, 0, 100); ev.push({ t: "greve_vence", l: g.l }); }
+      s.c1.vitorias[g.l] = k; M.alegrar(s, 15); if (g.l === "escritorios") maisOrg(s, "escritorios", 20); s.c1.pref.aprov = limite(s.c1.pref.aprov + 6, 0, 100); if (!disputa(s)) s.c1.pref.forca = limite(s.c1.pref.forca + 10, 0, 100); ev.push({ t: "greve_vence", l: g.l });
     }
     /* chamada uma vez por passagem de tempo: Consciência passiva e tarefas que terminaram */
     function passar(s, fim, agora, r, fechado) {
@@ -323,7 +362,7 @@
     }
     function terminar(s, agora) { if (!s.c1 || !s.c1.vencer || s.c1.fim) return false; s.c1.fim = agora; return true; }
 
-    var X = { C: C, COOP: COOP, ORG: ORG, DONO: DONO, RECURSO: RECURSO, comecar: comecar, aberto: aberto, up: up, bloco: bloco, org: org, pct: pct, completo: completo, proximo: proximo, condicoes: condicoes, abrir: abrir, melhoria: melhoria, comprar: comprar, obraPronta: obraPronta, precoLugar: precoLugar,
+    var X = { mini: mini, podeMini: podeMini, extra: extra, migrar: migrar, aliado: aliado, sindLocal: sindLocal, temSind: temSind, sindicatos: sindicatos, C: C, COOP: COOP, ORG: ORG, DONO: DONO, RECURSO: RECURSO, comecar: comecar, aberto: aberto, up: up, bloco: bloco, org: org, pct: pct, completo: completo, proximo: proximo, condicoes: condicoes, abrir: abrir, melhoria: melhoria, comprar: comprar, obraPronta: obraPronta, precoLugar: precoLugar,
       lugares: lugares, bonus: bonus, tarefas: tarefas, ocupados: ocupados, desgaste: desgaste, chao: chao, custoT: custoT, minutosT: minutosT, podeT: podeT, tarefa: tarefa, conversar: conversar, podeDono: podeDono, nucleo: nucleo, recolher: recolher, naUrna: naUrna, recolhidas: recolhidas, mutirao: mutirao, protocolar: protocolar,
       defT: defT, peloVoto: peloVoto, defesa: defesa, temDefesa: temDefesa, trabalhando: trabalhando, vagas: vagas, equilibrio: equilibrio, producao: producao, precisaInsumos: precisaInsumos, folhaDePagamento: folhaDePagamento, parte: parte, distribuir: distribuir, destinos: destinos, venda: venda, compra: compra, vender: vender, comprarItem: comprarItem, banca: banca, cesta: cesta,
       custoCafe: custoCafe, alegriaCafe: alegriaCafe, podeAcolher: podeAcolher, acolher: acolher, vagasForm: vagasForm, enviar: enviar, porHora: porHora, faltaAluguel: faltaAluguel, comprarSede: comprarSede, precoSede: precoSede, quitar: quitar, disputa: disputa, chance: chance, prefeituraOk: prefeituraOk, criarLei: criarLei, feitos: feitos,

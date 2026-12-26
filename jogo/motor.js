@@ -70,7 +70,7 @@
       return Math.max(0, ja(alvo) - ja(t));
     }
     /* O grupo só se encontra de dia: no porto ou, quando aberta, na biblioteca. */
-    function grupoPresente(s, lugar, t) { return !noite(s, t) && (lugar === "porto" || lugar === "mapa" || (lugar === "biblioteca" && bibliotecaAberta(s))); }
+    function grupoPresente(s, lugar, t) { return !noite(s, t) && (lugar === "porto" || lugar === "partido" || lugar === "mapa" || (lugar === "biblioteca" && bibliotecaAberta(s))); }
     function funciona(s, lugar, t) { return N.horarios[lugar] !== "dia" || !noite(s, t); }
     function dormir(s, t) {                                          /* pula para o amanhecer; quem chama roda avancar() depois */
       if (!noite(s, t)) return 0;
@@ -99,10 +99,14 @@
       return (N.panfletagem_pessoas_por_dia + s.up.mural * N.melhorias.mural.panfletagem_pessoas_por_dia) *
         (mult(s, "recrutamento") + exclusiva(s, "recrutamento")) * vezes(s, "recrutamento");
     }
-    function alegrar(s, n) { s.felicidade = Math.min(100, s.felicidade + n); }
+    function alegrar(s, n) { s.felicidade = Math.max(0, Math.min(100, s.felicidade + n)); }
+    /* Festa e conversa animam cada vez menos no mesmo dia: a segunda vale a metade, a terceira, um terço... */
+    function vezesHoje(s, tipo, t) { return s.hoje && s.hoje.d === dia(s, t) ? s.hoje[tipo] || 0 : 0; }
+    function quantoAnima(s, tipo, n, t) { return n / (1 + vezesHoje(s, tipo, t)); }
+    function alegrarDia(s, tipo, n, t) { var v = quantoAnima(s, tipo, n, t); if (!s.hoje || s.hoje.d !== dia(s, t)) s.hoje = { d: dia(s, t) }; s.hoje[tipo] = (s.hoje[tipo] || 0) + 1; alegrar(s, v); return v; }
     /* ---- Militantes em tarefa e satisfação ---- */
     function satisfacao(s) { return s.felicidade < N.satisfacao.insatisfeito ? "insatisfeito" : s.felicidade < N.satisfacao.incomodado ? "incomodado" : "satisfeito"; }
-    function ocupados(s) { return s.rifas.reduce(function (n, x) { return n + N.rifas[x.i].ocupa; }, 0) + (s.panfletagem ? N.tarefas.panfletagem : 0) + mais("ocupados", s); }
+    function ocupados(s) { return s.rifas.reduce(function (n, x) { return n + (x.n || N.rifas[x.i].ocupa); }, 0) + (s.panfletagem ? N.tarefas.panfletagem : 0) + mais("ocupados", s); }
     function disponiveis(s) { return Math.max(0, Math.floor(s.militantes) - ocupados(s)); }
     /* ---- O que sobe e o que baixa a satisfação a cada amanhecer ---- */
     function tarefasEm(s, t) { return s.rifas.filter(function (x) { return x.fim > t; }).length + (s.panfletagem ? 1 : 0) + mais("tarefas", s, t); }
@@ -133,6 +137,7 @@
     /* ---- Passagem do tempo. "fechado": o jogo estava fechado. Devolve o que aconteceu. ---- */
     function avancar(s, agora, fechado) {
       var r = { dias: 0, fundos: 0, militantes: 0, rifas: [], inspirados: 0, cheio: false, barrados: 0, panfletos: 0, fora: Math.max(0, agora - s.ultimo), contado: 0 };
+      if (X && s.c1) X.migrar(s);
       if (agora <= s.ultimo) return r;
       r.contado = Math.min(r.fora, horasFora(s) * 60 * MIN);
       var fim = s.ultimo + r.contado, k;
@@ -160,8 +165,8 @@
       if (X) X.passar(s, fim, agora, r, fechado);
       s.rifas = s.rifas.filter(function (x) {
         var d = N.rifas[x.i]; if (agora < x.fim) return true;
-        var v = valorRifa(s, x.i); s.fundos += v; s.total.arrecadado += v; r.rifas.push({ nome: d.nome, valor: v });
-        alegrar(s, d.alegria); return false;
+        var v = valorRifa(s, x.i, x.f), a = x.f ? alegrarDia(s, "festa", d.alegria, agora) : -d.cansa; if (!x.f) alegrar(s, a);
+        s.fundos += v; s.total.arrecadado += v; r.rifas.push({ nome: d.nome, valor: v, festa: !!x.f, alegria: a }); return false;
       });
       r.obras = s.obras.filter(function (x) { return agora >= x.fim; });          /* o que a assembleia aprovou */
       if (r.obras.length) { s.obras = s.obras.filter(function (x) { return agora < x.fim; }); r.obras.forEach(function (x) { if (s.up[x.k] != null) s.up[x.k]++; else if (X) X.obraPronta(s, x.k); }); }
@@ -171,32 +176,34 @@
 
     /* ---- Ações ---- */
     /* Cada resposta vale 0, 1 ou 2. Quem ficou em dúvida na última conversa já começa com 1 ponto. */
-    function conversar(s, quem, pontos, maximo, agora) {
+    function conversar(s, quem, pontos, maximo, agora, exige) {
       if (agora < s.conversa_em) return null;
       var c = N.conversa, total = Math.min(maximo, pontos + (s.duvida[quem] || 0)), parte = total / maximo + 1e-9;
-      var r = { resultado: parte >= c.convence - (mult(s, "ouvir") - 1) ? "sim" : parte >= c.duvida - (mult(s, "ouvir") - 1) ? "quase" : "nao", entrou: 0, veio: 0 };
+      var r = { resultado: parte >= (exige || c.convence) - (mult(s, "ouvir") - 1) ? "sim" : parte >= c.duvida - (mult(s, "ouvir") - 1) ? "quase" : "nao", entrou: 0, veio: 0 };
       s.conversas++; delete s.duvida[quem];
       s.conversa_em = agora + (r.resultado === "nao" ? c.espera_ruim_segundos : c.espera_segundos) * 1000 * (1 - exclusiva(s, "conversa_espera"));
-      if (r.resultado === "sim") { alegrar(s, N.felicidade.conversa); r.veio = pontos >= maximo ? c.traz_perfeita : c.traz; r.entrou = recrutar(s, r.veio); }
-      else if (r.resultado === "quase") { alegrar(s, N.felicidade.conversa / 2); s.duvida[quem] = 1; }
+      if (r.resultado === "sim") { alegrarDia(s, "conversa", N.felicidade.conversa, agora); r.veio = pontos >= maximo ? c.traz_perfeita : c.traz; r.entrou = recrutar(s, r.veio); }
+      else if (r.resultado === "quase") { alegrarDia(s, "conversa", N.felicidade.conversa / 2, agora); s.duvida[quem] = 1; }
       return r;
     }
-    function valorRifa(s, i) { return Math.round(N.rifas[i].arrecada * mult(s, "rifas")); }
+    /* f: a rifa é para festejar (anima) em vez de arrecadar (cansa) */
+    function valorRifa(s, i, f) { return Math.round(f ? N.rifas[i].festa_arrecada : N.rifas[i].arrecada * mult(s, "rifas")); }
+    function ocupaRifa(s, i, f) { return Math.max(N.rifas[i].ocupa, f ? Math.ceil(s.militantes * N.rifas[i].parte) : 0); }
     function rifasIguais(s, i) { return s.rifas.filter(function (x) { return x.i === i; }).length; }
-    function podeRifa(s, i) {
-      var x = N.rifas[i];
+    function podeRifa(s, i, f) {
+      var x = N.rifas[i], ocupa = ocupaRifa(s, i, f);
       if (!s.up.mural) return "mural";
       if (rifasIguais(s, i) >= N.rifas_iguais) return "limite";
-      if (s.militantes < x.ocupa) return "militantes";                /* o grupo inteiro ainda não dá conta */
-      if (satisfacao(s) === "insatisfeito") return "satisfacao";
-      if (disponiveis(s) < x.ocupa) return "ocupados";
+      if (s.militantes < ocupa) return "militantes";                /* o grupo inteiro ainda não dá conta */
+      if (!f && satisfacao(s) === "insatisfeito") return "satisfacao";     /* festa ajuda a sair do fundo do poço */
+      if (disponiveis(s) < ocupa) return "ocupados";
       return s.fundos < x.custo ? "fundos" : "";
     }
     function minutosRifa(s, i, agora) { return N.rifas[i].minutos * (inspirado(s, dia(s, agora)) ? N.inspiracao.tarefa_mais_rapida : 1); }
-    function rifar(s, i, agora) {
-      if (podeRifa(s, i)) return false;
+    function rifar(s, i, agora, f) {
+      if (podeRifa(s, i, f)) return false; var n = ocupaRifa(s, i, f);
       s.fundos -= N.rifas[i].custo;
-      s.rifas.push({ i: i, comeco: agora, fim: agora + minutosRifa(s, i, agora) * MIN });
+      s.rifas.push({ i: i, f: f ? 1 : 0, n: n, comeco: agora, fim: agora + minutosRifa(s, i, agora) * MIN });
       return true;
     }
     function melhoria(s, k) {
@@ -297,7 +304,7 @@
     }
 
     return {
-      ligar: function (x) { X = x; }, mult: mult, exclusiva: exclusiva, alegrar: alegrar, recrutar: recrutar, espera: espera, valorRifa: valorRifa, sorteio: sorteio, historico: historico,
+      ligar: function (x) { X = x; }, mult: mult, exclusiva: exclusiva, alegrar: alegrar, recrutar: recrutar, espera: espera, valorRifa: valorRifa, ocupaRifa: ocupaRifa, quantoAnima: quantoAnima, vezesHoje: vezesHoje, sorteio: sorteio, historico: historico,
       N: N, conta: conta, DIA: DIA, novo: novo, migrar: migrar, noite: noite, hora: hora, noites: noites, minutoDoDia: minutoDoDia, grupoPresente: grupoPresente, desgaste: desgaste, tarefasEm: tarefasEm, custoPanfletagem: custoPanfletagem, rifasIguais: rifasIguais, funciona: funciona, dormir: dormir, modelo: modelo, nivel: nivel, progressoNivel: progressoNivel, ganhoAcerto: ganhoAcerto, dia: dia, fase: fase, inspirado: inspirado,
       lugares: lugares, horasFora: horasFora, cotizacao: cotizacao, panfletagem: panfletagem, avancar: avancar, conversar: conversar,
       podeRifa: podeRifa, minutosRifa: minutosRifa, rifar: rifar, melhoria: melhoria, comprar: comprar, trecho: trecho, responder: responder,

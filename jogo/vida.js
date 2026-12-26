@@ -33,9 +33,12 @@ var Vida = (function () {
     function par(nome, classe) { return ["dia", "noite"].map(function (k, i) { var e = no("img", (i ? "noite " : "") + (classe || "")); e.alt = ""; e.src = img(nome + "-" + k); e.draggable = false; return e; }); }
     if (v.ondas && v.ondas.l && v.ondas.l.length) onde.appendChild(ondas(v.ondas, W, H));
     var pista = no("div", "pista"); onde.appendChild(pista);
-    (v.camadas || []).forEach(function (c) { var e = no("div", "camada-v mv-" + (c.move || "nenhum"), "left:" + pct(c.x, W) + ";top:" + pct(c.y, H) + ";width:" + pct(c.w, W) + ";height:" + pct(c.h, H)); par(d.nome + "-" + c.id).forEach(function (i) { e.appendChild(i); }); onde.appendChild(e); });
+    (v.camadas || []).forEach(function (c) { var e = no("div", "camada-v mv-" + (c.move || "nenhum"), "left:" + pct(c.x, W) + ";top:" + pct(c.y, H) + ";width:" + pct(c.w, W) + ";height:" + pct(c.h, H) + (c.z ? ";z-index:" + c.z : "")); par(d.nome + "-" + c.id).forEach(function (i) { e.appendChild(i); }); onde.appendChild(e); });
     if ((v.estrelas || []).length) { var ceu = no("div", "ceu-v noite"); v.estrelas.forEach(function (s, i) { ceu.appendChild(no("i", "", "left:" + pct(s[0], W) + ";top:" + pct(s[1], H) + ";width:" + pct(s[2] * 2, W) + ";animation-duration:" + (2.8 + i * 0.37 % 3).toFixed(2) + "s;animation-delay:-" + (i * 0.83 % 6).toFixed(2) + "s")); }); onde.appendChild(ceu); }
     if ((v.postes || []).length) { var luz = no("div", "luz-v noite"); v.postes.forEach(function (s, i) { luz.appendChild(no("i", "", "left:" + pct(s[0], W) + ";top:" + pct(s[1], H) + ";width:" + pct((s[2] || 20) * 2, W) + ";animation-duration:" + (4 + i * 1.13 % 4).toFixed(2) + "s;animation-delay:-" + (i * 1.7 % 8).toFixed(2) + "s")); }); onde.appendChild(luz); }
+
+    /* piscas: [x, y, w, h, cor em volta, 1 = estrela]. A cor do redor cobre a luz por um instante, como se ela apagasse. */
+    if ((v.piscas || []).length) { var pis = no("div", "piscas noite"); v.piscas.forEach(function (s, i) { pis.appendChild(no("i", s[5] ? "e" : "", "left:" + pct(s[0], W) + ";top:" + pct(s[1], H) + ";width:" + pct(s[2], W) + ";height:" + pct(s[3], H) + ";background:" + s[4] + ";animation-duration:" + (s[5] ? 2.6 + i * 0.43 % 3.4 : 9 + i * 1.7 % 14).toFixed(2) + "s;animation-delay:-" + (i * 1.93 % 17).toFixed(2) + "s")); }); onde.appendChild(pis); }
 
     /* Carros: muitos de manhã, menos depois do almoço, um aumento na volta para casa e quase nenhum à noite. Surgem e somem suave nas pontas da rua. */
     function transito() { var h = hora ? hora() : 12; return noite() ? [1, 13000, 13000] : h < 11.5 ? [9, 700, 1100] : h > 16.5 ? [6, 1500, 1800] : [4, 2600, 3000]; }   /* [carros ao mesmo tempo, espera menor, sorteio] */

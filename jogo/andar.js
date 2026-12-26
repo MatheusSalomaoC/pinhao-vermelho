@@ -1,6 +1,7 @@
 /* Luta de Classes: o boneco anda. Aqui ficam o chão, os obstáculos, o caminho e o movimento.
    dados.andar de cada cena: { chao: [[x,y]...], obstaculos: [[[x,y]...]...], inicio: [x,y], altura: n }, em pontos da cena.
-   O obstáculo é a silhueta inteira do móvel: como o pé nunca entra nela, o boneco nunca aparece por cima nem por trás. */
+   mais: outros pedaços de chão ligados ao primeiro. O obstáculo é a base do móvel; o que fica alto e cobre o boneco vem em dados.tapa:
+   [[y da base, x, y, largura, altura, recorte em %]...], um pedaço do próprio desenho que passa para a frente de quem está atrás. */
 var Andar = (function () {
   "use strict";
   function dentro(p, x, y) {                                       /* o ponto está dentro do polígono? */
@@ -11,10 +12,10 @@ var Andar = (function () {
 
   /* ---- Chão: uma grade de quadradinhos, livres ou ocupados ---- */
   function chao(a) {
-    var passo = Math.max(8, a.altura / 13), pe = a.altura * 0.075, xs = a.chao.map(function (p) { return p[0]; }), ys = a.chao.map(function (p) { return p[1]; });
+    var passo = Math.max(8, a.altura / 20), pe = a.altura * 0.045, pisos = [a.chao].concat(a.mais || []), todos = [].concat.apply([], pisos), xs = todos.map(function (p) { return p[0]; }), ys = todos.map(function (p) { return p[1]; });
     var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys), L = Math.ceil((Math.max.apply(null, xs) - x0) / passo) + 1, A = Math.ceil((Math.max.apply(null, ys) - y0) / passo) + 1;
     var livre = new Uint8Array(L * A), ilha = new Int32Array(L * A), obst = a.obstaculos || [];
-    function pisa(x, y) { return dentro(a.chao, x, y) && !obst.some(function (o) { return dentro(o, x, y); }); }
+    function pisa(x, y) { return pisos.some(function (p) { return dentro(p, x, y); }) && !obst.some(function (o) { return dentro(o, x, y); }); }
     function cabe(x, y) { return pisa(x, y) && pisa(x - pe, y) && pisa(x + pe, y) && pisa(x, y - pe * 0.5) && pisa(x, y + pe * 0.4); }   /* o pé tem largura */
     function px(i) { return x0 + (i % L) * passo; } function py(i) { return y0 + Math.floor(i / L) * passo; }
     for (var i = 0; i < L * A; i++) livre[i] = cabe(px(i), py(i)) ? 1 : 0;
@@ -55,8 +56,8 @@ var Andar = (function () {
   }
 
   /* ---- Bonecos na cena ---- */
-  var GESTOS = ["acena", "palmas", "punho", "danca", "pula", "abraco"];
-  /* o: { onde: elemento que tem o tamanho da cena, W, H, andar, calmo: função, camera: função(boneco) } */
+  var GESTOS = ["acena", "palmas", "punho", "danca", "pula", "abraco", "mexe"];
+  /* o: { onde: elemento que tem o tamanho da cena, W, H, andar, tapa, fundo: [imagem de dia, de noite], camera: função(boneco) } */
   function cena(o) {
     var piso = chao(o.andar), alt = o.andar.altura, larg = alt * 440 / 660, gente = [], quadro = 0, antes = 0, vivo = true;
     function por(b) {
@@ -64,9 +65,23 @@ var Andar = (function () {
       b.el.style.transform = "translate3d(" + ((b.x - larg / 2) * e).toFixed(1) + "px," + ((b.y - alt * 0.9803) * e).toFixed(1) + "px,0)";
       b.el.style.zIndex = Math.round(b.y);
     }
+    /* o que está na frente do boneco: só existe na tela enquanto alguém passa por trás */
+    var tapas = (o.tapa || []).map(function (t) { return { b: t[0], x: t[1], y: t[2], l: t[3], a: t[4], p: t[5], no: null, liga: false }; });
+    function peca(t) {
+      var e = document.createElement("div"); e.className = "tapa"; e.style.cssText = "left:" + t.x / o.W * 100 + "%;top:" + t.y / o.H * 100 + "%;width:" + t.l / o.W * 100 + "%;height:" + t.a / o.H * 100 + "%;z-index:" + Math.round(t.b);
+      e.style.clipPath = "polygon(" + t.p.map(function (p) { return p[0] + "% " + p[1] + "%"; }).join(",") + ")";
+      o.fundo.forEach(function (u, i) { var m = document.createElement("img"); m.alt = ""; m.src = u; m.draggable = false; if (i) m.className = "noite"; m.style.cssText = "left:" + -t.x / t.l * 100 + "%;top:" + -t.y / t.a * 100 + "%;width:" + o.W / t.l * 100 + "%;height:" + o.H / t.a * 100 + "%"; e.appendChild(m); });
+      o.onde.appendChild(e); return e;
+    }
+    function cobre() {
+      tapas.forEach(function (t) {
+        var sim = gente.some(function (b) { return !b.fora && b.y < t.b && b.x + larg * 0.4 > t.x && b.x - larg * 0.4 < t.x + t.l && b.y > t.y && b.y - alt < t.y + t.a; });
+        if (sim === t.liga) return; t.liga = sim; if (sim && !t.no) t.no = peca(t); t.no.style.display = sim ? "" : "none";
+      });
+    }
     function classe(b, c) { b.corpo.className = "bd " + c + (b.lado < 0 ? " esq" : ""); }
     function novo(c) {                                               /* c: { svg, em: [x,y], nome, bot, rapidez } */
-      var p = piso.encaixa(c.em || o.andar.inicio), corpo = document.createElement("div"), casca = document.createElement(c.toque ? "button" : "div");
+      var p = c.fixo ? c.em : piso.encaixa(c.em || o.andar.inicio), corpo = document.createElement("div"), casca = document.createElement(c.toque ? "button" : "div");
       casca.className = "andante" + (c.toque ? " toca" : ""); if (c.toque) { casca.type = "button"; casca.setAttribute("aria-label", c.rotulo || c.nome); casca.addEventListener("click", c.toque); }
       casca.style.width = larg / o.W * 100 + "%"; casca.style.height = alt / o.H * 100 + "%";
       corpo.style.setProperty("--rit", (1.05 / (c.rapidez || 0.85)).toFixed(2));                 /* passo no ritmo da velocidade */
@@ -78,9 +93,10 @@ var Andar = (function () {
       b.faz = function (g) { if (GESTOS.indexOf(g) < 0) return; b.rota = []; b.fim = null; classe(b, "parado"); void b.corpo.offsetWidth; classe(b, g); b.gesto = 2600; acorda(); };
       b.vira = function (x) { if (Math.abs(x - b.x) > 4) { b.lado = x < b.x ? -1 : 1; if (!b.rota.length && !b.gesto) classe(b, "parado"); } };
       b.diz = function (txt) { var v = casca.querySelector(".dito"); if (v) v.remove(); v = document.createElement("span"); v.className = "dito"; v.textContent = txt; casca.appendChild(v); clearTimeout(b.cala); b.cala = setTimeout(function () { v.remove(); }, 4200); };
+      b.fica = function (x, y) { b.rota = []; b.x = x; b.y = y; por(b); cobre(); };
       b.veste = function (svg) { corpo.innerHTML = svg; };
       b.some = function () { gente = gente.filter(function (x) { return x !== b; }); casca.remove(); };
-      classe(b, "parado"); o.onde.appendChild(casca); gente.push(b); por(b); return b;
+      classe(b, "parado"); o.onde.appendChild(casca); gente.push(b); por(b); cobre(); return b;
     }
     function passo(b, dt) {
       if (b.rota.length) {
@@ -100,7 +116,7 @@ var Andar = (function () {
     function roda(t) {
       quadro = 0; if (!vivo || !o.onde.isConnected) { vivo = false; return; }
       var dt = Math.min(64, t - (antes || t)); antes = t;
-      gente.slice().forEach(function (b) { passo(b, dt); });
+      var andou = gente.some(function (b) { return b.rota.length; }); gente.slice().forEach(function (b) { passo(b, dt); }); if (andou) cobre();
       if (o.camera) { o.camera(dt); gente.forEach(function (b) { var f = !o.visivel(b); if (f !== b.fora) { b.fora = f; b.el.classList.toggle("fora", f); } }); }      /* fora da tela, o boneco não gasta bateria */
       acorda();
     }
