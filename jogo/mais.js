@@ -117,7 +117,10 @@ var Mais = function (H) {
   function criar(depois, voltar) {
     if (!window.Boneco) return depois();
     var s = H.s(), novo = !voltar, conf = copia((s.boneco && (Boneco.migrar ? Boneco.migrar(s.boneco) : s.boneco)) || Boneco.PADRAO), cat = 0, peca = "", viu = { 0: 1 };
-    var CATS = (novo ? [{ id: "corpo", nome: "Corpo" }] : []).concat(Boneco.CATEGORIAS.filter(function (c) { return novo || !c.fixo; }));
+    var CATS = (novo ? [{ id: "corpo", nome: "Corpo" }] : []).concat(Boneco.CATEGORIAS.filter(function (c) { return novo || !c.fixo; }).map(function (c) {
+      var l = novo ? [] : H.loja.roupas(c.id); if (!l.length) return c;                /* no guarda-roupa, o que foi comprado na loja vem primeiro */
+      var n = copia(c); n.itens = l.concat(c.itens); return n;
+    }));
     var tela = el("section", { class: "criador", role: "dialog", "aria-modal": "true", "aria-label": novo ? "Crie o seu boneco" : "Guarda-roupa" });
     var vitrine = el("div", { class: "vitrine-b" }), abas = el("div", { class: "abas-b", role: "tablist" }), opc = el("div", { class: "opcoes-b" });
     function mostra() { vitrine.innerHTML = boneco(conf, CATS[cat].foco === "rosto" ? { busto: true } : {}); }   /* nas abas do rosto, chega mais perto */

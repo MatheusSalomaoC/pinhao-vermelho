@@ -1,5 +1,5 @@
 /* Luta de Classes: bandeira do grupo. Modelos, cores e objetos, tudo em SVG (desenho feito de linhas).
-   Bandeira = { m: modelo, c: [uma cor por parte], o: [{ i: objeto, c: cor, x, y: posição em %, t: tamanho de 1 a 5 }] } */
+   Bandeira = { m: modelo, c: [uma cor por parte], o: [{ i: objeto, c: cor, x, y: posição em %, t: tamanho de 1 a 5 }], p: bandeira pronta da loja (bandeiras.js), que fica no lugar do modelo e das cores } */
 var Bandeira = (function () {
   "use strict";
   var L = 300, A = 200;
@@ -66,7 +66,7 @@ var Bandeira = (function () {
   function detalhe(c) { return CLARAS[c] ? CORES.preto : CORES.creme; }
   function objeto(o) { var d = S[o.i] || S.estrela, t = TAM[o.t] || 82; return '<svg x="' + (o.x * 3 - t / 2) + '" y="' + (o.y * 2 - t / 2) + '" width="' + t + '" height="' + t + '" viewBox="0 0 100 100" fill="currentColor" overflow="visible" style="color:' + cor(o.c) + ";--f:" + detalhe(o.c) + '">' + d[1] + "</svg>"; }
   function partes(b) { return (MODELOS[b.m] || MODELOS.lisa)[1]; }
-  function miolo(b) { b = b || { m: "lisa", c: ["vermelho"] }; return partes(b).map(function (x, i) { return '<g fill="' + cor(b.c[i]) + '" data-parte="' + i + '">' + x[1] + "</g>"; }).join("") + (b.o || []).map(objeto).join(""); }
+  function miolo(b) { b = b || { m: "lisa", c: ["vermelho"] }; var pronta = b.p && Bandeira.PRONTAS && Bandeira.PRONTAS[b.p]; return (pronta ? pronta[1] : partes(b).map(function (x, i) { return '<g fill="' + cor(b.c[i]) + '" data-parte="' + i + '">' + x[1] + "</g>"; }).join("")) + (b.o || []).map(objeto).join(""); }
   /* solta: só o pano, sem moldura, para encaixar no cenário */
   function desenho(b, solta) {
     b = b || { m: "lisa", c: ["cinza"], o: [] };

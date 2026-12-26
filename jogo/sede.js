@@ -1,4 +1,4 @@
-/* Luta de Classes: a Sede do Pinhão Vermelho. Loja (só vitrine), Apoia-se, Estúdio (vídeos), Redação (notícias), Sugestões e Provador.
+/* Luta de Classes: a Sede do Pinhão Vermelho. Apoia-se, Estúdio (vídeos), Redação (notícias) e Sugestões. A loja e o provador estão em loja.js.
    Recebe de telas.js as ferramentas de que precisa (H). Nada aqui dá vantagem no jogo. */
 var Sede = function (H) {
   "use strict";
@@ -13,39 +13,13 @@ var Sede = function (H) {
     traz(url).then(function (l) { if (!a.isConnected) return; a.remove(); mostra(l); }).catch(function () { if (a.isConnected) a.textContent = vazio || "Não consegui carregar agora. Confira a internet e abra de novo."; });
   }
 
-  /* ---- Loja: só vitrine, só visual ---- */
-  var VITRINE = [["Roupas do boneco", "Camiseta e jaqueta do Pinhão, macacão e roupas de época.", "roupa"], ["Cartas", "Molduras e roupas para as cartas que você já ganhou.", "album"], ["Bandeiras", "Tecidos, mastros e símbolos novos.", "exclusiva"]];
-  function loja() {
-    H.abrirPainel("Loja", function (c) {
-      c.appendChild(el("p", { class: "selo-breve", txt: "Em breve" }));
-      c.appendChild(el("p", { class: "grande", txt: "Aqui só vai ter visual. Nada dá vantagem, e nada é vendido por sorteio." }));
-      if (window.Boneco && Boneco.SKINS) c.appendChild(el("div", { class: "araras" }, Boneco.SKINS.map(function (k) { return el("button", { type: "button", "aria-label": "Provar: " + k.nome, clique: function () { provador(k.id); } }, el("span", { html: vestido(k, k.foco) })); })));
-      VITRINE.forEach(function (v) { c.appendChild(H.cartao(v[2], v[0], v[1])); });
-      c.appendChild(el("h3", { class: "sec", txt: "Para a sua casa" })); c.appendChild(el("p", { class: "nota", txt: "Só para olhar por enquanto: nada está à venda." })); c.appendChild(H.casa.vitrine());
-      c.appendChild(btn("Provar no meu boneco", function () { provador(); }, "am", "roupa"));
-      c.appendChild(el("p", { class: "nota", css: "margin-top:12px", txt: "O que for comprado aqui fica para sempre." }));
-    }, "loja");
-  }
   function apoia() {
     H.abrirPainel("Apoia-se", function (c) {
       c.appendChild(el("p", { class: "grande", txt: "O Pinhão Vermelho é feito com o apoio de quem lê e assiste." }));
-      c.appendChild(el("ul", { class: "topicos" }, ["Quando a loja abrir, quem apoia todo mês vai usar todo o visual dela enquanto for apoiador.", "Se parar de apoiar, o visual volta a ser o de antes. O que foi comprado na loja continua seu.", "Apoiar não deixa o grupo mais forte: todo mundo joga por igual."].map(function (t) { return el("li", {}, [el("span", { html: ic("certo") }), el("span", { txt: t })]); })));
+      c.appendChild(el("ul", { class: "topicos" }, ["Quem apoia todo mês vai poder usar todo o visual da loja enquanto for apoiador.", "Se parar de apoiar, o visual volta a ser o de antes. O que foi comprado na loja continua seu.", "Apoiar não deixa o grupo mais forte: todo mundo joga por igual."].map(function (t) { return el("li", {}, [el("span", { html: ic("certo") }), el("span", { txt: t })]); })));
       c.appendChild(fora("Conhecer o Apoia-se do Pinhão", APOIA, "am", "caixinha"));
       c.appendChild(el("p", { class: "nota", css: "margin-top:12px", txt: "Abre em outra aba, no site do Apoia-se. O visual para apoiadores ainda não está funcionando no jogo." }));
     }, "apoiase");
-  }
-
-  /* ---- Provador ---- */
-  function vestido(k, foco) { var s = H.s(); return H.boneco(H.junta(s.boneco || Boneco.PADRAO, k ? k.muda : {}), foco ? { foco: foco } : {}); }
-  function provador(qual) {
-    var usa = typeof qual === "string" ? qual : "";
-    H.abrirPainel("Provador", function (c) {
-      var L = (window.Boneco && Boneco.SKINS) || [], k = L.filter(function (x) { return x.id === usa; })[0];
-      c.appendChild(el("div", { class: "espelho", html: vestido(k) }));
-      c.appendChild(el("p", { class: "provando", txt: k ? k.nome + " · em breve na loja" : "Toque em uma peça para provar." }));
-      c.appendChild(el("div", { class: "araras" }, L.map(function (x) { return el("button", { type: "button", "aria-pressed": String(usa === x.id), "aria-label": x.nome, clique: function () { usa = usa === x.id ? "" : x.id; H.refaz(); } }, el("span", { html: vestido(x, x.foco) })); })));
-      c.appendChild(btn("Voltar à loja", loja, "cl"));
-    }, "provador");
   }
 
   /* ---- Estúdio: a miniatura vem do nosso site; o tocador do YouTube só carrega depois do toque ---- */
@@ -117,5 +91,5 @@ var Sede = function (H) {
       }).catch(function () {});
     }, "sugestoes");
   }
-  return { loja: loja, apoia: apoia, estudio: estudio, redacao: redacao, sugestoes: sugestoes, provador: function () { provador(); } };
+  return { apoia: apoia, estudio: estudio, redacao: redacao, sugestoes: sugestoes };
 };

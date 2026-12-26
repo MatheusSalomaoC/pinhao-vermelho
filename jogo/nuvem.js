@@ -81,5 +81,9 @@ var Nuvem = (function () {
   /* Sugestões: qualquer conta envia (até 10 por dia); só o administrador lê. Quem garante isso é o banco. */
   function sugerir(sobre, mensagem) { return pedir("jogo_sugestoes", { sobre: sobre, mensagem: mensagem }); }
   function sugestoes() { return pedir("jogo_sugestoes?select=sobre,mensagem,criado_em&order=criado_em.desc&limit=100"); }
-  return { sugerir: sugerir, sugestoes: sugestoes, abrir: abrir, conteudo: conteudo, salvar: salvar, json: json };
+  /* Loja: saldo de Monetka, preços e compras. A conta é toda feita no banco. */
+  function loja() { return pedir("rpc/jogo_loja", {}); }
+  function comprar(id, preco) { return pedir("rpc/jogo_comprar", { p_id: id, p_preco: preco }); }
+  function creditar(quem, valor) { return pedir("rpc/jogo_monetka_creditar", { p_quem: quem, p_valor: valor }); }   /* o banco só aceita do administrador */
+  return { loja: loja, comprar: comprar, creditar: creditar, sugerir: sugerir, sugestoes: sugestoes, abrir: abrir, conteudo: conteudo, salvar: salvar, json: json };
 })();

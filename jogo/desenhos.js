@@ -4,6 +4,7 @@ var Desenhos = (function () {
   var T = {
     gente: '<circle cx="9" cy="8" r="4"/><path d="M1.5 21c0-5 3.200-8 7.500-8s7.500 3 7.500 8z"/><circle cx="17.500" cy="9" r="3"/><path d="M18 14c3 .4 4.800 3 4.800 7h-4.300c0-3-.8-5.300-2.300-6.700z"/>',
     moeda: '<circle cx="12" cy="12" r="10"/><path d="M12 5.500v13M15.500 8.500c-1-1.200-6.700-1.500-6.700 1.200 0 3 6.900 1.500 6.900 4.500 0 2.700-5.900 2.500-7.200.9" fill="none" stroke="var(--furo,#1b0a25)" stroke-width="2" stroke-linecap="round"/>',
+    monetka: '<circle cx="12" cy="12" r="10.500"/><circle cx="12" cy="12" r="8" fill="none" stroke="var(--furo,#fff3bd)" stroke-width="1.200"/><path d="M7.800 16.500V8l4.200 5 4.200-5v8.500" fill="none" stroke="var(--furo,#fff3bd)" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>',
     livro: '<path d="M12 6C9.500 4 5.500 3.500 2 4v14.500c3.500-.5 7.500 0 10 2 2.500-2 6.500-2.500 10-2V4c-3.500-.5-7.500 0-10 2z"/><path d="M12 6v14.500" stroke="var(--furo,#1b0a25)" stroke-width="1.600"/>',
     mao: '<path d="M7 12.500V6a1.700 1.700 0 0 1 3.400 0v-1.500a1.700 1.700 0 0 1 3.400 0V6a1.700 1.700 0 0 1 3.400 0v2a1.600 1.600 0 0 1 3.200 0v6.500c0 4.500-2.900 7.500-7 7.500-3.300 0-5-1.500-6.600-4.200L3.400 12.900c-.8-1.500 1.300-2.900 2.400-1.600z"/>',
     sol: '<circle cx="12" cy="12" r="5"/><path d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',

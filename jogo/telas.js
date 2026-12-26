@@ -7,8 +7,8 @@
   var lugarAtual = "mapa", painel = null, sujo = false, ultimoSalvo = 0, parado = false, espera = null, larga = false, W = 1080, H = 1920;
   var ic = Desenhos.icone, $ = function (id) { return document.getElementById(id); };
   var jogo = $("jogo"), palco = $("palco"), barra = $("barra"), faixa = $("faixa"), rodape = $("rodape"), camada = $("camada"), avisos = $("avisos"), cartaz = $("cartaz");
-  var ARTE = "arte/", VA = "11", V = ".webp?v=" + VA, MIN = 60000;     /* trocar VA quando a arte mudar */
-  var MAIS, SEDE, PARQUE, CASA, CAP = null, ABERTURA = {}, CARTAS = {}, temMapas = false, momento = false, naCapa = false;
+  var ARTE = "arte/", VA = "13", V = ".webp?v=" + VA, MIN = 60000;     /* trocar VA quando a arte mudar */
+  var MAIS, SEDE, LOJA, PARQUE, CASA, CAP = null, ABERTURA = {}, CARTAS = {}, temMapas = false, momento = false, naCapa = false;
 
   /* ---- Ajudas ---- */
   function tempo() { return base + (performance.now() - p0) + ((s && s.salto) || 0); }
@@ -321,9 +321,10 @@
     function onde(o) { if (o.length) o = { x: o[0], y: o[1], w: o[2], h: o[3] }; return "left:" + pct(o.x, X) + ";top:" + pct(o.y, Y) + ";width:" + pct(o.w, X) + ";height:" + pct(o.h, Y); }
     if (mapa && d.casinha) dentro.appendChild(CASA.fachada(d.casinha, onde(d.casinha), sufixo()));
     if (mapa) (d.sobreposicoes || []).forEach(function (o) { if (liberado(o.id)) duas("mapa" + sufixo() + "-" + o.id).forEach(function (i) { i.style.cssText = onde(o); dentro.appendChild(i); }); });
-    if (l === "casa" && d.moveis) dentro.appendChild(CASA.moveis(P.casa, W, H, visita));
+    if (l === "casa" && d.moveis) dentro.appendChild(CASA.forro(visita));
     if ((l === "casa" || l === "partido") && (visita || s.bandeira)) (d.lugares || []).forEach(function (o) { var p = o.pano || (o.id === "bandeira" && d.pano); if (p) dentro.appendChild(el("div", { class: "pano", css: onde(p), html: Bandeira.desenho(visita ? PARQUE.pano() : s.bandeira, true) })); });
     paraVida = Vida.monta({ nome: arte, vida: d.vida }, dentro, X, Y, function (n) { return ARTE + n + V; }, noite, function () { return !!s.calmo; }, function () { return M.minutoDoDia(s, tempo()) / 60; });
+    if (l === "casa" && d.moveis) { var mv = CASA.moveis(P.casa, W, H, visita), ceu = dentro.querySelector(".ceu-v"), pano = dentro.querySelector(".pano"); if (ceu) ceu.after(mv); else dentro.insertBefore(mv, pano); if (ceu && pano) mv.after(pano); }      /* depois das estrelas da janela: um móvel na frente dela cobre o céu */
     dentro.appendChild(el("div", { class: "crep" }));
     function caixa(o, classe, f, filhos) { dentro.appendChild(el("button", { type: "button", class: classe, "data-lug": o.id, "data-nome": nomeDe(o) || null, "aria-label": nomeDe(o) || "Prédio sem nome", clique: f, css: onde(o) }, filhos)); }
     var teto = parque ? 0 : larga ? 185 : 330, borda = larga ? 90 : 130;
@@ -502,7 +503,7 @@
     }
     if (CAP && s.c1 && CAP.eLugar(lugarAtual)) return CAP.tocar(id);
     if (lugarAtual === "porto" && sedeAberta() && /^(quadro|mesa|mural|cozinha|vestiario|armazem)$/.test(id)) return CAP.portoVazio(id);
-    ({ mural: pMural, mesa: pMesa, cozinha: pCozinha, vestiario: pVestiario, armazem: pArmazem, quadro: pQuadro, guardaroupa: guardaRoupa, loja: SEDE.loja, apoiase: SEDE.apoia, estudio: SEDE.estudio, redacao: SEDE.redacao, sugestoes: SEDE.sugestoes, provador: SEDE.provador, livros: pLivros, revisao: pRevisao, glossario: pGlossario, estudo: pMesa, cama: pDormir, caderno: pCaderno, saida: function () { irPara("mapa"); }, feira: function () { if (PARQUE.viuFeira) return; PARQUE.viuFeira = true; aviso("A feira ainda vai ganhar uma atividade. Em breve!", "exclusiva"); }, bandeira: function () { if (s.nome) identidade(); else pGrupo(); } }[id] || function () {})();
+    ({ mural: pMural, mesa: pMesa, cozinha: pCozinha, vestiario: pVestiario, armazem: pArmazem, quadro: pQuadro, guardaroupa: guardaRoupa, loja: LOJA.loja, apoiase: SEDE.apoia, estudio: SEDE.estudio, redacao: SEDE.redacao, sugestoes: SEDE.sugestoes, provador: LOJA.provador, livros: pLivros, revisao: pRevisao, glossario: pGlossario, estudo: pMesa, cama: pDormir, caderno: pCaderno, saida: function () { irPara("mapa"); }, feira: function () { if (PARQUE.viuFeira) return; PARQUE.viuFeira = true; aviso("A feira ainda vai ganhar uma atividade. Em breve!", "exclusiva"); }, bandeira: function () { if (s.nome) identidade(); else pGrupo(); } }[id] || function () {})();
   }
 
   /* ---- Conversa: 3 ou 4 trocas. Quem é ouvido entra; quem fica em dúvida já começa melhor na próxima. ---- */
@@ -918,8 +919,9 @@
   }
 
   /* ---- Editor de bandeira ---- */
-  function identidade(primeira) {
-    var b = JSON.parse(JSON.stringify(s.bandeira || Bandeira.nova())), nome = s.nome, aba = primeira === true ? "nome" : "modelo", parte = 0, obj = b.o.length ? 0 : -1, FIM = "Bandeira e nome";
+  function identidade(primeira, pronta) {
+    var b = JSON.parse(JSON.stringify(s.bandeira || Bandeira.nova())), nome = s.nome, aba = primeira === true ? "nome" : "modelo", parte = 0, obj = b.o.length ? 0 : -1, FIM = "Bandeira e nome", PRONTAS = Bandeira.PRONTAS || {}, minhas = Object.keys(PRONTAS).filter(function (k) { return LOJA.tem("bandeira:" + k) || k === b.p; });
+    if (pronta && PRONTAS[pronta]) { b.p = pronta; b.o = []; obj = -1; }
     function cores(atual, f) { return el("div", { class: "paleta" }, Object.keys(Bandeira.CORES).map(function (k) { return el("button", { type: "button", "aria-pressed": String(atual === k), "aria-label": Bandeira.nomeCor(k), css: "background:" + Bandeira.CORES[k], clique: function () { f(k); } }); })); }
     function monta(c) {
       var pano = el("div", { class: "vitrine edita" }), ps = Bandeira.partes(b), n = ps.length; if (parte >= n) parte = 0;
@@ -942,7 +944,13 @@
         c.appendChild(el("label", { for: "nome", txt: "Nome da organização" })); c.appendChild(campo);
       } else if (aba === "modelo") {
         c.appendChild(el("p", { class: "nota", txt: "Escolha como a bandeira é dividida." }));
-        c.appendChild(el("div", { class: "grade" }, Object.keys(Bandeira.MODELOS).map(function (k) { return el("button", { type: "button", "aria-pressed": String(b.m === k), "aria-label": Bandeira.MODELOS[k][0], title: Bandeira.MODELOS[k][0], html: Bandeira.desenho({ m: k, c: preenche(k), o: [] }), clique: function () { b.c = preenche(k); b.m = k; refazPainel(); } }); })));
+        c.appendChild(el("div", { class: "grade" }, Object.keys(Bandeira.MODELOS).map(function (k) { return el("button", { type: "button", "aria-pressed": String(!b.p && b.m === k), "aria-label": Bandeira.MODELOS[k][0], title: Bandeira.MODELOS[k][0], html: Bandeira.desenho({ m: k, c: preenche(k), o: [] }), clique: function () { b.c = preenche(k); b.m = k; delete b.p; refazPainel(); } }); })));
+        if (minhas.length) {
+          c.appendChild(el("h3", { class: "sec", txt: "Da loja" }));
+          c.appendChild(el("div", { class: "grade" }, minhas.map(function (k) { return el("button", { type: "button", "aria-pressed": String(b.p === k), "aria-label": PRONTAS[k][0], title: PRONTAS[k][0], html: Bandeira.desenho({ p: k }), clique: function () { b.p = k; b.o = []; obj = -1; refazPainel(); } }); })));
+        }
+      } else if (aba === "cores" && b.p) {
+        c.appendChild(el("p", { class: "nota", txt: "Esta bandeira da loja já vem com as cores dela. Para escolher as cores, volte a um modelo." }));
       } else if (aba === "cores") {
         c.appendChild(el("p", { class: "nota", txt: "Toque em uma parte e escolha a cor." }));
         c.appendChild(el("div", { class: "partes" }, ps.map(function (x, i) { return el("button", { type: "button", "aria-pressed": String(i === parte), clique: function () { parte = i; refazPainel(); } }, [el("i", { css: "background:" + Bandeira.CORES[b.c[i]] }), x[0]]); })));
@@ -955,7 +963,7 @@
           c.appendChild(el("p", { class: "nota", txt: "Arraste na bandeira para mudar de lugar." }));
           c.appendChild(el("div", { class: "tamanho" }, [el("span", { txt: "Tamanho" }), el("button", { type: "button", "aria-label": "Diminuir", txt: "−", clique: function () { o.t = Math.max(1, o.t - 1); refazPainel(); } }), el("b", { txt: o.t }), el("button", { type: "button", "aria-label": "Aumentar", txt: "+", clique: function () { o.t = Math.min(5, o.t + 1); refazPainel(); } }), el("button", { type: "button", class: "tira", txt: "Tirar", clique: function () { b.o.splice(obj, 1); obj = b.o.length - 1; refazPainel(); } })]));
           c.appendChild(cores(o.c, function (k) { o.c = k; refazPainel(); }));
-          c.appendChild(el("div", { class: "grade c6" }, Object.keys(Bandeira.OBJETOS).map(function (k) { return el("button", { type: "button", "aria-pressed": String(o.i === k), "aria-label": Bandeira.OBJETOS[k][0], title: Bandeira.OBJETOS[k][0], html: Bandeira.simbolo(k, "roxo"), clique: function () { o.i = k; refazPainel(); } }); })));
+          c.appendChild(el("div", { class: "grade c6" }, Object.keys(Bandeira.OBJETOS).filter(function (k) { return !(Bandeira.PAGOS || {})[k] || o.i === k || LOJA.tem("simbolo:" + k); }).map(function (k) { return el("button", { type: "button", "aria-pressed": String(o.i === k), "aria-label": Bandeira.OBJETOS[k][0], title: Bandeira.OBJETOS[k][0], html: Bandeira.simbolo(k, "roxo"), clique: function () { o.i = k; refazPainel(); } }); })));
         }
       }
       c.appendChild(btn(s.nome ? "Salvar" : aba === "nome" ? "Agora, a bandeira" : "Fundar o grupo", function () {
@@ -1222,8 +1230,8 @@
         document.title = "Luta de Classes | Pinhão-Vermelho";
         var H = { ic: ic, reais: reais, num: num, cartao: cartao, fechar: fechar, aviso: aviso, cartas: function () { return CARTAS; }, el: el, btn: btn, tela: tela, abrirPainel: abrirPainel, mudou: mudou, confirmar: confirmar, dizer: dizer, sufixo: sufixo, v: function () { return V; }, s: function () { return s; }, C: function () { return C; },
           ondas: function () { return ABERTURA.ondas; }, ceu: function () { return (ABERTURA.ceu || {})[larga ? "larga" : "alta"] || []; }, abertura: function () { return ABERTURA[larga ? "larga" : "alta"] || []; } };
-        H.lugar = function () { return lugarAtual; }; H.peca = function (l) { return P[l]; }; H.irPara = irPara; H.refaz = refazPainel; H.modo = function (m) { jogo.classList.toggle("arruma", m === "arruma"); painel = m ? { fala: true } : null; }; H.tamanho = function () { return mundo ? [mundo.w, mundo.h] : [W, H_()]; };
-        CASA = Casa(H); H.casa = CASA; MAIS = Mais(H); H.boneco = MAIS.boneco; H.junta = MAIS.junta; H.refaz = refazPainel; H.silencio = Som.pausar; SEDE = Sede(H);
+        H.lugar = function () { return lugarAtual; }; H.telas = function () { return PECAS; }; H.recena = mudaCena; H.vestir = function () { PARQUE.vestir(); }; H.festa = function () { Som.premio("rara"); }; H.editaBandeira = function (p) { identidade(false, p); }; H.peca = function (l) { return P[l]; }; H.irPara = irPara; H.refaz = refazPainel; H.modo = function (m) { jogo.classList.toggle("arruma", m === "arruma"); painel = m ? { fala: true } : null; }; H.tamanho = function () { return mundo ? [mundo.w, mundo.h] : [W, H_()]; };
+        CASA = Casa(H); H.casa = CASA; MAIS = Mais(H); H.boneco = MAIS.boneco; H.junta = MAIS.junta; H.refaz = refazPainel; H.silencio = Som.pausar; SEDE = Sede(H); LOJA = Loja(H); H.loja = LOJA; LOJA.comeca();
         H.mistura = mistura; H.agora = agoraReal; H.irPara = irPara; H.pinta = pintar; H.destaque = destaque; H.quando = refazEm; H.voz = function (x) { Som.falar("voce", x); };
         H.alcance = function () { return P.parque.andar.altura * 3.2; }; PARQUE = Parque(H);
         if (X1) {
