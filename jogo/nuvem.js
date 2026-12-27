@@ -85,5 +85,8 @@ var Nuvem = (function () {
   function loja() { return pedir("rpc/jogo_loja", {}); }
   function comprar(id, preco) { return pedir("rpc/jogo_comprar", { p_id: id, p_preco: preco }); }
   function creditar(quem, valor) { return pedir("rpc/jogo_monetka_creditar", { p_quem: quem, p_valor: valor }); }   /* o banco só aceita do administrador */
-  return { loja: loja, comprar: comprar, creditar: creditar, sugerir: sugerir, sugestoes: sugestoes, abrir: abrir, conteudo: conteudo, salvar: salvar, json: json };
+  /* Recompensa diária: o dia, a sequência e a Monetka são decididos no banco, com o relógio dele. */
+  function recompensa() { return pedir("rpc/jogo_recompensa", {}); }
+  function recompensaPegar(dia) { return pedir("rpc/jogo_recompensa_pegar", { p_dia: dia }); }
+  return { recompensa: recompensa, recompensaPegar: recompensaPegar, loja: loja, comprar: comprar, creditar: creditar, sugerir: sugerir, sugestoes: sugestoes, abrir: abrir, conteudo: conteudo, salvar: salvar, json: json };
 })();

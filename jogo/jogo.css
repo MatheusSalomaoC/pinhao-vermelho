@@ -596,3 +596,12 @@ textarea.campo{font:inherit;resize:vertical;min-height:120px;margin-bottom:12px}
 .tira-m{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 9px;margin-bottom:6px}.tira-m button{flex:0 0 92px;background:#fff;border-radius:13px;padding:5px;text-align:center;font-size:.8em;line-height:1.15}.tira-m span{display:block;height:62px}.tira-m img{width:100%;height:100%;object-fit:contain}.arruma .partes{margin-bottom:8px;align-items:center}.arruma .corre{flex-wrap:nowrap;overflow-x:auto;padding-bottom:7px}.corre>*{flex:none}.arruma .partes button{padding:5px 12px}.guardar{display:block;margin:0 0 10px;padding:9px 14px;min-height:42px;border-radius:12px;background:#ead9a0;font-weight:700}
 .larga .temas{grid-template-columns:repeat(3,minmax(0,1fr))}.larga .temas.um{grid-template-columns:1fr}.larga .opcoes-c.larga-p{grid-template-columns:repeat(3,minmax(0,1fr))}
 .prat b{max-width:100%;overflow-wrap:anywhere}@media(max-width:380px){.prat b{font-size:.88em}}
+
+/* ---- Recompensa diária ---- */
+.situacao{font-weight:700;margin:0 2px 10px}
+.premios{list-style:none;padding:0;margin:0 0 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.premios li{background:#fff;border:3px solid #dccf98;border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-width:0}
+.premios small{font-size:.76em;line-height:1.2;color:#6b4a55}.premios b{font:400 1.1em/1.15 Anton,Impact,sans-serif;color:var(--verm)}.premios .i{color:var(--roxo)}.premios .ic{width:26px;height:26px}
+.premios .ja{border-color:var(--verde)}.premios .ja .i,.premios .ja b{color:var(--verde)}
+.premios .vez{border-color:var(--verm);background:#fbe39a;box-shadow:0 0 0 3px #9b122833}
+.premios .setimo{grid-column:1/-1}

@@ -269,6 +269,18 @@
       return { ganho: certo ? N.meta_diaria.acerto : 0, fim: fim, subiu: nivel(s) > antes };
     }
 
+    /* ---- Recompensa diária: o dia da sequência quem diz é o banco; aqui só se calcula e se entrega à partida ---- */
+    function premio(s, passo) {
+      var d = N.recompensa.dias[passo - 1];
+      return { tipo: d.tipo, valor: d.tipo === "fundos" ? Math.max(d.minimo, Math.round(d.cotizacoes * cotizacao(s) / 10) * 10) : d.valor };
+    }
+    function premiar(s, passo) {
+      var p = premio(s, passo), antes = nivel(s);
+      if (p.tipo === "fundos") { s.fundos += p.valor; s.total.arrecadado += p.valor; } else if (p.tipo === "consciencia") s.consciencia += p.valor;
+      p.subiu = nivel(s) > antes;
+      return p;
+    }
+
     /* ---- Trocar nome ou bandeira custa caro, em dinheiro do jogo. A linha não muda nunca. ---- */
     function trocarIdentidade(s) {
       if (!s.nome || s.fundos < N.troca_identidade) return false;
@@ -308,7 +320,7 @@
       N: N, conta: conta, DIA: DIA, novo: novo, migrar: migrar, noite: noite, hora: hora, noites: noites, minutoDoDia: minutoDoDia, grupoPresente: grupoPresente, desgaste: desgaste, tarefasEm: tarefasEm, custoPanfletagem: custoPanfletagem, rifasIguais: rifasIguais, funciona: funciona, dormir: dormir, modelo: modelo, nivel: nivel, progressoNivel: progressoNivel, ganhoAcerto: ganhoAcerto, dia: dia, fase: fase, inspirado: inspirado,
       lugares: lugares, horasFora: horasFora, cotizacao: cotizacao, panfletagem: panfletagem, avancar: avancar, conversar: conversar,
       podeRifa: podeRifa, minutosRifa: minutosRifa, rifar: rifar, melhoria: melhoria, comprar: comprar, trecho: trecho, responder: responder,
-      revisao: revisao, filaRevisao: filaRevisao, revisar: revisar, podeAssembleia: podeAssembleia, bibliotecaAberta: bibliotecaAberta,
+      hoje: hoje, premio: premio, premiar: premiar, revisao: revisao, filaRevisao: filaRevisao, revisar: revisar, podeAssembleia: podeAssembleia, bibliotecaAberta: bibliotecaAberta,
       comissao: comissao, formarComissao: formarComissao,
       satisfacao: satisfacao, ocupados: ocupados, disponiveis: disponiveis, podePanfletar: podePanfletar, trocarIdentidade: trocarIdentidade, darCarta: darCarta
     };

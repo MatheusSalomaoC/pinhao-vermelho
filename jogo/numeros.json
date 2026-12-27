@@ -58,6 +58,18 @@
   "bonus_cotizacao": 2,
   "bonus_cotizacoes": 2
  },
+ "recompensa": {
+  "_leia": "Recompensa diária: um degrau por dia seguido (7 e recomeça). Dinheiro: tantas cotizações do grupo (em dia comum), nunca menos que o mínimo. Consciência: pontos fixos. A Monetka quem credita é o banco (jogo_recompensa_pegar): mudar lá também.",
+  "dias": [
+   { "tipo": "fundos", "cotizacoes": 3, "minimo": 40 },
+   { "tipo": "consciencia", "valor": 10 },
+   { "tipo": "fundos", "cotizacoes": 6, "minimo": 100 },
+   { "tipo": "consciencia", "valor": 20 },
+   { "tipo": "fundos", "cotizacoes": 10, "minimo": 200 },
+   { "tipo": "consciencia", "valor": 30 },
+   { "tipo": "monetka", "valor": 10 }
+  ]
+ },
  "_rifas": "dinheiro: arrecada e cansa quem trabalha nela. festa: só se paga (festa_arrecada) e anima (alegria); quanto maior o grupo, mais gente ela pede (parte). A segunda festa do dia anima a metade, a terceira, um terço...",
  "rifas": [
   {

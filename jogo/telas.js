@@ -8,7 +8,7 @@
   var ic = Desenhos.icone, $ = function (id) { return document.getElementById(id); };
   var jogo = $("jogo"), palco = $("palco"), barra = $("barra"), faixa = $("faixa"), rodape = $("rodape"), camada = $("camada"), avisos = $("avisos"), cartaz = $("cartaz");
   var ARTE = "arte/", VA = "14", V = ".webp?v=" + VA, MIN = 60000;     /* trocar VA quando a arte mudar */
-  var MAIS, SEDE, LOJA, PARQUE, CASA, CAP = null, ABERTURA = {}, CARTAS = {}, temMapas = false, momento = false, naCapa = false;
+  var MAIS, SEDE, LOJA, DIARIA, PARQUE, CASA, CAP = null, ABERTURA = {}, CARTAS = {}, temMapas = false, momento = false, naCapa = false;
 
   /* ---- Ajudas ---- */
   function tempo() { return base + (performance.now() - p0) + ((s && s.salto) || 0); }
@@ -859,6 +859,10 @@
     }, "glossario");
   }
   function cartaoRevisao(c) {
+    revisaoDoDia(c);
+    c.appendChild(btn("Ver a recompensa diária", DIARIA.abre, "cl", "exclusiva"));
+  }
+  function revisaoDoDia(c) {
     var r = M.revisao(s, tempo()), fila = M.filaRevisao(s), T = N.meta_diaria.perguntas;
     if (r.feitas >= T) return c.appendChild(cartao("certo", "Meta de hoje cumprida!", s.dobro > 1 ? "As próximas " + s.dobro + " cotizações valem o dobro." : s.dobro ? "A próxima cotização vale o dobro." : "Amanhã tem mais."));
     if (!fila.length) return c.appendChild(cartao("cadeado", "Revisão diária", "Conclua um trecho com o grupo para ter o que revisar."));
@@ -870,7 +874,7 @@
     if (!q || r.feitas >= N.meta_diaria.perguntas) return pRevisao();
     perguntar({ q: q, so: true, topo: el("div", { class: "topo" }, [el("span", { txt: "Revisão · " + (r.feitas + 1) + " de " + N.meta_diaria.perguntas }), botaoX()]), feito: function (certo) {
       var x = M.revisar(s, q.id, certo, tempo()); mudou(); pintar();
-      return { titulo: "Certo! +" + x.ganho + " de Consciência", texto: certo ? q.porque : "Ela volta para a fila. Vale reler “" + trechoDe("t" + q.id.split(".")[0]).titulo + "”.", rotulo: x.fim ? "Concluir a meta" : "Próxima", f: function () { if (x.fim) destaque({ ic: "exclusiva", titulo: "Meta do dia cumprida!", txt: "As próximas " + s.dobro + " cotizações valem o dobro.", som: "melhoria", tipo: "festa" }); if (x.subiu) subiu(); revisar(); } };
+      return { titulo: "Certo! +" + x.ganho + " de Consciência", texto: certo ? q.porque : "Ela volta para a fila. Vale reler “" + trechoDe("t" + q.id.split(".")[0]).titulo + "”.", rotulo: x.fim ? "Concluir a meta" : "Próxima", f: function () { if (x.fim) destaque({ ic: "exclusiva", titulo: "Meta do dia cumprida!", txt: "As próximas " + s.dobro + " cotizações valem o dobro.", som: "melhoria", tipo: "festa" }); if (x.subiu) subiu(); if (x.fim) DIARIA.abre(); else revisar(); } };
     } });
   }
 
@@ -1102,6 +1106,7 @@
   function ajustes() {
     abrirPainel("Ajustes", function (c) {
       c.appendChild(btn("Partidas salvas", partidas, "", "album"));
+      c.appendChild(btn("Recompensa diária", DIARIA.abre, "cl", "exclusiva"));
       c.appendChild(el("h3", { class: "sec", txt: "Som" })); volumes(c);
       c.appendChild(el("h3", { class: "sec", txt: "Tamanho da letra" }));
       c.appendChild(el("div", { class: "grade c3" }, [[1, "A"], [1.15, "A+"], [1.3, "A++"]].map(function (v) { return el("button", { type: "button", "aria-pressed": String((s.letra || 1) === v[0]), css: "background:#fff;font-weight:700", txt: v[1], clique: function () { s.letra = v[0]; ajustar(); mudou(); refazPainel(); } }); })));
@@ -1161,7 +1166,7 @@
     var cx = fala("salomao", "Salomão", C.falas.volta[0], [["Voltar ao trabalho", function () { fechar(); novidades(); }]]), tx = cx.querySelector(".texto"); if (linhas.length > 5) cx.classList.add("resumo"); if (CAP) CAP.eventos(r);
     tx.insertBefore(el("ul", { class: "linhas", css: "width:100%;margin:12px 0 0;flex:none" }, linhas.map(function (l) { return el("li", {}, [el("span", { txt: l[0] }), el("b", { txt: l[1] })]); })), tx.lastChild);
   }
-  function batida() { if (parado || !s) return; passar(); pintar(); turno(); conhecer(); if (CAP) CAP.batida(); convidar(); if (performance.now() - ultimoSalvo > 60000) { sujo = true; salvar(); } }
+  function batida() { if (parado || !s) return; passar(); pintar(); turno(); conhecer(); if (CAP) CAP.batida(); DIARIA.tenta(); convidar(); if (performance.now() - ultimoSalvo > 60000) { sujo = true; salvar(); } }
   /* Convite raro para conhecer a sede: só depois de um momento marcante e no máximo uma vez a cada três dias de verdade. */
   function agoraReal() { return tempo() - (s.salto || 0); }
   function convidar() {
@@ -1232,6 +1237,8 @@
           ondas: function () { return ABERTURA.ondas; }, ceu: function () { return (ABERTURA.ceu || {})[larga ? "larga" : "alta"] || []; }, abertura: function () { return ABERTURA[larga ? "larga" : "alta"] || []; } };
         H.lugar = function () { return lugarAtual; }; H.telas = function () { return PECAS; }; H.recena = mudaCena; H.vestir = function () { PARQUE.vestir(); }; H.festa = function () { Som.premio("rara"); }; H.editaBandeira = function (p) { identidade(false, p); }; H.peca = function (l) { return P[l]; }; H.irPara = irPara; H.refaz = refazPainel; H.modo = function (m) { jogo.classList.toggle("arruma", m === "arruma"); painel = m ? { fala: true } : null; }; H.tamanho = function () { return mundo ? [mundo.w, mundo.h] : [W, H_()]; };
         CASA = Casa(H); H.casa = CASA; MAIS = Mais(H); H.boneco = MAIS.boneco; H.junta = MAIS.junta; H.refaz = refazPainel; H.silencio = Som.pausar; SEDE = Sede(H); LOJA = Loja(H); H.loja = LOJA; LOJA.comeca();
+        DIARIA = Recompensa({ el: el, btn: btn, ic: ic, reais: reais, abrirPainel: abrirPainel, refaz: refazPainel, destaque: destaque, mudou: mudou, salvar: salvar, pinta: pintar, subiu: subiu, revisar: revisar, temRevisao: function () { return M.filaRevisao(s).length > 0; }, tempo: tempo, s: function () { return s; }, conta: function () { return conta; }, M: function () { return M; }, N: function () { return N; }, loja: function () { return LOJA; }, ocupado: function () { return parado || naCapa; } });
+        H.recompensa = DIARIA.abre;
         H.mistura = mistura; H.agora = agoraReal; H.irPara = irPara; H.pinta = pintar; H.destaque = destaque; H.quando = refazEm; H.voz = function (x) { Som.falar("voce", x); };
         H.alcance = function () { return P.parque.andar.altura * 3.2; }; PARQUE = Parque(H);
         if (X1) {

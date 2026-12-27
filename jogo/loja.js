@@ -104,7 +104,7 @@ var Loja = function (H) {
     if (meu) { c.appendChild(el("p", { class: "ja-seu", txt: "Já é seu" })); if (uso) c.appendChild(btn(uso[0], uso[1], "am", "certo")); return; }
     c.appendChild(el("div", { class: "preco" }, [cheio > preco ? el("s", { txt: H.num(cheio) }) : null, moeda(preco, "g"), el("span", { txt: "Monetka" })]));
     var falta = preco - eu.saldo, b = btn(falta > 0 ? "Faltam " + H.num(falta) + " Monetka" : "Comprar", function () { comprar(id, rotulo, preco, volta); }, "am", "monetka"); b.disabled = falta > 0; c.appendChild(b);
-    if (falta > 0) c.appendChild(btn("Comprar Monetka", monetka, "cl"));
+    if (falta > 0) c.appendChild(btn("Como conseguir Monetka", monetka, "cl"));
   }
 
   /* ---- Telas ---- */
@@ -115,7 +115,7 @@ var Loja = function (H) {
       busca().then(function () { if (c.isConnected) H.refaz(); }).catch(function () { if (c.isConnected) { c.textContent = ""; c.appendChild(el("p", { class: "nota", txt: "Não consegui abrir a loja agora. Confira a internet." })); c.appendChild(btn("Tentar de novo", H.refaz, "am")); } });
     }, chave);
   }
-  function carteira(c) { c.appendChild(el("div", { class: "carteira" }, [el("span", { "aria-label": "Você tem " + eu.saldo + " Monetka" }, [moeda(eu.saldo, "g"), el("small", { txt: "Monetka" })]), btn("Comprar Monetka", monetka, "am")])); }
+  function carteira(c) { c.appendChild(el("div", { class: "carteira" }, [el("span", { "aria-label": "Você tem " + eu.saldo + " Monetka" }, [moeda(eu.saldo, "g"), el("small", { txt: "Monetka" })]), btn("Conseguir Monetka", monetka, "am")])); }
   function loja() {
     if (pronta) { var antes = eu.saldo + "/" + Object.keys(eu.meus).length; busca().then(function () { if (antes !== eu.saldo + "/" + Object.keys(eu.meus).length && document.querySelector("#camada .painel .carteira")) H.refaz(); }, function () {}); }
     abre("Loja", function (c) {
@@ -171,8 +171,10 @@ var Loja = function (H) {
   function monetka() {
     abre("Monetka", function (c) {
       c.appendChild(el("div", { class: "carteira so" }, el("span", {}, [el("small", { txt: "Você tem" }), moeda(eu.saldo, "g"), el("small", { txt: "Monetka" })])));
-      c.appendChild(el("p", { class: "selo-breve", txt: "Venda em breve" }));
       c.appendChild(el("p", { class: "grande", txt: "Monetka é a moeda da loja. Só compra visual e não se mistura com o dinheiro do grupo." }));
+      c.appendChild(el("p", { class: "grande", txt: "Dá para ganhar: 10 Monetka no 7º dia seguido da recompensa diária." }));
+      c.appendChild(btn("Ver a recompensa diária", H.recompensa, "am", "exclusiva"));
+      c.appendChild(el("p", { class: "selo-breve", txt: "Venda em breve" }));
       if (eu.admin) {
         c.appendChild(el("h3", { class: "sec", txt: "Só você vê: crédito para teste" }));
         [["Pôr 500 para mim", "eu", "Sua conta ganha 500 Monetka."], ["Pôr 500 para os testadores", "testadores", "Cada conta de testador ganha 500 Monetka."]].forEach(function (x) {
