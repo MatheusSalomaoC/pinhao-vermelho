@@ -1,5 +1,95 @@
 [
  {
+  "id": "20261230-transcol-orcamento-2027-preve-r-389-6-mi",
+  "data": "2026-12-30",
+  "cidade": "",
+  "tema": "servicos",
+  "titulo": "Orçamento de 2027 prevê R$ 389,6 mi para o Transcol, mas a necessidade pode chegar a R$ 975,5 mi",
+  "subtitulo": "Segundo o ES Hoje, estudo da Fipe aponta que, com a tarifa atual, o governo teria de bancar quase R$ 1 bilhão em subsídio no ano que vem.",
+  "corpo": [
+   "Segundo o ES Hoje, o projeto de orçamento do Estado para 2027 reserva R$ 389,6 milhões para subsidiar o transporte coletivo da Grande Vitória. Em 2026, o aporte foi de R$ 470,5 milhões, ou seja, R$ 80,9 milhões a mais.",
+   "Um relatório da Fipe, encomendado pelo governo estadual e entregue em dezembro, estima que a necessidade de subsídio em 2027 pode chegar a R$ 975,5 milhões com a tarifa atual de R$ 5,10. O custo real por passageiro seria de R$ 8,44, com subsídio de R$ 3,60 por passageiro equivalente.",
+   "Com a tarifa de R$ 5,40, prevista para janeiro, a necessidade de dinheiro público iria de R$ 558,7 milhões a R$ 936,3 milhões em 2027, conforme o cenário, segundo a matéria.",
+   "A Ceturb GV disse que cerca de 75% da frota em operação foi renovada desde 2019. A GV Bus e a Semobi não se manifestaram. Até 30/12, segundo a matéria, o governador não havia sancionado o orçamento, votado em 17/12."
+  ],
+  "por_que": "A conta do Transcol fecha de dois jeitos: tarifa maior para quem pega ônibus ou mais dinheiro público. Quem trabalha e depende do ônibus sente nos dois.",
+  "fonte": "https://eshoje.com.br/economia/2026/12/transcol-pode-exigir-1bi/",
+  "fonte_nome": "ES Hoje",
+  "revisada": true
+ },
+ {
+  "id": "20261229-mpes-processa-a-cesan-e-pede-r-1-milhao",
+  "data": "2026-12-29",
+  "cidade": "",
+  "tema": "servicos",
+  "titulo": "MPES processa a Cesan e pede R$ 1 milhão por falta de água na Grande Vitória",
+  "subtitulo": "O Ministério Público pede indenização por danos morais coletivos, água potável gratuita e caminhões-pipa. Os pedidos ainda dependem de decisão da Justiça.",
+  "corpo": [
+   "O Ministério Público do ES (MPES) entrou na Justiça na terça (29/12) contra a Cesan, segundo o ES Hoje. A ação trata da falta de água em Vitória, Vila Velha e Cariacica durante a onda de calor.",
+   "O MPES pede R$ 1 milhão por danos morais coletivos, valor que, se houver condenação, iria para o fundo da Lei da Ação Civil Pública. Pede também água potável gratuita aos moradores e caminhões-pipa ou outra alternativa imediata até a normalização do abastecimento.",
+   "O órgão quer ainda que a Cesan informe os bairros afetados, as providências e a previsão de retorno, e envie relatórios periódicos. A multa pedida é de R$ 10 mil por dia se o fornecimento não for cumprido e de R$ 5 mil por dia se as obrigações de informação não forem cumpridas. O MPES também pede que a agência reguladora (ARSP) acompanhe o abastecimento.",
+   "Segundo a matéria, o Procon-ES recebeu 15 reclamações contra a Cesan entre 1 e 23/12, e a companhia tem 20 dias para responder ao órgão. A Prefeitura de Cariacica também notificou a Cesan. Em nota, a Cesan disse estar à disposição do Ministério Público."
+  ],
+  "por_que": "A ação cobra da companhia água gratuita e informação sobre os bairros sem abastecimento; por ora são pedidos, que ainda dependem de decisão judicial.",
+  "fonte": "https://eshoje.com.br/espirito-santo/2026/12/mpes-vai-justica-contra-cesan/",
+  "fonte_nome": "ES Hoje",
+  "revisada": true
+ },
+ {
+  "id": "20261229-cesta-de-65-itens-em-vitoria-sobe-12-46",
+  "data": "2026-12-29",
+  "cidade": "Vitória",
+  "tema": "servicos",
+  "titulo": "Cesta de 65 itens em Vitória sobe 12,46% em 2026; arroz, feijão e carne pesam mais",
+  "subtitulo": "Pesquisa do Procon de Vitória mostra arroz 38,76% mais caro, feijão preto 74,07% e cebola e tomate perto de 200%.",
+  "corpo": [
+   "Pesquisa do Procon de Vitória, feita de 7 a 10/12 em nove estabelecimentos, mostra que a cesta de 65 itens básicos foi de R$ 677,58 em janeiro para R$ 762 em dezembro, alta de 12,46%, segundo o ES Hoje.",
+   "O arroz de 5 kg (menor preço) foi de R$ 14,99 a R$ 20,80 (+38,76%). O feijão preto passou de R$ 4,59 a R$ 7,99 o quilo (+74,07%) e o acém sem osso, de R$ 29,90 a R$ 38,98 (+30,37%). A cebola subiu 201,01% e o tomate rasteiro, 200,33%.",
+   "Alguns itens ficaram mais baratos no ano: café em pó (-16,07%), azeite (-12,51%) e filé de peito de frango (-10,41%). O preço também varia entre lojas: a cebolinha vai de R$ 1,69 a R$ 5,60.",
+   "Segundo o Procon, a cesta de 65 itens pesa 47,01% do salário mínimo de R$ 1.621 (eram 45,96% em novembro). A cesta básica de 13 itens do Dieese custou R$ 858,86, ou 52,98% do mínimo. A pesquisa cobre nove lojas e não representa todo o Estado."
+  ],
+  "por_que": "Arroz, feijão e carne são a base da comida de quem vive de salário, e a cesta já consome quase metade do mínimo, segundo o Procon.",
+  "fonte": "https://eshoje.com.br/economia/2026/12/arroz-feijao-e-carne/",
+  "fonte_nome": "ES Hoje (dados do Procon de Vitória)",
+  "revisada": true
+ },
+ {
+  "id": "20261229-inadimplencia-das-familias-capixabas-sobe",
+  "data": "2026-12-29",
+  "cidade": "",
+  "tema": "trabalho",
+  "titulo": "Inadimplência das famílias capixabas sobe a 28,9% em novembro; 87,3% estão endividadas",
+  "subtitulo": "Segundo a Fecomércio-ES, o peso da dívida é maior entre quem ganha até 10 salários mínimos.",
+  "corpo": [
+   "A inadimplência entre as famílias capixabas subiu de 27,9% em outubro para 28,9% em novembro, segundo o Observatório do Comércio do Connect Fecomércio-ES, com base na Peic, pesquisa da CNC, publicada pelo ES Hoje. Ainda é menor que os 36,7% de novembro de 2025.",
+   "Entre as famílias com renda de até 10 salários mínimos, a inadimplência foi de 31,5% para 32,6%. Acima de 10 salários, de 6,5% para 7%. O endividamento geral ficou em 87,3% (87,6% em outubro e 88,3% um ano antes).",
+   "As famílias de menor renda comprometem em média 32,3% da renda com dívidas, contra 25,7% na faixa mais alta. Entre os inadimplentes de até 10 salários, 65,4% dizem não ter condições de pagar e 69,2% têm atraso acima de 90 dias.",
+   "O presidente do Sindilojas Cariacica, José Antonio Pupim, disse perceber o consumidor \"mais cauteloso\" nas compras. A leitura da pesquisa é a do comércio."
+  ],
+  "por_que": "Quem ganha menos gasta uma parte maior da renda com dívida e tem mais dificuldade de pagar, segundo a pesquisa.",
+  "fonte": "https://eshoje.com.br/economia/2026/12/familias-capixabas-dividas/",
+  "fonte_nome": "ES Hoje (Fecomércio-ES/CNC)",
+  "revisada": true
+ },
+ {
+  "id": "20261230-arsp-adia-para-1-de-marco-de-2027-a-tarifa",
+  "data": "2026-12-30",
+  "cidade": "",
+  "tema": "servicos",
+  "titulo": "ARSP adia para 1º de março de 2027 a tarifa de água e esgoto da Cesan com desoneração de 5,52%",
+  "subtitulo": "A Resolução nº 122 cria período de transição em janeiro e fevereiro; até 28/02 valem as tabelas atuais.",
+  "corpo": [
+   "Segundo o ES Hoje, a agência reguladora (ARSP) adiou de 1º de janeiro para 1º de março de 2027 a aplicação das tabelas de água e esgoto da Cesan com desoneração de 5,52% (fator 0,9448).",
+   "A Resolução nº 122 foi assinada em 29/12 e publicada no Diário Oficial em 30/12. Janeiro e fevereiro ficam como período de transição e testes, e até 28/02 seguem as tabelas e tarifas vigentes, sem o efeito da desoneração.",
+   "O adiamento acompanha a postergação da cobrança de CBS, IBS e Imposto Seletivo, da reforma tributária, para março, após acordo homologado no STF. PIS/Pasep e Cofins seguem as regras anteriores no primeiro bimestre.",
+   "A matéria diz que o efeito final para o consumidor dependerá das regras de transição e de como os tributos serão destacados na conta. Não fala em devolução da diferença."
+  ],
+  "por_que": "A redução de 5,52% prevista para janeiro só passa a valer em março, segundo a resolução; a matéria não diz se haverá compensação.",
+  "fonte": "https://eshoje.com.br/economia/2026/12/arsp-adia-para-1o-de-marco-de-2027-a-aplicacao-das-tarifas-desoneradas-de-agua-e-esgoto/",
+  "fonte_nome": "ES Hoje",
+  "revisada": true
+ },
+ {
   "id": "20261217-prefeitura-de-vitoria-anuncia-piso-de-r-2-2-m",
   "data": "2026-12-17",
   "cidade": "Vitória",
