@@ -1,5 +1,40 @@
 [
  {
+  "id": "20261230-iptu-2027-grande-vitoria-reajuste-5-08",
+  "data": "2026-12-30",
+  "cidade": "",
+  "tema": "servicos",
+  "titulo": "IPTU sobe 5,08% em Vitória, Vila Velha, Serra, Cariacica e Viana em 2027",
+  "subtitulo": "Segundo a Folha Vitória, o desconto para pagar tudo de uma vez é de 8% ou 10%, conforme a cidade.",
+  "corpo": [
+   "As prefeituras de Vitória, Vila Velha, Serra, Cariacica e Viana definiram correção de 5,08% no IPTU de 2027, segundo a Folha Vitória. O texto diz que o percentual acompanha a inflação de 2026 medida pelo IPCA-E, do IBGE.",
+   "Quem paga a cota única tem desconto de 8% em Vitória e Vila Velha e de 10% em Serra, Cariacica e Viana. O vencimento é 23/03 em Vitória, 12/04 em Vila Velha e em Cariacica, 15/04 em Viana e 17/05 na Serra. Em Vila Velha, a data original, 10/04, cai num sábado e passa para o dia 12/04.",
+   "No parcelamento, segundo a matéria, Vila Velha (até 6 vezes), Cariacica (até 8, parcela mínima de R$ 20) e Viana (até 6) não dão desconto. Em Vitória, o parcelamento vai em até 5 vezes quando o IPTU somado à taxa de coleta de resíduos é de até R$ 100 (parcela mínima de R$ 5), e em até 10 vezes acima disso. Na Serra, são até 6 parcelas, ou até 8, mediante requerimento, para cobranças acima de R$ 3,5 mil.",
+   "As regras constam dos decretos de cada prefeitura, citados pela matéria: nº 27.644 (Vitória), nº 529/2026 (Vila Velha), nº 1.556/2026 (Serra), nº 498/2026 (Cariacica) e nº 291/2026 (Viana)."
+  ],
+  "por_que": "O reajuste chega ao orçamento de quem mora na Grande Vitória no começo do ano. Segundo a matéria, quem parcela em Vila Velha, Cariacica e Viana não tem desconto.",
+  "fonte": "https://www.folhavitoria.com.br/economia/iptu-fica-mais-caro-em-vitoria-vila-velha-serra-cariacica-e-viana-em-2027/",
+  "fonte_nome": "Folha Vitória",
+  "revisada": true
+ },
+ {
+  "id": "20261230-caged-es-novembro-fecha-50-vagas",
+  "data": "2026-12-30",
+  "cidade": "",
+  "tema": "trabalho",
+  "titulo": "Espírito Santo fecha 50 vagas formais em novembro; construção perde 433 postos",
+  "subtitulo": "Segundo o Novo Caged, lido pela A Gazeta, o saldo do ano segue positivo em 24.733 vagas.",
+  "corpo": [
+   "O Espírito Santo fechou 50 postos de trabalho com carteira assinada em novembro, segundo o Novo Caged, do Ministério do Trabalho e Emprego, divulgado em 30/12 e noticiado pela A Gazeta. Foram 40.812 admissões e 40.862 desligamentos.",
+   "Entre os setores citados pela matéria, a construção fechou 433 vagas, a agropecuária 170 e os serviços 4. O comércio abriu 371 e a indústria, 240. A matéria não traz os demais setores, e os números citados não somam o saldo total.",
+   "O salário médio de admissão foi de R$ 2.293,64, alta de 0,34% sobre o mês anterior. No acumulado do ano, o saldo é positivo em 24.733 vagas formais. No Brasil, segundo a matéria, o saldo de novembro foi de menos 12.751 vagas."
+  ],
+  "por_que": "O saldo geral perto de zero esconde que a construção, que emprega muito trabalhador de obra, demitiu mais do que contratou, e que o salário de entrada fica em torno de R$ 2,3 mil.",
+  "fonte": "https://www.agazeta.com.br/es/economia/novo-caged-espirito-santo-fecha-50-postos-de-trabalho-em-novembro-1226",
+  "fonte_nome": "A Gazeta",
+  "revisada": true
+ },
+ {
   "id": "20261230-transcol-orcamento-2027-preve-r-389-6-mi",
   "data": "2026-12-30",
   "cidade": "",
