@@ -124,3 +124,9 @@ Tarefa agendada própria ("Newsletter semanal Pinhão-Vermelho"). Não faz parte
 ## Selo de revisão (a partir de 14/12/2026)
 - Toda notícia com data a partir de 14/12/2026 mostra um selo: "✓ Revisada pela equipe" se o item tiver `"revisada": true` em content/noticias.json, ou "Ainda sem revisão da equipe" se não tiver. Notícias anteriores a 14/12 não mostram selo.
 - Ao publicar uma notícia que o editor APROVOU ou EDITOU, o agente grava `"revisada": true` no item. Nunca gravar `revisada: true` em item que o editor não aprovou.
+
+## Notícias 100% automáticas (decisão do editor, 01/01/2027; vale até 16/01/2027 inclusive)
+
+- Substitui, neste período, o pedido de aprovação. A rotina das 5h continua deixando os rascunhos; quem publica é a revisão do Professor, às 5h40. **No e-mail das 5h, não peça "aprovar / editar / descartar"**: só informe os rascunhos enviados para a revisão.
+- Como abrir uma fonte: faça a busca (WebSearch) primeiro e abra com WebFetch o endereço que a busca trouxe, na conversa principal, sem subagente. Endereço que não veio de busca pede uma permissão que ninguém responde numa rotina. Se a leitura for negada, não contorne com outra ferramenta: confirme em outra matéria trazida pela busca ou deixe de fora.
+- Em 17/01/2027 volta o regime com aprovação do editor.
